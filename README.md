@@ -14,6 +14,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Wallpaper visibility presets (100%, 85%, 70%, 50%, 30%) to dim the selected home background.
 - Digital clock preview.
 - Customizable home preview clock styles (classic, minimal, soft 12-hour and seconds), color choices and emoji/symbol decorations.
+- Home-screen device status panel showing current battery percentage/charging state and active connection type (Wi-Fi, mobile data, Ethernet or offline), with glass, pink, lavender and minimal styles.
 - Android AppWidgetHost integration: pick widgets from installed apps, request binding, launch provider configuration when supplied, host selected widgets on the home page and restore saved widget IDs.
 - Basic widget height controls, Android widget size-option updates and remove action.
 - Home layout settings for 3–6 favourite-app grid columns and four app icon sizes.
