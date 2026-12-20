@@ -30,9 +30,11 @@ Android home-screen customization launcher by AS GLOBAL.
 - Custom names for each home page, retained when pages are shifted after deletion.
 - Horizontal fling/swipe navigation between home pages.
 - User-created app folders, folder app counts, folder opening, removing apps from folders renaming and deleting folders without uninstalling apps.
+- App folder preference keys use URL-safe encoded names to avoid hash collisions; existing hash-key folders remain readable and are migrated on rename.
 - App drawer long-press actions to add/remove favourites, add apps to folders and open Android App info.
 - Remove shortcut controls on home-page favourite apps (removes the shortcut only; does not uninstall the app).
 - JSON backup and restore for saved app preferences, themes, wallpaper URI, folders and layout settings.
+- Backup import checks for recognizable AS Theme Studio data before clearing current preferences.
 - Draggable widget ordering within the hosted widget list.
 - Widget width presets (100%, 85%, 70%) with saved per-widget settings.
 - Saved widget alignment presets: left, center and right.
