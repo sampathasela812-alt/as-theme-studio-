@@ -45,6 +45,7 @@ Android home-screen customization launcher by AS GLOBAL.
 
 ## Source fixes
 - Root screens account for Android system-bar insets on edge-to-edge devices to reduce content overlap with status and navigation bars.
+- The optional charging pulse animation is cancelled when the launcher activity pauses, avoiding an unnecessary repeating animation while the app is not visible.
 - Widget permission UI launch failures are handled without crashing the launcher; the allocated widget ID is cleaned up.
 - Widget picker launch failures clear the pending widget ID, and stale or unrenderable widget IDs are removed during home-screen restoration.
 - Widget picker, permission-screen and provider-configuration cancellation paths track and release the active allocated widget ID, including cancellation results that omit the ID extra.
