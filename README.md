@@ -46,6 +46,7 @@ Android home-screen customization launcher by AS GLOBAL.
 ## Source fixes
 - Root screens account for Android system-bar insets on edge-to-edge devices to reduce content overlap with status and navigation bars.
 - Widget permission UI launch failures are handled without crashing the launcher; the allocated widget ID is cleaned up.
+- Widget picker launch failures clear the pending widget ID, and stale or unrenderable widget IDs are removed during home-screen restoration.
 - Widget picker cancellation tracks and releases its pending allocated ID when the picker returns without a usable ID.
 - Backup restore filters widget IDs against widgets currently registered on this installation and clamps the selected home page to the restored page count.
 - Added an in-app Help & About screen with setup guidance and clear Android platform limitations.
@@ -56,6 +57,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Improve drag-and-drop placement beyond the favourites grid.
 - Add free-position widget placement; verify widget width/height controls, page deletion and backup/restore on physical devices. Weather information needs a suitable data provider and permission-aware implementation.
 - Complete device-specific launcher, accessibility, lifecycle and permission testing.
+- Verify widget provider binding/configuration and drag-and-drop ordering on physical devices.
 
 ## Build
 GitHub Actions is manual (`workflow_dispatch`) to avoid repeated APK builds during development. Run it after feature work and checks are complete.
