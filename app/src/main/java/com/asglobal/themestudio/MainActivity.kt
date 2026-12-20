@@ -305,6 +305,8 @@ class MainActivity : Activity() {
         content.addView(card("💾  Backup & restore", "Save your theme and layout settings or restore them later") { showBackupOptions() })
         content.addView(gap(10))
         content.addView(card("ⓘ  Help & about", "Learn how to use AS Theme Studio and understand its Android limitations") { showAbout() })
+        content.addView(gap(10))
+        content.addView(card("ⓘ  Help & about", "Learn how to use AS Theme Studio and understand its Android limitations") { showAbout() })
         content.addView(gap(20))
         content.addView(section("Widgets"))
         content.addView(gap(8))
@@ -572,6 +574,24 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
+    private fun showAbout() {
+        val root = pageRoot()
+        root.addView(header("Help & about"))
+        root.addView(gap(14))
+        root.addView(label("AS Theme Studio", 24f, Color.WHITE, true))
+        root.addView(label("Version 1.2.0  •  AS GLOBAL", 13f, theme.accent, true))
+        root.addView(gap(18))
+        root.addView(section("Getting started"))
+        root.addView(gap(8))
+        root.addView(label("1. Choose a theme and personalize the accent, clock and text style.\n\n2. Select a photo for the AS Theme Studio home background.\n\n3. Open All apps and long-press an app to add it to favourites or a folder.\n\n4. Add supported widgets and adjust their size, width and alignment.\n\n5. Open Home screen settings and select AS Theme Studio to use it as your default launcher.", 13f, Color.LTGRAY))
+        root.addView(gap(18))
+        root.addView(section("Important Android notes"))
+        root.addView(gap(8))
+        root.addView(label("• The selected photo does not automatically replace Android system wallpaper.\n\n• To return to your previous launcher, open Home screen settings and choose your phone original Home app.\n\n• Widgets and launcher features may behave differently across devices.\n\n• Wallpaper access may not transfer in backups; widgets may need to be added again on another device.\n\n• Network symbols show connection type/presence, not measured mobile signal strength.\n\n• This launcher cannot change the Android lock screen or system-wide fonts.", 13f, Color.LTGRAY))
+        root.addView(gap(18))
+        root.addView(card("Back to home", "Return to your AS Theme Studio home screen") { showHome() })
+        setContentView(root)
+    }
     private fun showThemes() {
         val root = pageRoot()
         val header = header("Choose a theme")
