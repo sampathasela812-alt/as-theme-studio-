@@ -22,6 +22,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - JSON backup and restore for saved app preferences, themes, wallpaper URI, folders and layout settings.
 - Draggable widget ordering within the hosted widget list.
 - Widget width presets (100%, 85%, 70%) with saved per-widget settings.
+- Saved widget alignment presets: left, center and right.
 - Delete-current-home-page control with confirmation and page shortcut shifting.
 - Digital clock with a live date line in the home preview.
 - Shortcuts to Android Home settings and Android's live wallpaper chooser.
