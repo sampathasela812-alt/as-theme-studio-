@@ -3,6 +3,7 @@ package com.asglobal.themestudio
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.ClipData
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -15,6 +16,9 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.os.BatteryManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import org.json.JSONObject
 import org.json.JSONArray
 import android.provider.Settings
@@ -232,6 +236,8 @@ class MainActivity : Activity() {
         preview.addView(label(theme.name.uppercase(), 17f, theme.accent, true))
         preview.addView(label("Your selected home theme", 13f, Color.LTGRAY))
         content.addView(preview)
+        content.addView(gap(10))
+        content.addView(buildDeviceStatusPanel())
         content.addView(gap(22))
         content.addView(section("Personalize"))
         content.addView(gap(10))
@@ -242,6 +248,8 @@ class MainActivity : Activity() {
         content.addView(card("☼  Wallpaper visibility", "Adjust how bright your selected background appears") { showWallpaperSettings() })
         content.addView(gap(10))
         content.addView(card("🕒  Clock & decorations", "Choose a cute clock, colors and emoji decoration") { showClockSettings() })
+        content.addView(gap(10))
+        content.addView(card("🔋  Battery & signal style", "Show live battery level and network connection in a pretty panel") { showDeviceStatusSettings() })
         content.addView(gap(10))
         content.addView(card("▦  App icons & apps", "Search, browse and open installed apps") { showApps() })
         content.addView(gap(10))
@@ -311,6 +319,71 @@ class MainActivity : Activity() {
         setContentView(root)
         window.statusBarColor = theme.background
         window.navigationBarColor = theme.background
+    }
+
+    private fun buildDeviceStatusPanel(): View {
+        val battery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+        val percent = if (level >= 0 && scale > 0) (level * 100 / scale).coerceIn(0, 100) else -1
+        val chargingState = battery?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val charging = chargingState == BatteryManager.BATTERY_STATUS_CHARGING ||
+            chargingState == BatteryManager.BATTERY_STATUS_FULL
+        val connectivity = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+        val capabilities = connectivity.getNetworkCapabilities(connectivity.activeNetwork)
+        val connection = when {
+            capabilities == null -> "Offline"
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi connected"
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobile data"
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
+            else -> "Network connected"
+        }
+        val style = prefs.getString("status_panel_style", "glass")
+        val panelColor = when (style) {
+            "pink" -> Color.rgb(75, 42, 61)
+            "lavender" -> Color.rgb(54, 45, 78)
+            "minimal" -> Color.TRANSPARENT
+            else -> theme.panel
+        }
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(11), dp(14), dp(11))
+            background = if (style == "minimal") null else rounded(panelColor, 18)
+            val batteryText = if (percent >= 0) "$percent%" else "Battery"
+            val batteryView = label(
+                (if (charging) "⚡ " else "▰ ") + batteryText,
+                14f,
+                if (percent in 0..20) Color.rgb(255, 125, 125) else theme.accent,
+                true
+            )
+            addView(batteryView, LinearLayout.LayoutParams(0, -2, 1f))
+            val networkIcon = if (capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true) "◉" else if (capabilities == null) "×" else "▥"
+            addView(label("$networkIcon  $connection", 12f, Color.WHITE, true))
+        }
+    }
+
+    private fun showDeviceStatusSettings() {
+        val root = pageRoot()
+        root.addView(header("Battery & network style"))
+        root.addView(gap(12))
+        root.addView(label("Choose how the live battery percentage and network connection appear in the home-screen panel.", 13f, Color.LTGRAY))
+        root.addView(gap(14))
+        listOf(
+            "glass" to "Theme glass panel",
+            "pink" to "Blossom pink",
+            "lavender" to "Lavender glow",
+            "minimal" to "Minimal transparent"
+        ).forEach { (key, title) ->
+            root.addView(card(title, if (prefs.getString("status_panel_style", "glass") == key) "✓ Selected" else "Apply this style") {
+                prefs.edit().putString("status_panel_style", key).apply()
+                showDeviceStatusSettings()
+            })
+            root.addView(gap(8))
+        }
+        root.addView(gap(10))
+        root.addView(card("Apply and return", "Show your selected battery and network panel") { showHome() })
+        setContentView(root)
     }
 
     private fun showClockSettings() {
