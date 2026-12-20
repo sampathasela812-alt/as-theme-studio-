@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.appwidget.AppWidgetHost
+import android.appwidget.AppWidgetManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -34,6 +36,9 @@ class MainActivity : Activity() {
     private var theme = themes[0]
     private var wallpaperUri: Uri? = null
     private val prefs by lazy { getSharedPreferences("theme_studio", MODE_PRIVATE) }
+    private val widgetHostId = 8246
+    private lateinit var appWidgetHost: AppWidgetHost
+    private lateinit var widgetContainer: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,7 +50,18 @@ class MainActivity : Activity() {
         wallpaperUri = prefs.getString("wallpaper_uri", null)?.let {
             runCatching { Uri.parse(it) }.getOrNull()
         }
+        appWidgetHost = AppWidgetHost(this, widgetHostId)
         showHome()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        runCatching { appWidgetHost.startListening() }
+    }
+
+    override fun onPause() {
+        runCatching { appWidgetHost.stopListening() }
+        super.onPause()
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
@@ -147,6 +163,16 @@ class MainActivity : Activity() {
             openHomeSettings()
         })
         content.addView(gap(20))
+        content.addView(section("Widgets"))
+        content.addView(gap(8))
+        content.addView(card("＋  Add home widget", "Add a widget provided by an installed app") { pickWidget() })
+        widgetContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(8), 0, dp(8))
+        }
+        content.addView(widgetContainer)
+        restoreWidgets()
+        content.addView(gap(12))
         content.addView(section("Favourite apps"))
         content.addView(gap(8))
         addFavouriteApps(content)
@@ -229,6 +255,18 @@ class MainActivity : Activity() {
     @Deprecated("Handled for Android document picker result")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 411) {
+            val appWidgetId = data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1) ?: -1
+            if (resultCode == RESULT_OK && appWidgetId >= 0) completeWidgetBinding(appWidgetId)
+            else if (appWidgetId >= 0) appWidgetHost.deleteAppWidgetId(appWidgetId)
+            return
+        }
+        if (requestCode == 412) {
+            val appWidgetId = data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1) ?: -1
+            if (resultCode == RESULT_OK && appWidgetId >= 0) saveAndShowWidget(appWidgetId)
+            else if (appWidgetId >= 0) appWidgetHost.deleteAppWidgetId(appWidgetId)
+            return
+        }
         if (requestCode == 410 && resultCode == RESULT_OK) {
             data?.data?.let { uri ->
                 wallpaperUri = uri
@@ -312,6 +350,65 @@ class MainActivity : Activity() {
         scroll.addView(grid)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
+    }
+
+    private fun widgetIds(): MutableSet<String> =
+        prefs.getStringSet("widget_ids", emptySet())?.toMutableSet() ?: mutableSetOf()
+
+    private fun pickWidget() {
+        val appWidgetId = appWidgetHost.allocateAppWidgetId()
+        val intent = Intent(AppWidgetManager.ACTION_APPWIDGET_PICK).apply {
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+        }
+        try {
+            startActivityForResult(intent, 411)
+        } catch (_: Exception) {
+            appWidgetHost.deleteAppWidgetId(appWidgetId)
+            Toast.makeText(this, "Widget picker is unavailable", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun completeWidgetBinding(appWidgetId: Int) {
+        val manager = AppWidgetManager.getInstance(this)
+        val info = manager.getAppWidgetInfo(appWidgetId)
+        if (info == null) {
+            appWidgetHost.deleteAppWidgetId(appWidgetId)
+            return
+        }
+        if (!manager.bindAppWidgetIdIfAllowed(appWidgetId, info.provider)) {
+            val bindIntent = Intent(AppWidgetManager.ACTION_APPWIDGET_BIND).apply {
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, info.provider)
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_OPTIONS, Bundle())
+            }
+            startActivityForResult(bindIntent, 412)
+        } else {
+            saveAndShowWidget(appWidgetId)
+        }
+    }
+
+    private fun saveAndShowWidget(appWidgetId: Int) {
+        val ids = widgetIds()
+        ids.add(appWidgetId.toString())
+        prefs.edit().putStringSet("widget_ids", ids).apply()
+        showHome()
+    }
+
+    private fun restoreWidgets() {
+        if (!::appWidgetHost.isInitialized || !::widgetContainer.isInitialized) return
+        val manager = AppWidgetManager.getInstance(this)
+        widgetIds().forEach { rawId ->
+            val id = rawId.toIntOrNull() ?: return@forEach
+            val info = manager.getAppWidgetInfo(id) ?: return@forEach
+            runCatching {
+                val hostView = appWidgetHost.createView(this, id, info)
+                hostView.setAppWidget(id, info)
+                hostView.setPadding(dp(8), dp(8), dp(8), dp(8))
+                widgetContainer.addView(hostView, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    bottomMargin = dp(10)
+                })
+            }
+        }
     }
 
     private fun favouritePackages(): MutableSet<String> =
