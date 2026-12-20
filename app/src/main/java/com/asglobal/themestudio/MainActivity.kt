@@ -8,6 +8,8 @@ import android.content.pm.PackageManager
 import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetManager
 import android.graphics.Color
+import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
@@ -110,8 +112,22 @@ class MainActivity : Activity() {
 
     private fun showHome() {
         val root = pageRoot()
+        wallpaperUri?.let { uri ->
+            runCatching {
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+                val sampleSize = maxOf(1, minOf(bounds.outWidth / 900, bounds.outHeight / 1400))
+                val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+                val bitmap = contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+                if (bitmap != null) root.background = BitmapDrawable(resources, bitmap).apply { gravity = Gravity.FILL }
+            }
+        }
         val scroll = ScrollView(this)
-        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        scroll.setBackgroundColor(Color.TRANSPARENT)
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.TRANSPARENT)
+        }
 
         content.addView(section("AS GLOBAL  •  THEME STUDIO"))
         content.addView(gap(14))
@@ -405,11 +421,55 @@ class MainActivity : Activity() {
                 val hostView = appWidgetHost.createView(this, id, info)
                 hostView.setAppWidget(id, info)
                 hostView.setPadding(dp(8), dp(8), dp(8), dp(8))
-                widgetContainer.addView(hostView, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                val wrapper = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = rounded(theme.panel)
+                    setPadding(dp(8), dp(8), dp(8), dp(8))
+                }
+                val controls = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+                controls.addView(label(info.loadLabel(packageManager).toString(), 12f, theme.accent, true),
+                    LinearLayout.LayoutParams(0, -2, 1f))
+                controls.addView(Button(this).apply {
+                    text = "−"
+                    setOnClickListener { resizeWidget(hostView, -40) }
+                })
+                controls.addView(Button(this).apply {
+                    text = "+"
+                    setOnClickListener { resizeWidget(hostView, 40) }
+                })
+                controls.addView(Button(this).apply {
+                    text = "Remove"
+                    setOnClickListener { removeWidget(id) }
+                })
+                wrapper.addView(controls)
+                wrapper.addView(hostView, LinearLayout.LayoutParams(-1, widgetHeight(id)))
+                widgetContainer.addView(wrapper, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                     bottomMargin = dp(10)
                 })
             }
         }
+    }
+
+    private fun widgetHeight(appWidgetId: Int): Int =
+        prefs.getInt("widget_height_$appWidgetId", dp(180))
+
+    private fun resizeWidget(hostView: View, deltaDp: Int) {
+        val id = hostView.id
+        val current = hostView.layoutParams?.height ?: dp(180)
+        val next = (current + dp(deltaDp)).coerceIn(dp(100), dp(520))
+        hostView.layoutParams = hostView.layoutParams.apply { height = next }
+        prefs.edit().putInt("widget_height_$id", next).apply()
+    }
+
+    private fun removeWidget(appWidgetId: Int) {
+        val ids = widgetIds()
+        ids.remove(appWidgetId.toString())
+        prefs.edit().putStringSet("widget_ids", ids).remove("widget_height_$appWidgetId").apply()
+        appWidgetHost.deleteAppWidgetId(appWidgetId)
+        showHome()
     }
 
     private fun favouritePackages(): MutableSet<String> {
