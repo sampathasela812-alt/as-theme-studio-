@@ -91,12 +91,22 @@ class MainActivity : Activity() {
         cornerRadius = dp(radius).toFloat()
     }
 
+    private fun selectedTypeface(style: Int = Typeface.NORMAL): Typeface {
+        val family = when (prefs.getString("text_font_style", "modern")) {
+            "rounded" -> "sans-serif-rounded"
+            "serif" -> "serif"
+            "condensed" -> "sans-serif-condensed"
+            else -> "sans-serif"
+        }
+        return Typeface.create(family, style)
+    }
+
     private fun label(value: String, size: Float, color: Int = Color.WHITE, bold: Boolean = false) =
         TextView(this).apply {
             text = value
             textSize = size
             setTextColor(color)
-            if (bold) setTypeface(typeface, Typeface.BOLD)
+            typeface = selectedTypeface(if (bold) Typeface.BOLD else Typeface.NORMAL)
         }
 
     private fun gap(height: Int) = View(this).apply {
@@ -220,8 +230,7 @@ class MainActivity : Activity() {
             }
             setTextColor(clockColor)
             gravity = Gravity.CENTER
-            if (clockStyle == "soft") setTypeface(typeface, Typeface.NORMAL)
-            else setTypeface(typeface, Typeface.BOLD)
+            typeface = selectedTypeface(if (clockStyle == "soft") Typeface.NORMAL else Typeface.BOLD)
         }
         preview.addView(clock)
         val dateClock = TextClock(this).apply {
@@ -250,6 +259,8 @@ class MainActivity : Activity() {
         content.addView(card("☼  Wallpaper visibility", "Adjust how bright your selected background appears") { showWallpaperSettings() })
         content.addView(gap(10))
         content.addView(card("🕒  Clock & decorations", "Choose a cute clock, colors and emoji decoration") { showClockSettings() })
+        content.addView(gap(10))
+        content.addView(card("Aa  Text appearance", "Choose rounded, modern, serif or condensed text") { showTextStyleSettings() })
         content.addView(gap(10))
         content.addView(card("🔋  Battery & signal style", "Show live battery level and network connection in a pretty panel") { showDeviceStatusSettings() })
         content.addView(gap(10))
@@ -444,6 +455,29 @@ class MainActivity : Activity() {
         })
         root.addView(gap(10))
         root.addView(card("Apply and return", "Show your selected battery and network panel") { showHome() })
+        setContentView(root)
+    }
+
+    private fun showTextStyleSettings() {
+        val root = pageRoot()
+        root.addView(header("Text appearance"))
+        root.addView(gap(12))
+        root.addView(label("Choose a font style for AS Theme Studio labels, app names and the home clock. This does not change Android system fonts.", 13f, Color.LTGRAY))
+        root.addView(gap(16))
+        listOf(
+            "modern" to "Modern sans",
+            "rounded" to "Soft rounded",
+            "serif" to "Classic serif",
+            "condensed" to "Compact condensed"
+        ).forEach { (key, title) ->
+            root.addView(card(title, if (prefs.getString("text_font_style", "modern") == key) "✓ Selected" else "Preview this text style") {
+                prefs.edit().putString("text_font_style", key).apply()
+                showTextStyleSettings()
+            })
+            root.addView(gap(8))
+        }
+        root.addView(gap(10))
+        root.addView(card("Apply and return", "Refresh labels and clock with the selected font") { showHome() })
         setContentView(root)
     }
 
