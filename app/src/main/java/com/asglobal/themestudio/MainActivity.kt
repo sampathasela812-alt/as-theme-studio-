@@ -156,6 +156,8 @@ class MainActivity : Activity() {
     private fun section(text: String) = label(text.uppercase(), 12f, theme.accent, true)
 
     private fun showHome() {
+        chargingAnimator?.cancel()
+        chargingAnimator = null
         val root = pageRoot()
         wallpaperUri?.let { uri ->
             runCatching {
