@@ -164,10 +164,18 @@ class MainActivity : Activity() {
                 val sampleSize = maxOf(1, minOf(bounds.outWidth / 900, bounds.outHeight / 1400))
                 val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
                 val bitmap = contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
-                if (bitmap != null) root.background = BitmapDrawable(resources, bitmap).apply {
-                    gravity = Gravity.FILL
-                    alpha = prefs.getInt("wallpaper_opacity", 100).coerceIn(25, 100) * 255 / 100
+                if (bitmap != null) {
+                    root.background = BitmapDrawable(resources, bitmap).apply {
+                        gravity = Gravity.FILL
+                        alpha = prefs.getInt("wallpaper_opacity", 100).coerceIn(25, 100) * 255 / 100
+                    }
+                } else {
+                    error("Selected image could not be decoded")
                 }
+            }.onFailure {
+                wallpaperUri = null
+                prefs.edit().remove("wallpaper_uri").apply()
+                Toast.makeText(this, "Saved wallpaper is no longer available. Please select another image.", Toast.LENGTH_LONG).show()
             }
         }
         val scroll = ScrollView(this)
