@@ -7,7 +7,8 @@ Android home-screen customization launcher by AS GLOBAL.
 - Custom accent color selection and saved theme preferences.
 - Searchable app drawer for installed launchable apps.
 - Favourite app shortcuts with long-press drag-and-drop reordering.
-- Rounded-square, circle and square icon background styles in the launcher UI.
+- Rounded-square, circle and square icon background shapes.
+- Five selectable app icon frame styles: Classic, Soft panel, Midnight Gold, Ocean Neon and Glass look.
 - Select an image from device storage and use it as the launcher's home-page background.
 - Wallpaper visibility presets (100%, 85%, 70%, 50%, 30%) to dim the selected home background.
 - Digital clock preview.
