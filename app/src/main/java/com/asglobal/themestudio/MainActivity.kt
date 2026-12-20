@@ -1126,7 +1126,7 @@ class MainActivity : Activity() {
                 }
                 wrapper.setOnLongClickListener {
                     val clip = ClipData.newPlainText("widget_id", id.toString())
-                    startDragAndDrop(clip, View.DragShadowBuilder(wrapper), id.toString(), 0)
+                    wrapper.startDragAndDrop(clip, View.DragShadowBuilder(wrapper), id.toString(), 0)
                     true
                 }
                 wrapper.setOnDragListener { _, event ->
