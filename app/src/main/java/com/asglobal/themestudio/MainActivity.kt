@@ -793,6 +793,11 @@ class MainActivity : Activity() {
                     setOnClickListener { cycleWidgetWidth(wrapper, id) }
                 })
                 controls.addView(Button(this).apply {
+                    text = "⇤"
+                    contentDescription = "Change widget alignment"
+                    setOnClickListener { cycleWidgetAlignment(wrapper, id) }
+                })
+                controls.addView(Button(this).apply {
                     text = "Remove"
                     setOnClickListener { removeWidget(id) }
                 })
@@ -800,7 +805,11 @@ class MainActivity : Activity() {
                 wrapper.addView(hostView, LinearLayout.LayoutParams(-1, widgetHeight(id)))
                 widgetContainer.addView(wrapper, LinearLayout.LayoutParams(widgetWidthPx(id), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                     bottomMargin = dp(10)
-                    gravity = Gravity.CENTER_HORIZONTAL
+                    gravity = when (widgetAlignment(id)) {
+                        0 -> Gravity.START
+                        2 -> Gravity.END
+                        else -> Gravity.CENTER_HORIZONTAL
+                    }
                 })
             }
         }
@@ -823,6 +832,26 @@ class MainActivity : Activity() {
         }
         prefs.edit().putInt("widget_width_$appWidgetId", next).apply()
         wrapper.layoutParams = wrapper.layoutParams.apply { width = widgetWidthPx(appWidgetId) }
+    }
+
+    private fun widgetAlignment(appWidgetId: Int): Int =
+        prefs.getInt("widget_alignment_$appWidgetId", 1).coerceIn(0, 2)
+
+    private fun cycleWidgetAlignment(wrapper: View, appWidgetId: Int) {
+        val next = (widgetAlignment(appWidgetId) + 1) % 3
+        prefs.edit().putInt("widget_alignment_$appWidgetId", next).apply()
+        val params = wrapper.layoutParams as? LinearLayout.LayoutParams ?: return
+        params.gravity = when (next) {
+            0 -> Gravity.START
+            2 -> Gravity.END
+            else -> Gravity.CENTER_HORIZONTAL
+        }
+        wrapper.layoutParams = params
+        Toast.makeText(this, when (next) {
+            0 -> "Widget aligned left"
+            2 -> "Widget aligned right"
+            else -> "Widget centered"
+        }, Toast.LENGTH_SHORT).show()
     }
 
     private fun widgetHeight(appWidgetId: Int): Int =
