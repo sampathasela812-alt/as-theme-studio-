@@ -21,6 +21,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Optional show/hide app names below favourite shortcuts on the home screen.
 - Home favourite app-name text size presets from small to extra large.
 - Multiple home pages (up to eight) with independent favourite-app collections and saved current-page selection.
+- Custom names for each home page, retained when pages are shifted after deletion.
 - Horizontal fling/swipe navigation between home pages.
 - User-created app folders, folder app counts, folder opening, removing apps from folders renaming and deleting folders without uninstalling apps.
 - App drawer long-press actions to add/remove favourites, add apps to folders and open Android App info.
