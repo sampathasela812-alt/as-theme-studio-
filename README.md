@@ -11,13 +11,14 @@ Android home-screen customization launcher by AS GLOBAL.
 - Select an image from device storage and use it as the launcher's home-page background.
 - Digital clock preview.
 - Android AppWidgetHost integration: pick widgets from installed apps, request binding, launch provider configuration when supplied, host selected widgets on the home page and restore saved widget IDs.
-- Basic widget height controls and remove action.
+- Basic widget height controls, Android widget size-option updates and remove action.
+- Home layout settings for 3–6 favourite-app grid columns and four app icon sizes.
 - Shortcuts to Android Home settings and Android's live wallpaper chooser.
 
 ## Remaining work and verification
 - Verify widget binding, provider configuration, resizing and rendering across Android versions and device manufacturers.
 - Improve drag-and-drop placement beyond the favourites grid.
-- Add widget width/position resizing and a polished launcher grid/page system.
+- Add widget width/position resizing, draggable widget placement and multiple home pages.
 - Complete device-specific launcher, accessibility, lifecycle and permission testing.
 
 ## Build
