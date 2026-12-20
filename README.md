@@ -15,6 +15,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Home layout settings for 3–6 favourite-app grid columns and four app icon sizes.
 - Multiple home pages (up to eight) with independent favourite-app collections and saved current-page selection.
 - Shortcuts to Android Home settings and Android's live wallpaper chooser.
+- A switch-to-normal-launcher option that opens Android Home settings, plus a shortcut to launch the currently selected phone Home app.
 
 ## Remaining work and verification
 - Verify widget binding, provider configuration, resizing and rendering across Android versions and device manufacturers.
