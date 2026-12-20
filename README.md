@@ -58,3 +58,13 @@ Application ID: `com.asglobal.themestudio`
 ## Backup notes
 - Backup files are JSON and are saved/selected through Android's document picker.
 - Wallpaper restore depends on Android continuing to grant access to the saved image URI. Widget IDs are device/app-install specific and may need widgets to be added again after restoring on another installation.
+
+
+## Release readiness checklist
+- [ ] Complete static source review and resolve identified issues.
+- [ ] Run the manual GitHub Actions APK build only after development is complete and approval is given.
+- [ ] Install the APK on a physical Android device and verify first launch, default Home selection, app drawer, widgets, wallpaper picker, backup/restore and normal-launcher switching.
+- [ ] Test on a second Android version/device where possible and fix any device-specific issues.
+- [ ] Confirm the final version name, release notes and APK distribution page before public release.
+
+Current source version: 1.1.0. This version label does not indicate that an APK has been built or tested.
