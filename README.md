@@ -13,6 +13,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Android AppWidgetHost integration: pick widgets from installed apps, request binding, launch provider configuration when supplied, host selected widgets on the home page and restore saved widget IDs.
 - Basic widget height controls, Android widget size-option updates and remove action.
 - Home layout settings for 3–6 favourite-app grid columns and four app icon sizes.
+- App drawer grid settings for 3–6 columns, independent of the home favourites grid.
 - Optional show/hide app names below favourite shortcuts on the home screen.
 - Multiple home pages (up to eight) with independent favourite-app collections and saved current-page selection.
 - Horizontal fling/swipe navigation between home pages.
