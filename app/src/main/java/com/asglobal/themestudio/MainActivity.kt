@@ -728,6 +728,16 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun launchInstalledApp(packageName: String) {
+        try {
+            val intent = packageManager.getLaunchIntentForPackage(packageName)
+                ?: error("This app cannot be launched")
+            startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(this, "Unable to open this app", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun showApps() {
         val sortDescending = prefs.getBoolean("drawer_sort_descending", false)
         val apps = packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
@@ -769,7 +779,7 @@ class MainActivity : Activity() {
                     setPadding(dp(4), dp(10), dp(4), dp(10))
                     isClickable = true
                     setOnClickListener {
-                        packageManager.getLaunchIntentForPackage(app.packageName)?.let { startActivity(it) }
+                        launchInstalledApp(app.packageName)
                     }
                     setOnLongClickListener {
                         showAppActions(app.packageName)
@@ -960,7 +970,7 @@ class MainActivity : Activity() {
         packages.forEach { packageName ->
             val info = runCatching { packageManager.getApplicationInfo(packageName, 0) }.getOrNull() ?: return@forEach
             root.addView(card(packageManager.getApplicationLabel(info).toString(), "Tap to open • Long-press to remove from folder") {
-                packageManager.getLaunchIntentForPackage(packageName)?.let { startActivity(it) }
+                launchInstalledApp(packageName)
             }.apply {
                 setOnLongClickListener {
                     val updated = folderApps(name).apply { remove(packageName) }
@@ -1034,7 +1044,8 @@ class MainActivity : Activity() {
                     "Add to folder" -> showFolderPicker(packageName, folders)
                     "App info" -> {
                         val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + packageName))
-                        startActivity(intent)
+                        runCatching { startActivity(intent) }
+                            .onFailure { Toast.makeText(this, "App information is unavailable", Toast.LENGTH_SHORT).show() }
                     }
                 }
             }.show()
@@ -1449,7 +1460,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
                 setPadding(dp(4), dp(8), dp(4), dp(8))
                 setOnClickListener {
-                    packageManager.getLaunchIntentForPackage(packageName)?.let { startActivity(it) }
+                    launchInstalledApp(packageName)
                 }
                 setOnLongClickListener {
                     val clip = ClipData.newPlainText("favourite_app", packageName)
