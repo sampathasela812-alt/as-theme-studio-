@@ -186,6 +186,14 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
         preview.addView(clock)
+        val dateClock = TextClock(this).apply {
+            format12Hour = "EEEE, dd MMMM"
+            format24Hour = "EEEE, dd MMMM"
+            textSize = 13f
+            setTextColor(Color.LTGRAY)
+            gravity = Gravity.CENTER
+        }
+        preview.addView(dateClock)
         preview.addView(label("✦", 34f, theme.accent, true))
         preview.addView(gap(6))
         preview.addView(label(theme.name.uppercase(), 17f, theme.accent, true))
@@ -228,6 +236,18 @@ class MainActivity : Activity() {
         widgetContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, dp(8), 0, dp(8))
+            setOnDragListener { _, event ->
+                when (event.action) {
+                    View.DRAG_STARTED -> true
+                    View.DRAG_DROP -> {
+                        val from = (event.localState as? String)?.toIntOrNull()
+                        val to = event.clipData.getItemAt(0).text?.toString()?.toIntOrNull()
+                        if (from != null && to != null && from != to) reorderWidgets(from, to)
+                        true
+                    }
+                    else -> true
+                }
+            }
         }
         content.addView(widgetContainer)
         restoreWidgets()
@@ -623,6 +643,25 @@ class MainActivity : Activity() {
     private fun widgetIds(): MutableSet<String> =
         prefs.getStringSet("widget_ids", emptySet())?.toMutableSet() ?: mutableSetOf()
 
+    private fun orderedWidgetIds(): MutableList<String> {
+        val valid = widgetIds()
+        val saved = prefs.getString("widget_order", null)?.split("|")?.filter { it in valid }?.toMutableList()
+            ?: mutableListOf()
+        valid.forEach { if (it !in saved) saved.add(it) }
+        return saved
+    }
+
+    private fun reorderWidgets(from: Int, to: Int) {
+        val order = orderedWidgetIds()
+        val fromIndex = order.indexOf(from.toString())
+        val toIndex = order.indexOf(to.toString())
+        if (fromIndex < 0 || toIndex < 0) return
+        val moving = order.removeAt(fromIndex)
+        order.add(toIndex, moving)
+        prefs.edit().putString("widget_order", order.joinToString("|")).apply()
+        showHome()
+    }
+
     private fun pickWidget() {
         val appWidgetId = appWidgetHost.allocateAppWidgetId()
         val intent = Intent(AppWidgetManager.ACTION_APPWIDGET_PICK).apply {
@@ -670,14 +709,15 @@ class MainActivity : Activity() {
     private fun saveAndShowWidget(appWidgetId: Int) {
         val ids = widgetIds()
         ids.add(appWidgetId.toString())
-        prefs.edit().putStringSet("widget_ids", ids).apply()
+        val order = orderedWidgetIds().apply { if (appWidgetId.toString() !in this) add(appWidgetId.toString()) }
+        prefs.edit().putStringSet("widget_ids", ids).putString("widget_order", order.joinToString("|")).apply()
         showHome()
     }
 
     private fun restoreWidgets() {
         if (!::appWidgetHost.isInitialized || !::widgetContainer.isInitialized) return
         val manager = AppWidgetManager.getInstance(this)
-        widgetIds().forEach { rawId ->
+        orderedWidgetIds().forEach { rawId ->
             val id = rawId.toIntOrNull() ?: return@forEach
             val info = manager.getAppWidgetInfo(id) ?: return@forEach
             runCatching {
@@ -689,6 +729,19 @@ class MainActivity : Activity() {
                     orientation = LinearLayout.VERTICAL
                     background = rounded(theme.panel)
                     setPadding(dp(8), dp(8), dp(8), dp(8))
+                }
+                wrapper.setOnLongClickListener {
+                    val clip = ClipData.newPlainText("widget_id", id.toString())
+                    startDragAndDrop(clip, View.DragShadowBuilder(wrapper), id.toString(), 0)
+                    true
+                }
+                wrapper.setOnDragListener { _, event ->
+                    if (event.action == View.DRAG_STARTED) true
+                    else if (event.action == View.DRAG_DROP) {
+                        val from = (event.localState as? String)?.toIntOrNull()
+                        if (from != null && from != id) reorderWidgets(from, id)
+                        true
+                    } else true
                 }
                 val controls = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
@@ -737,7 +790,8 @@ class MainActivity : Activity() {
     private fun removeWidget(appWidgetId: Int) {
         val ids = widgetIds()
         ids.remove(appWidgetId.toString())
-        prefs.edit().putStringSet("widget_ids", ids).remove("widget_height_$appWidgetId").apply()
+        val order = orderedWidgetIds().apply { remove(appWidgetId.toString()) }
+        prefs.edit().putStringSet("widget_ids", ids).putString("widget_order", order.joinToString("|")).remove("widget_height_$appWidgetId").apply()
         appWidgetHost.deleteAppWidgetId(appWidgetId)
         showHome()
     }
