@@ -17,13 +17,17 @@ Android home-screen customization launcher by AS GLOBAL.
 - Horizontal fling/swipe navigation between home pages.
 - User-created app folders, folder app counts, folder opening, removing apps from folders and deleting folders without uninstalling apps.
 - App drawer long-press actions to add/remove favourites, add apps to folders and open Android App info.
+- Remove shortcut controls on home-page favourite apps (removes the shortcut only; does not uninstall the app).
+- JSON backup and restore for saved app preferences, themes, wallpaper URI, folders and layout settings.
+- Draggable widget ordering within the hosted widget list.
+- Digital clock with a live date line in the home preview.
 - Shortcuts to Android Home settings and Android's live wallpaper chooser.
 - A switch-to-normal-launcher option that opens Android Home settings, plus a shortcut to launch the currently selected phone Home app.
 
 ## Remaining work and verification
 - Verify widget binding, provider configuration, resizing and rendering across Android versions and device manufacturers.
 - Improve drag-and-drop placement beyond the favourites grid.
-- Add widget width/position resizing and draggable widget placement; improve home-page management and test swipe navigation on physical devices.
+- Add widget width resizing and free-position placement; verify backup/restore and widget drag ordering on physical devices. Weather information needs a suitable data provider and permission-aware implementation.
 - Complete device-specific launcher, accessibility, lifecycle and permission testing.
 
 ## Build
@@ -33,3 +37,8 @@ GitHub Actions is manual (`workflow_dispatch`) to avoid repeated APK builds duri
 Third-party launchers cannot freely replace every system surface. Lock-screen styling and system-wide fonts depend on Android version and manufacturer permissions. The selected image is applied as the background of the AS Theme Studio launcher screen, not automatically as the system wallpaper. The live wallpaper entry opens Android's chooser; it does not provide a live wallpaper itself.
 
 Application ID: `com.asglobal.themestudio`
+
+
+## Backup notes
+- Backup files are JSON and are saved/selected through Android's document picker.
+- Wallpaper restore depends on Android continuing to grant access to the saved image URI. Widget IDs are device/app-install specific and may need widgets to be added again after restoring on another installation.
