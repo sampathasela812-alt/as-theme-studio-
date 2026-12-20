@@ -15,6 +15,8 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import org.json.JSONObject
+import org.json.JSONArray
 import android.provider.Settings
 import android.view.Gravity
 import android.view.GestureDetector
@@ -217,6 +219,8 @@ class MainActivity : Activity() {
         content.addView(card("⌂  Go to phone home screen", "Leave this screen and open the currently selected Home app") {
             goToPhoneHome()
         })
+        content.addView(gap(10))
+        content.addView(card("💾  Backup & restore", "Save your theme and layout settings or restore them later") { showBackupOptions() })
         content.addView(gap(20))
         content.addView(section("Widgets"))
         content.addView(gap(8))
@@ -333,6 +337,14 @@ class MainActivity : Activity() {
             else if (appWidgetId >= 0) appWidgetHost.deleteAppWidgetId(appWidgetId)
             return
         }
+        if (requestCode == 420 && resultCode == RESULT_OK) {
+            data?.data?.let { uri -> exportBackup(uri) }
+            return
+        }
+        if (requestCode == 421 && resultCode == RESULT_OK) {
+            data?.data?.let { uri -> importBackup(uri) }
+            return
+        }
         if (requestCode == 410 && resultCode == RESULT_OK) {
             data?.data?.let { uri ->
                 wallpaperUri = uri
@@ -415,6 +427,88 @@ class MainActivity : Activity() {
         scroll.addView(grid)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
+    }
+
+    private fun showBackupOptions() {
+        AlertDialog.Builder(this)
+            .setTitle("Backup & restore")
+            .setItems(arrayOf("Create backup file", "Restore from backup file")) { _, which ->
+                if (which == 0) {
+                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "application/json"
+                        putExtra(Intent.EXTRA_TITLE, "as-theme-studio-backup.json")
+                    }
+                    startActivityForResult(intent, 420)
+                } else {
+                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "application/json"
+                    }
+                    startActivityForResult(intent, 421)
+                }
+            }.show()
+    }
+
+    private fun exportBackup(uri: Uri) {
+        runCatching {
+            val json = JSONObject()
+            prefs.all.forEach { (key, value) ->
+                when (value) {
+                    is String -> json.put(key, value)
+                    is Int -> json.put(key, value)
+                    is Long -> json.put(key, value)
+                    is Float -> json.put(key, value.toDouble())
+                    is Boolean -> json.put(key, value)
+                    is Set<*> -> {
+                        val array = JSONArray()
+                        value.filterIsInstance<String>().forEach { array.put(it) }
+                        json.put(key, array)
+                    }
+                }
+            }
+            contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(json.toString(2)) }
+                ?: error("Unable to write backup file")
+            Toast.makeText(this, "Backup saved", Toast.LENGTH_LONG).show()
+        }.onFailure {
+            Toast.makeText(this, "Backup failed: " + (it.message ?: "unknown error"), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun importBackup(uri: Uri) {
+        runCatching {
+            val raw = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                ?: error("Unable to read backup file")
+            val json = JSONObject(raw)
+            val editor = prefs.edit().clear()
+            val keys = json.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                when (val value = json.get(key)) {
+                    is String -> editor.putString(key, value)
+                    is Int -> editor.putInt(key, value)
+                    is Long -> editor.putLong(key, value)
+                    is Double -> editor.putFloat(key, value.toFloat())
+                    is Boolean -> editor.putBoolean(key, value)
+                    is JSONArray -> {
+                        val values = mutableSetOf<String>()
+                        for (i in 0 until value.length()) values.add(value.getString(i))
+                        editor.putStringSet(key, values)
+                    }
+                }
+            }
+            editor.apply()
+            currentHomePage = prefs.getInt("current_home_page", 0).coerceIn(0, pageCount() - 1)
+            theme = themes.firstOrNull { it.name == prefs.getString("theme", themes[0].name) } ?: themes[0]
+            if (prefs.getBoolean("has_custom_accent", false)) {
+                theme = theme.copy(accent = prefs.getInt("custom_accent", theme.accent), name = "Custom")
+            }
+            wallpaperUri = prefs.getString("wallpaper_uri", null)?.let { runCatching { Uri.parse(it) }.getOrNull() }
+            showHome()
+            Toast.makeText(this, "Backup restored. Check saved widget IDs if widgets are missing.", Toast.LENGTH_LONG).show()
+        }.onFailure {
+            Toast.makeText(this, "Restore failed: " + (it.message ?: "invalid backup"), Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun folderNames(): MutableList<String> =
@@ -770,6 +864,24 @@ class MainActivity : Activity() {
             name.gravity = Gravity.CENTER
             name.maxLines = 2
             item.addView(name)
+            item.addView(Button(this).apply {
+                text = "Remove"
+                textSize = 9f
+                minHeight = dp(28)
+                setPadding(dp(5), 0, dp(5), 0)
+                setOnClickListener {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle("Remove app shortcut?")
+                        .setMessage("This only removes the shortcut from this home page. The app stays installed.")
+                        .setNegativeButton("Cancel", null)
+                        .setPositiveButton("Remove") { _, _ ->
+                            val updated = favouritePackages().apply { remove(packageName) }
+                            savePageFavourites(updated)
+                            if (currentHomePage == 0) prefs.edit().putString("favourites_order", updated.joinToString("|")).putStringSet("favourites", updated).apply()
+                            showHome()
+                        }.show()
+                }
+            })
             grid.addView(item, GridLayout.LayoutParams().apply {
                 width = 0
                 height = ViewGroup.LayoutParams.WRAP_CONTENT
