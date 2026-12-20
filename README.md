@@ -2,24 +2,27 @@
 
 Android home-screen customization launcher by AS GLOBAL.
 
-## Implemented in the current development stage
-- Premium dark interface with Midnight Gold, Ocean Blue and Emerald Night themes.
-- Selected color theme is saved on the device.
-- Select an image from device storage and save it as an in-app wallpaper preview.
+## Implemented development features
+- Premium Midnight Gold, Ocean Blue and Emerald Night preset themes.
+- Custom accent-color selection with local preference storage.
 - Searchable app drawer showing installed launchable apps.
-- Android Home settings shortcut so the user can select the launcher.
+- Long-press an app in the drawer to add or remove it from Favourite Apps on the home screen.
+- Favourite app shortcuts are saved locally and can be opened from the home screen.
+- Rounded-square, circle and square icon background styles.
+- Select an image from device storage and show it in the app's wallpaper preview.
+- Digital clock preview on the home screen.
+- Shortcut to Android Home settings and Android's live wallpaper chooser.
 
-## Planned development
-- Real launcher home layout and editable app shortcuts.
-- Icon shape and icon pack support where Android allows it.
-- Clock and widget support.
-- User-created and saved themes.
-- Live wallpaper support and final device testing.
+## Still to implement and verify
+- Full Android AppWidgetHost integration for third-party home-screen widgets.
+- Drag-and-drop placement and resizing of home-screen shortcuts/widgets.
+- Applying selected images as the actual launcher background and handling live wallpaper consistently.
+- Device-specific launcher testing, accessibility checks and final QA.
 
 ## Build
-The GitHub Actions workflow is manual (`workflow_dispatch`) so development commits do not trigger repeated APK builds. Run it after the planned features and checks are complete.
+The GitHub Actions workflow is manual (`workflow_dispatch`) so development commits do not trigger repeated APK builds. Run it after feature development and checks are complete.
 
 ## Android platform limitations
-Third-party launchers cannot freely replace every system surface. Lock-screen styling and system-wide fonts depend on Android version and device-manufacturer permissions. The current wallpaper feature stores an in-app preview; it does not yet set the system wallpaper.
+Third-party launchers cannot freely replace every system surface. Lock-screen styling and system-wide fonts depend on Android version and device-manufacturer permissions. The current wallpaper selection is an in-app preview only; it does not yet replace the system wallpaper. The live wallpaper option opens Android's chooser and does not itself supply a live wallpaper.
 
 Application ID: `com.asglobal.themestudio`
