@@ -1718,7 +1718,11 @@ class MainActivity : Activity() {
         try {
             startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
         } catch (_: Exception) {
-            startActivity(Intent(Settings.ACTION_SETTINGS))
+            try {
+                startActivity(Intent(Settings.ACTION_SETTINGS))
+            } catch (_: Exception) {
+                Toast.makeText(this, "Home settings are not available on this device", Toast.LENGTH_LONG).show()
+            }
         }
     }
 }
