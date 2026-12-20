@@ -126,7 +126,10 @@ class MainActivity : Activity() {
                 val sampleSize = maxOf(1, minOf(bounds.outWidth / 900, bounds.outHeight / 1400))
                 val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
                 val bitmap = contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
-                if (bitmap != null) root.background = BitmapDrawable(resources, bitmap).apply { gravity = Gravity.FILL }
+                if (bitmap != null) root.background = BitmapDrawable(resources, bitmap).apply {
+                    gravity = Gravity.FILL
+                    alpha = prefs.getInt("wallpaper_opacity", 100).coerceIn(25, 100) * 255 / 100
+                }
             }
         }
         val scroll = ScrollView(this)
@@ -206,6 +209,8 @@ class MainActivity : Activity() {
         content.addView(gap(10))
         content.addView(card("▧  Wallpaper", "Choose an image from your phone") { chooseWallpaper() })
         content.addView(gap(10))
+        content.addView(card("☼  Wallpaper visibility", "Adjust how bright your selected background appears") { showWallpaperSettings() })
+        content.addView(gap(10))
         content.addView(card("▦  App icons & apps", "Search, browse and open installed apps") { showApps() })
         content.addView(gap(10))
         content.addView(card("✧  Icon shape", "Choose rounded, circle or square icon backgrounds") { showIconShapes() })
@@ -274,6 +279,23 @@ class MainActivity : Activity() {
         setContentView(root)
         window.statusBarColor = theme.background
         window.navigationBarColor = theme.background
+    }
+
+    private fun showWallpaperSettings() {
+        val root = pageRoot()
+        root.addView(header("Wallpaper visibility"))
+        root.addView(gap(12))
+        root.addView(label("Adjust the visibility of your selected home background. A lower value makes the theme panels easier to read.", 13f, Color.LTGRAY))
+        root.addView(gap(16))
+        listOf(100 to "Full brightness", 85 to "Slightly dim", 70 to "Medium dim", 50 to "Dark", 30 to "Very dark").forEach { (value, title) ->
+            root.addView(card(title, if (prefs.getInt("wallpaper_opacity", 100) == value) "✓ Selected" else "$value% visibility") {
+                prefs.edit().putInt("wallpaper_opacity", value).apply()
+                showWallpaperSettings()
+            })
+            root.addView(gap(8))
+        }
+        root.addView(card("Apply and return", "Refresh the home screen with this wallpaper setting") { showHome() })
+        setContentView(root)
     }
 
     private fun showThemes() {
