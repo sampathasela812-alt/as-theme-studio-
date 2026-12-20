@@ -2,6 +2,7 @@ package com.asglobal.themestudio
 
 import android.app.Activity
 import android.content.Intent
+import android.content.ClipData
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.appwidget.AppWidgetHost
@@ -411,15 +412,30 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun favouritePackages(): MutableSet<String> =
-        prefs.getStringSet("favourites", emptySet())?.toMutableSet() ?: mutableSetOf()
+    private fun favouritePackages(): MutableSet<String> {
+        val ordered = prefs.getString("favourites_order", null)
+            ?.split("|")?.filter { it.isNotBlank() }?.toMutableSet()
+        return ordered ?: (prefs.getStringSet("favourites", emptySet())?.toMutableSet() ?: mutableSetOf())
+    }
+
+    private fun reorderFavourite(from: String, to: String) {
+        val ordered = favouritePackages().toMutableList()
+        ordered.remove(from)
+        val index = ordered.indexOf(to).coerceAtLeast(0)
+        ordered.add(index, from)
+        prefs.edit().putString("favourites_order", ordered.joinToString("|")).apply()
+        showHome()
+    }
 
     private fun isFavourite(packageName: String) = favouritePackages().contains(packageName)
 
     private fun toggleFavourite(packageName: String) {
         val current = favouritePackages()
         if (!current.add(packageName)) current.remove(packageName)
-        prefs.edit().putStringSet("favourites", current).apply()
+        prefs.edit()
+            .putStringSet("favourites", current)
+            .putString("favourites_order", current.joinToString("|"))
+            .apply()
     }
 
     private fun addFavouriteApps(parent: LinearLayout) {
@@ -428,7 +444,18 @@ class MainActivity : Activity() {
             parent.addView(label("Open All apps and long-press an app to add it here.", 12f, Color.LTGRAY))
             return
         }
-        val grid = GridLayout(this).apply { columnCount = 4 }
+        val grid = GridLayout(this).apply {
+            columnCount = 4
+            setOnDragListener { _, event ->
+                if (event.action == View.DRAG_STARTED) true
+                else if (event.action == View.DRAG_DROP) {
+                    val from = event.clipData.getItemAt(0).text?.toString()
+                    val to = event.localState as? String
+                    if (from != null && to != null && from != to) reorderFavourite(from, to)
+                    true
+                } else true
+            }
+        }
         favourites.forEach { packageName ->
             val info = runCatching { packageManager.getApplicationInfo(packageName, 0) }.getOrNull() ?: return@forEach
             val item = LinearLayout(this).apply {
@@ -439,9 +466,17 @@ class MainActivity : Activity() {
                     packageManager.getLaunchIntentForPackage(packageName)?.let { startActivity(it) }
                 }
                 setOnLongClickListener {
-                    toggleFavourite(packageName)
-                    showHome()
+                    val clip = ClipData.newPlainText("favourite_app", packageName)
+                    startDragAndDrop(clip, View.DragShadowBuilder(this), packageName, 0)
                     true
+                }
+                setOnDragListener { _, event ->
+                    if (event.action == View.DRAG_STARTED) true
+                    else if (event.action == View.DRAG_DROP) {
+                        val from = event.clipData.getItemAt(0).text?.toString()
+                        if (from != null && from != packageName) reorderFavourite(from, packageName)
+                        true
+                    } else true
                 }
             }
             val icon = ImageView(this).apply {
