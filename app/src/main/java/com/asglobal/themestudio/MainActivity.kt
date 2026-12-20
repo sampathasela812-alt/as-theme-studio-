@@ -591,6 +591,36 @@ class MainActivity : Activity() {
             })
             root.addView(gap(8))
         }
+        root.addView(card("Rename folder", "Change this folder's name without losing its apps") {
+            val input = EditText(this).apply {
+                setText(name)
+                setSelection(text.length)
+                hint = "New folder name"
+            }
+            AlertDialog.Builder(this)
+                .setTitle("Rename folder")
+                .setView(input)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Save") { _, _ ->
+                    val newName = input.text.toString().trim()
+                    val names = folderNames()
+                    if (newName.isBlank()) {
+                        Toast.makeText(this, "Enter a folder name", Toast.LENGTH_SHORT).show()
+                    } else if (!newName.equals(name, true) && names.any { it.equals(newName, true) }) {
+                        Toast.makeText(this, "That folder already exists", Toast.LENGTH_SHORT).show()
+                    } else if (newName != name) {
+                        val apps = folderApps(name)
+                        names[names.indexOf(name)] = newName
+                        prefs.edit()
+                            .putString("folder_names", names.joinToString("|"))
+                            .putString(folderKey(newName), apps.joinToString("|"))
+                            .remove(folderKey(name))
+                            .apply()
+                        showFolder(newName)
+                    }
+                }.show()
+        })
+        root.addView(gap(8))
         root.addView(card("Delete folder", "Remove this folder and its grouping (apps stay installed)") {
             AlertDialog.Builder(this)
                 .setTitle("Delete $name?")
