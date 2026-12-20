@@ -51,6 +51,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Widget picker, permission-screen and provider-configuration cancellation paths track and release the active allocated widget ID, including cancellation results that omit the ID extra.
 - Duplicate Help & About entry removed from the home screen.
 - Backup restore filters widget IDs against widgets currently registered on this installation and clamps the selected home page to the restored page count.
+- Wallpaper selection now saves an image URI only after persistent read access is granted and the image can be opened; backup and restore picker launch failures show a clear message instead of crashing.
 - Added an in-app Help & About screen with setup guidance and clear Android platform limitations.
 - Custom accent selection preserves the currently selected base theme instead of resetting the theme to Midnight Gold.
 
