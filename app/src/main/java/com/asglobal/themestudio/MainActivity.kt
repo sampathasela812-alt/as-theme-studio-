@@ -758,16 +758,41 @@ class MainActivity : Activity() {
                     setOnClickListener { resizeWidget(hostView, 40) }
                 })
                 controls.addView(Button(this).apply {
+                    text = "↔"
+                    contentDescription = "Change widget width"
+                    setOnClickListener { cycleWidgetWidth(wrapper, id) }
+                })
+                controls.addView(Button(this).apply {
                     text = "Remove"
                     setOnClickListener { removeWidget(id) }
                 })
                 wrapper.addView(controls)
                 wrapper.addView(hostView, LinearLayout.LayoutParams(-1, widgetHeight(id)))
-                widgetContainer.addView(wrapper, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                widgetContainer.addView(wrapper, LinearLayout.LayoutParams(widgetWidthPx(id), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                     bottomMargin = dp(10)
+                    gravity = Gravity.CENTER_HORIZONTAL
                 })
             }
         }
+    }
+
+    private fun widgetWidthPercent(appWidgetId: Int): Int =
+        prefs.getInt("widget_width_$appWidgetId", 100).coerceIn(60, 100)
+
+    private fun widgetWidthPx(appWidgetId: Int): Int {
+        val available = resources.displayMetrics.widthPixels - dp(40)
+        return (available * widgetWidthPercent(appWidgetId) / 100f).toInt()
+    }
+
+    private fun cycleWidgetWidth(wrapper: View, appWidgetId: Int) {
+        val current = widgetWidthPercent(appWidgetId)
+        val next = when (current) {
+            100 -> 85
+            85 -> 70
+            else -> 100
+        }
+        prefs.edit().putInt("widget_width_$appWidgetId", next).apply()
+        wrapper.layoutParams = wrapper.layoutParams.apply { width = widgetWidthPx(appWidgetId) }
     }
 
     private fun widgetHeight(appWidgetId: Int): Int =
@@ -791,7 +816,7 @@ class MainActivity : Activity() {
         val ids = widgetIds()
         ids.remove(appWidgetId.toString())
         val order = orderedWidgetIds().apply { remove(appWidgetId.toString()) }
-        prefs.edit().putStringSet("widget_ids", ids).putString("widget_order", order.joinToString("|")).remove("widget_height_$appWidgetId").apply()
+        prefs.edit().putStringSet("widget_ids", ids).putString("widget_order", order.joinToString("|")).remove("widget_height_$appWidgetId").remove("widget_width_$appWidgetId").apply()
         appWidgetHost.deleteAppWidgetId(appWidgetId)
         showHome()
     }
