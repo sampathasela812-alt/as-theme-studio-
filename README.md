@@ -47,7 +47,8 @@ Android home-screen customization launcher by AS GLOBAL.
 - Root screens account for Android system-bar insets on edge-to-edge devices to reduce content overlap with status and navigation bars.
 - Widget permission UI launch failures are handled without crashing the launcher; the allocated widget ID is cleaned up.
 - Widget picker launch failures clear the pending widget ID, and stale or unrenderable widget IDs are removed during home-screen restoration.
-- Widget picker cancellation tracks and releases its pending allocated ID when the picker returns without a usable ID.
+- Widget picker, permission-screen and provider-configuration cancellation paths track and release the active allocated widget ID, including cancellation results that omit the ID extra.
+- Duplicate Help & About entry removed from the home screen.
 - Backup restore filters widget IDs against widgets currently registered on this installation and clamps the selected home page to the restored page count.
 - Added an in-app Help & About screen with setup guidance and clear Android platform limitations.
 - Custom accent selection preserves the currently selected base theme instead of resetting the theme to Midnight Gold.
