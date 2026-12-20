@@ -8,22 +8,22 @@ Android home-screen customization launcher by AS GLOBAL.
 - Searchable app drawer for installed launchable apps.
 - Favourite app shortcuts with long-press drag-and-drop reordering.
 - Rounded-square, circle and square icon background styles in the launcher UI.
-- Select an image from device storage and show it in the in-app wallpaper preview.
+- Select an image from device storage and use it as the launcher's home-page background.
 - Digital clock preview.
-- Android AppWidgetHost integration: pick widgets from installed apps, request binding when needed, host selected widgets on the home page and restore saved widget IDs.
+- Android AppWidgetHost integration: pick widgets from installed apps, request binding, launch provider configuration when supplied, host selected widgets on the home page and restore saved widget IDs.
+- Basic widget height controls and remove action.
 - Shortcuts to Android Home settings and Android's live wallpaper chooser.
 
 ## Remaining work and verification
-- Verify widget binding and rendering across Android versions and device manufacturers.
-- Add widget resizing and reliable widget removal/reordering controls.
-- Apply selected images as the actual launcher background, rather than only previewing them.
-- Add true drag-and-drop placement for app shortcuts across a home-screen grid (current reordering is for favourites).
+- Verify widget binding, provider configuration, resizing and rendering across Android versions and device manufacturers.
+- Improve drag-and-drop placement beyond the favourites grid.
+- Add widget width/position resizing and a polished launcher grid/page system.
 - Complete device-specific launcher, accessibility, lifecycle and permission testing.
 
 ## Build
 GitHub Actions is manual (`workflow_dispatch`) to avoid repeated APK builds during development. Run it after feature work and checks are complete.
 
 ## Android platform limitations
-Third-party launchers cannot freely replace every system surface. Lock-screen styling and system-wide fonts depend on Android version and manufacturer permissions. The current wallpaper selection is an in-app preview only. The live wallpaper entry opens Android's chooser; it does not provide a live wallpaper itself.
+Third-party launchers cannot freely replace every system surface. Lock-screen styling and system-wide fonts depend on Android version and manufacturer permissions. The selected image is applied as the background of the AS Theme Studio launcher screen, not automatically as the system wallpaper. The live wallpaper entry opens Android's chooser; it does not provide a live wallpaper itself.
 
 Application ID: `com.asglobal.themestudio`
