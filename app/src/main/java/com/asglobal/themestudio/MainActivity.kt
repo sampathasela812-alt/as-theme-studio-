@@ -1050,6 +1050,7 @@ class MainActivity : Activity() {
         try {
             startActivityForResult(intent, 411)
         } catch (_: Exception) {
+            pendingWidgetId = -1
             appWidgetHost.deleteAppWidgetId(appWidgetId)
             Toast.makeText(this, "Widget picker is unavailable", Toast.LENGTH_SHORT).show()
         }
@@ -1102,9 +1103,16 @@ class MainActivity : Activity() {
     private fun restoreWidgets() {
         if (!::appWidgetHost.isInitialized || !::widgetContainer.isInitialized) return
         val manager = AppWidgetManager.getInstance(this)
-        orderedWidgetIds().forEach { rawId ->
-            val id = rawId.toIntOrNull() ?: return@forEach
-            val info = manager.getAppWidgetInfo(id) ?: return@forEach
+        val savedIds = widgetIds()
+        val orderedIds = orderedWidgetIds()
+        orderedIds.forEach { rawId ->
+            val id = rawId.toIntOrNull()
+            val info = id?.let { manager.getAppWidgetInfo(it) }
+            if (id == null || info == null) {
+                savedIds.remove(rawId)
+                id?.let { runCatching { appWidgetHost.deleteAppWidgetId(it) } }
+                return@forEach
+            }
             runCatching {
                 val hostView = appWidgetHost.createView(this, id, info)
                 hostView.setAppWidget(id, info)
@@ -1166,7 +1174,14 @@ class MainActivity : Activity() {
                         else -> Gravity.CENTER_HORIZONTAL
                     }
                 })
+            }.onFailure {
+                savedIds.remove(rawId)
+                runCatching { appWidgetHost.deleteAppWidgetId(id) }
             }
+        }
+        if (savedIds != widgetIds()) {
+            val cleanOrder = orderedIds.filter { it in savedIds }
+            prefs.edit().putStringSet("widget_ids", savedIds).putString("widget_order", cleanOrder.joinToString("|")).apply()
         }
     }
 
