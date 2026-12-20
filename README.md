@@ -14,6 +14,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Wallpaper visibility presets (100%, 85%, 70%, 50%, 30%) to dim the selected home background.
 - Digital clock preview.
 - Customizable home preview clock styles (classic, minimal, soft 12-hour and seconds), color choices and emoji/symbol decorations.
+- Selectable in-app text font styles: modern sans, soft rounded, classic serif and compact condensed, applied to app labels and the home clock (not system-wide fonts).
 - Home-screen device status panel showing current battery percentage/charging state and active connection type (Wi-Fi, mobile data, Ethernet or offline), with glass, pink, lavender and minimal styles.
 - Optional pulsing battery label while charging, plus selectable classic-bar, dot and wave-style decorative network indicators. These indicators show connection presence/type, not measured cellular signal strength.
 - Android AppWidgetHost integration: pick widgets from installed apps, request binding, launch provider configuration when supplied, host selected widgets on the home page and restore saved widget IDs.
@@ -39,6 +40,9 @@ Android home-screen customization launcher by AS GLOBAL.
 - Digital clock with a live date line in the home preview.
 - Shortcuts to Android Home settings and Android's live wallpaper chooser.
 - A switch-to-normal-launcher option that opens Android Home settings, plus a shortcut to launch the currently selected phone Home app.
+
+## Source fixes
+- Custom accent selection preserves the currently selected base theme instead of resetting the theme to Midnight Gold.
 
 ## Remaining work and verification
 - Verify widget binding, provider configuration, resizing and rendering across Android versions and device manufacturers.
