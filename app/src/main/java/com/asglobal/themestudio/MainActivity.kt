@@ -115,7 +115,19 @@ class MainActivity : Activity() {
 
     private fun pageRoot(): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(dp(20), dp(20), dp(20), dp(14))
+        val horizontal = dp(20)
+        val top = dp(20)
+        val bottom = dp(14)
+        setPadding(horizontal, top, horizontal, bottom)
+        setOnApplyWindowInsetsListener { view, insets ->
+            view.setPadding(
+                horizontal,
+                top + insets.systemWindowInsetTop,
+                horizontal,
+                bottom + insets.systemWindowInsetBottom
+            )
+            insets
+        }
         background = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
             intArrayOf(theme.background, theme.panel, theme.background)
@@ -1025,7 +1037,12 @@ class MainActivity : Activity() {
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, info.provider)
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_OPTIONS, Bundle())
             }
-            startActivityForResult(bindIntent, 412)
+            try {
+                startActivityForResult(bindIntent, 412)
+            } catch (_: Exception) {
+                appWidgetHost.deleteAppWidgetId(appWidgetId)
+                Toast.makeText(this, "Widget permission screen is unavailable", Toast.LENGTH_LONG).show()
+            }
         } else {
             finishWidgetSetup(appWidgetId)
         }
