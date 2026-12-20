@@ -44,6 +44,8 @@ Android home-screen customization launcher by AS GLOBAL.
 - A switch-to-normal-launcher option that opens Android Home settings, plus a shortcut to launch the currently selected phone Home app.
 
 ## Source fixes
+- Root screens account for Android system-bar insets on edge-to-edge devices to reduce content overlap with status and navigation bars.
+- Widget permission UI launch failures are handled without crashing the launcher; the allocated widget ID is cleaned up.
 - Custom accent selection preserves the currently selected base theme instead of resetting the theme to Midnight Gold.
 
 ## Remaining work and verification
