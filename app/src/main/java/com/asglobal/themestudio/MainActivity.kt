@@ -1055,7 +1055,7 @@ class MainActivity : Activity() {
             }
             item.addView(icon)
             if (prefs.getBoolean("show_home_app_labels", true)) {
-                val name = label(packageManager.getApplicationLabel(info).toString(), 10f)
+                val name = label(packageManager.getApplicationLabel(info).toString(), prefs.getInt("home_label_size", 10).toFloat())
                 name.gravity = Gravity.CENTER
                 name.maxLines = 2
                 item.addView(name)
@@ -1154,7 +1154,16 @@ class MainActivity : Activity() {
             prefs.edit().putBoolean("show_home_app_labels", !labelsVisible).apply()
             showLayoutSettings()
         })
-        root.addView(gap(14))
+        root.addView(gap(10))
+        root.addView(section("App name text size"))
+        listOf(9 to "Small", 10 to "Medium", 12 to "Large", 14 to "Extra large").forEach { (size, title) ->
+            root.addView(card(title, if (prefs.getInt("home_label_size", 10) == size) "✓ Selected" else "Use $size sp text") {
+                prefs.edit().putInt("home_label_size", size).apply()
+                showLayoutSettings()
+            })
+            root.addView(gap(8))
+        }
+        root.addView(gap(6))
         root.addView(card("Apply and return", "Save layout preferences and refresh the home screen") { showHome() })
         setContentView(root)
     }
