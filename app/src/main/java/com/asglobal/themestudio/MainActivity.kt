@@ -699,20 +699,22 @@ class MainActivity : Activity() {
             return
         }
         if (requestCode == 410 && resultCode == RESULT_OK) {
-            data?.data?.let { uri ->
-                val readPermission = data.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION
-                val persisted = readPermission != 0 && runCatching {
-                    contentResolver.takePersistableUriPermission(uri, readPermission)
-                    contentResolver.openInputStream(uri)?.use { } ?: error("Image cannot be opened")
-                    true
-                }.getOrDefault(false)
-                if (persisted) {
-                    wallpaperUri = uri
-                    prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
-                    showHome()
-                    Toast.makeText(this, "Wallpaper preview saved", Toast.LENGTH_SHORT).show()
-                } else {
-                    Toast.makeText(this, "Could not keep access to this image. Please choose it again from a supported file picker.", Toast.LENGTH_LONG).show()
+            data?.let { result ->
+                result.data?.let { uri ->
+                    val readPermission = result.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    val persisted = readPermission != 0 && runCatching {
+                        contentResolver.takePersistableUriPermission(uri, readPermission)
+                        contentResolver.openInputStream(uri)?.use { } ?: error("Image cannot be opened")
+                        true
+                    }.getOrDefault(false)
+                    if (persisted) {
+                        wallpaperUri = uri
+                        prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
+                        showHome()
+                        Toast.makeText(this, "Wallpaper preview saved", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(this, "Could not keep access to this image. Please choose it again from a supported file picker.", Toast.LENGTH_LONG).show()
+                    }
                 }
             }
         }
