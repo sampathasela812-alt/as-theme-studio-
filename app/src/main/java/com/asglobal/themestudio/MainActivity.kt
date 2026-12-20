@@ -183,6 +183,14 @@ class MainActivity : Activity() {
         content.addView(card("⚙  Home screen settings", "Choose AS Theme Studio as your Home app") {
             openHomeSettings()
         })
+        content.addView(gap(10))
+        content.addView(card("↩  Switch to normal phone home", "Choose your phone's original launcher, then return to its normal home screen") {
+            openHomeSettings()
+        })
+        content.addView(gap(10))
+        content.addView(card("⌂  Go to phone home screen", "Leave this screen and open the currently selected Home app") {
+            goToPhoneHome()
+        })
         content.addView(gap(20))
         content.addView(section("Widgets"))
         content.addView(gap(8))
@@ -724,6 +732,18 @@ class MainActivity : Activity() {
             startActivity(Intent("android.service.wallpaper.LIVE_WALLPAPER_CHOOSER"))
         } catch (_: Exception) {
             Toast.makeText(this, "Live wallpaper chooser is not available on this device", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun goToPhoneHome() {
+        try {
+            val intent = Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_HOME)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(this, "Unable to open the phone home screen", Toast.LENGTH_SHORT).show()
         }
     }
 
