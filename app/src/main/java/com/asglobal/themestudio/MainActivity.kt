@@ -294,6 +294,16 @@ class MainActivity : Activity() {
             })
             root.addView(gap(8))
         }
+        if (wallpaperUri != null) {
+            root.addView(gap(8))
+            root.addView(card("Remove selected wallpaper", "Return to the theme background without deleting the image from your phone") {
+                wallpaperUri = null
+                prefs.edit().remove("wallpaper_uri").apply()
+                showHome()
+                Toast.makeText(this, "Home wallpaper cleared", Toast.LENGTH_SHORT).show()
+            })
+        }
+        root.addView(gap(8))
         root.addView(card("Apply and return", "Refresh the home screen with this wallpaper setting") { showHome() })
         setContentView(root)
     }
@@ -403,9 +413,11 @@ class MainActivity : Activity() {
     }
 
     private fun showApps() {
+        val sortDescending = prefs.getBoolean("drawer_sort_descending", false)
         val apps = packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
             .filter { packageManager.getLaunchIntentForPackage(it.packageName) != null }
             .sortedBy { packageManager.getApplicationLabel(it).toString().lowercase() }
+            .let { if (sortDescending) it.reversed() else it }
 
         val root = pageRoot()
         root.addView(header("All apps"))
@@ -420,6 +432,12 @@ class MainActivity : Activity() {
         }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(50)))
         root.addView(gap(10))
+        val sortLabel = if (sortDescending) "Sort: Z–A" else "Sort: A–Z"
+        root.addView(card(sortLabel, "Tap to change app drawer sorting order") {
+            prefs.edit().putBoolean("drawer_sort_descending", !sortDescending).apply()
+            showApps()
+        })
+        root.addView(gap(8))
         val scroll = ScrollView(this)
         val grid = GridLayout(this).apply { columnCount = prefs.getInt("drawer_columns", 4).coerceIn(3, 6) }
         val visibleApps = apps.toMutableList()
@@ -451,7 +469,10 @@ class MainActivity : Activity() {
                 }
                 item.addView(icon)
                 if (prefs.getBoolean("show_drawer_app_labels", true)) {
-                    val appName = label(packageManager.getApplicationLabel(app).toString(), 10f)
+                    val appName = label(
+                        packageManager.getApplicationLabel(app).toString(),
+                        prefs.getInt("drawer_label_size", 10).toFloat()
+                    )
                     appName.gravity = Gravity.CENTER
                     appName.maxLines = 2
                     item.addView(appName)
@@ -1113,6 +1134,21 @@ class MainActivity : Activity() {
         root.addView(card(if (labelsShown) "Hide app names" else "Show app names",
             if (labelsShown) "Display icons only in All apps" else "Show names below app icons") {
             prefs.edit().putBoolean("show_drawer_app_labels", !labelsShown).apply()
+            showDrawerSettings()
+        })
+        root.addView(gap(12))
+        root.addView(section("App name text size"))
+        listOf(9 to "Small", 10 to "Medium", 12 to "Large", 14 to "Extra large").forEach { (size, title) ->
+            root.addView(card(title, if (prefs.getInt("drawer_label_size", 10) == size) "✓ Selected" else "Use $size sp text") {
+                prefs.edit().putInt("drawer_label_size", size).apply()
+                showDrawerSettings()
+            })
+            root.addView(gap(8))
+        }
+        root.addView(gap(8))
+        val descending = prefs.getBoolean("drawer_sort_descending", false)
+        root.addView(card(if (descending) "Sort Z–A" else "Sort A–Z", "Choose the app name order in All apps") {
+            prefs.edit().putBoolean("drawer_sort_descending", !descending).apply()
             showDrawerSettings()
         })
         root.addView(gap(12))
