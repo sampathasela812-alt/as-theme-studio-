@@ -14,13 +14,16 @@ Android home-screen customization launcher by AS GLOBAL.
 - Basic widget height controls, Android widget size-option updates and remove action.
 - Home layout settings for 3–6 favourite-app grid columns and four app icon sizes.
 - Multiple home pages (up to eight) with independent favourite-app collections and saved current-page selection.
+- Horizontal fling/swipe navigation between home pages.
+- User-created app folders, folder app counts, folder opening, removing apps from folders and deleting folders without uninstalling apps.
+- App drawer long-press actions to add/remove favourites, add apps to folders and open Android App info.
 - Shortcuts to Android Home settings and Android's live wallpaper chooser.
 - A switch-to-normal-launcher option that opens Android Home settings, plus a shortcut to launch the currently selected phone Home app.
 
 ## Remaining work and verification
 - Verify widget binding, provider configuration, resizing and rendering across Android versions and device manufacturers.
 - Improve drag-and-drop placement beyond the favourites grid.
-- Add widget width/position resizing and draggable widget placement; complete page swipe gestures and page management controls.
+- Add widget width/position resizing and draggable widget placement; improve home-page management and test swipe navigation on physical devices.
 - Complete device-specific launcher, accessibility, lifecycle and permission testing.
 
 ## Build
