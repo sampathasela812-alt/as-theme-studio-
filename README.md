@@ -3,7 +3,8 @@
 Android home-screen customization launcher by AS GLOBAL.
 
 ## Implemented development features
-- Three preset themes: Midnight Gold, Ocean Blue and Emerald Night.
+- Seven preset themes: Midnight Gold, Ocean Blue, Emerald Night, Blossom Pink, Lavender Dream, Rose Gold and Sakura.
+- Expanded custom accent palette with pastel pink, lavender, peach and baby-blue options.
 - Custom accent color selection and saved theme preferences.
 - Searchable app drawer for installed launchable apps.
 - Favourite app shortcuts with long-press drag-and-drop reordering.
