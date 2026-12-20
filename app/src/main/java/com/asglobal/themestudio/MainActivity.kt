@@ -1021,8 +1021,12 @@ class MainActivity : Activity() {
                     val next = prefs.getString("home_page_apps_" + (page + 1), null)
                     if (next == null) editor.remove("home_page_apps_$page")
                     else editor.putString("home_page_apps_$page", next)
+                    val nextName = prefs.getString("home_page_name_" + (page + 1), null)
+                    if (nextName == null) editor.remove("home_page_name_$page")
+                    else editor.putString("home_page_name_$page", nextName)
                 }
                 editor.remove("home_page_apps_" + (oldCount - 1))
+                    .remove("home_page_name_" + (oldCount - 1))
                     .putInt("home_page_count", oldCount - 1)
                     .apply()
                 currentHomePage = (currentHomePage - 1).coerceAtLeast(0)
