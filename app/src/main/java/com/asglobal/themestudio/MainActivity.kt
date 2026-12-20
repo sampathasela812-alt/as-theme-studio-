@@ -20,6 +20,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.TextClock
 import android.widget.Toast
 
 class MainActivity : Activity() {
@@ -38,6 +39,9 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         val savedTheme = prefs.getString("theme", themes[0].name)
         theme = themes.firstOrNull { it.name == savedTheme } ?: themes[0]
+        if (prefs.getBoolean("has_custom_accent", false)) {
+            theme = theme.copy(accent = prefs.getInt("custom_accent", theme.accent), name = "Custom")
+        }
         wallpaperUri = prefs.getString("wallpaper_uri", null)?.let {
             runCatching { Uri.parse(it) }.getOrNull()
         }
@@ -111,6 +115,14 @@ class MainActivity : Activity() {
             wallpaperUri?.let { runCatching { setImageURI(it) } }
         }
         if (wallpaperUri != null) preview.addView(wallpaperPreview)
+        val clock = TextClock(this).apply {
+            format12Hour = "h:mm"
+            format24Hour = "HH:mm"
+            textSize = 38f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+        }
+        preview.addView(clock)
         preview.addView(label("✦", 34f, theme.accent, true))
         preview.addView(gap(6))
         preview.addView(label(theme.name.uppercase(), 17f, theme.accent, true))
@@ -125,10 +137,20 @@ class MainActivity : Activity() {
         content.addView(gap(10))
         content.addView(card("▦  App icons & apps", "Search, browse and open installed apps") { showApps() })
         content.addView(gap(10))
+        content.addView(card("✧  Icon shape", "Choose rounded, circle or square icon backgrounds") { showIconShapes() })
+        content.addView(gap(10))
+        content.addView(card("✦  Create a color style", "Choose your own accent color") { showCustomColors() })
+        content.addView(gap(10))
+        content.addView(card("🌌  Live wallpaper", "Open Android's live wallpaper chooser") { openLiveWallpaperChooser() })
+        content.addView(gap(10))
         content.addView(card("⚙  Home screen settings", "Choose AS Theme Studio as your Home app") {
             openHomeSettings()
         })
         content.addView(gap(20))
+        content.addView(section("Favourite apps"))
+        content.addView(gap(8))
+        addFavouriteApps(content)
+        content.addView(gap(16))
         content.addView(section("Quick access"))
         content.addView(gap(10))
         content.addView(card("Open app drawer  →", "Find any app installed on this device") { showApps() })
@@ -255,6 +277,11 @@ class MainActivity : Activity() {
                     setOnClickListener {
                         packageManager.getLaunchIntentForPackage(app.packageName)?.let { startActivity(it) }
                     }
+                    setOnLongClickListener {
+                        toggleFavourite(app.packageName)
+                        Toast.makeText(this@MainActivity, if (isFavourite(app.packageName)) "Added to favourites" else "Removed from favourites", Toast.LENGTH_SHORT).show()
+                        true
+                    }
                 }
                 val icon = ImageView(this).apply {
                     setImageDrawable(packageManager.getApplicationIcon(app))
@@ -283,6 +310,123 @@ class MainActivity : Activity() {
         scroll.addView(grid)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
+    }
+
+    private fun favouritePackages(): MutableSet<String> =
+        prefs.getStringSet("favourites", emptySet())?.toMutableSet() ?: mutableSetOf()
+
+    private fun isFavourite(packageName: String) = favouritePackages().contains(packageName)
+
+    private fun toggleFavourite(packageName: String) {
+        val current = favouritePackages()
+        if (!current.add(packageName)) current.remove(packageName)
+        prefs.edit().putStringSet("favourites", current).apply()
+    }
+
+    private fun addFavouriteApps(parent: LinearLayout) {
+        val favourites = favouritePackages().toList()
+        if (favourites.isEmpty()) {
+            parent.addView(label("Open All apps and long-press an app to add it here.", 12f, Color.LTGRAY))
+            return
+        }
+        val grid = GridLayout(this).apply { columnCount = 4 }
+        favourites.forEach { packageName ->
+            val info = runCatching { packageManager.getApplicationInfo(packageName, 0) }.getOrNull() ?: return@forEach
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(4), dp(8), dp(4), dp(8))
+                setOnClickListener {
+                    packageManager.getLaunchIntentForPackage(packageName)?.let { startActivity(it) }
+                }
+                setOnLongClickListener {
+                    toggleFavourite(packageName)
+                    showHome()
+                    true
+                }
+            }
+            val icon = ImageView(this).apply {
+                setImageDrawable(packageManager.getApplicationIcon(info))
+                background = iconShapeBackground()
+                setPadding(dp(5), dp(5), dp(5), dp(5))
+                layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+            }
+            item.addView(icon)
+            val name = label(packageManager.getApplicationLabel(info).toString(), 10f)
+            name.gravity = Gravity.CENTER
+            name.maxLines = 2
+            item.addView(name)
+            grid.addView(item, GridLayout.LayoutParams().apply {
+                width = 0
+                height = ViewGroup.LayoutParams.WRAP_CONTENT
+                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+            })
+        }
+        parent.addView(grid)
+    }
+
+    private fun iconShapeBackground(): GradientDrawable {
+        val shape = GradientDrawable()
+        shape.setColor(theme.panel)
+        shape.cornerRadius = when (prefs.getString("icon_shape", "rounded")) {
+            "circle" -> dp(50).toFloat()
+            "square" -> dp(8).toFloat()
+            else -> dp(17).toFloat()
+        }
+        return shape
+    }
+
+    private fun showIconShapes() {
+        val root = pageRoot()
+        root.addView(header("Icon shape"))
+        root.addView(gap(12))
+        listOf("rounded" to "Rounded square", "circle" to "Circle", "square" to "Square").forEach { (key, title) ->
+            root.addView(card(title, if (prefs.getString("icon_shape", "rounded") == key) "✓ Selected" else "Apply this shape") {
+                prefs.edit().putString("icon_shape", key).apply()
+                showHome()
+                Toast.makeText(this, "$title selected", Toast.LENGTH_SHORT).show()
+            })
+            root.addView(gap(10))
+        }
+        setContentView(root)
+    }
+
+    private fun showCustomColors() {
+        val root = pageRoot()
+        root.addView(header("Create a color style"))
+        root.addView(gap(12))
+        root.addView(label("Choose an accent color for your current theme.", 13f, Color.LTGRAY))
+        root.addView(gap(14))
+        val colors = listOf(
+            "Gold" to Color.rgb(220, 184, 96),
+            "Ice Blue" to Color.rgb(90, 195, 245),
+            "Rose" to Color.rgb(245, 125, 165),
+            "Violet" to Color.rgb(175, 135, 245),
+            "Mint" to Color.rgb(105, 220, 170),
+            "White" to Color.WHITE
+        )
+        colors.forEach { (name, color) ->
+            root.addView(card("●  $name", "Apply this accent to your selected theme") {
+                theme = theme.copy(accent = color, name = "$name Custom")
+                prefs.edit()
+                    .putString("theme", themes.first().name)
+                    .putInt("custom_accent", color)
+                    .putBoolean("has_custom_accent", true)
+                    .apply()
+                showHome()
+                Toast.makeText(this, "$name accent applied", Toast.LENGTH_SHORT).show()
+            })
+            root.addView(gap(8))
+        }
+        setContentView(root)
+    }
+
+    private fun openLiveWallpaperChooser() {
+        try {
+            startActivity(Intent("android.service.wallpaper.LIVE_WALLPAPER_CHOOSER"))
+        } catch (_: Exception) {
+            Toast.makeText(this, "Live wallpaper chooser is not available on this device", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun openHomeSettings() {
