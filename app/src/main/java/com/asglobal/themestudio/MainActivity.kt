@@ -968,10 +968,12 @@ class MainActivity : Activity() {
                 layoutParams = LinearLayout.LayoutParams(dp(iconSize), dp(iconSize))
             }
             item.addView(icon)
-            val name = label(packageManager.getApplicationLabel(info).toString(), 10f)
-            name.gravity = Gravity.CENTER
-            name.maxLines = 2
-            item.addView(name)
+            if (prefs.getBoolean("show_home_app_labels", true)) {
+                val name = label(packageManager.getApplicationLabel(info).toString(), 10f)
+                name.gravity = Gravity.CENTER
+                name.maxLines = 2
+                item.addView(name)
+            }
             item.addView(Button(this).apply {
                 text = "Remove"
                 textSize = 9f
@@ -1024,6 +1026,15 @@ class MainActivity : Activity() {
             })
             root.addView(gap(8))
         }
+        root.addView(gap(12))
+        val labelsVisible = prefs.getBoolean("show_home_app_labels", true)
+        root.addView(card(
+            if (labelsVisible) "Hide app names" else "Show app names",
+            if (labelsVisible) "Show only app icons on the home screen" else "Display app names below home shortcuts"
+        ) {
+            prefs.edit().putBoolean("show_home_app_labels", !labelsVisible).apply()
+            showLayoutSettings()
+        })
         root.addView(gap(14))
         root.addView(card("Apply and return", "Save layout preferences and refresh the home screen") { showHome() })
         setContentView(root)
