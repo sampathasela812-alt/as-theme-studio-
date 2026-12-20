@@ -60,6 +60,7 @@ class MainActivity : Activity() {
     private var currentHomePage = 0
     private var pendingWidgetId = -1
     private var activeWidgetId = -1
+    private var chargingAnimator: ObjectAnimator? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -83,6 +84,8 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        chargingAnimator?.cancel()
+        chargingAnimator = null
         runCatching { appWidgetHost.stopListening() }
         super.onPause()
     }
@@ -389,7 +392,8 @@ class MainActivity : Activity() {
             )
             addView(batteryView, LinearLayout.LayoutParams(0, -2, 1f))
             if (charging && prefs.getBoolean("charging_pulse", true)) {
-                ObjectAnimator.ofFloat(batteryView, View.ALPHA, 1f, 0.48f).apply {
+                chargingAnimator?.cancel()
+                chargingAnimator = ObjectAnimator.ofFloat(batteryView, View.ALPHA, 1f, 0.48f).apply {
                     duration = 720L
                     repeatMode = ValueAnimator.REVERSE
                     repeatCount = ValueAnimator.INFINITE
