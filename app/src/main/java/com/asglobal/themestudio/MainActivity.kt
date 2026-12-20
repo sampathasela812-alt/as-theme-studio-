@@ -181,7 +181,7 @@ class MainActivity : Activity() {
                 isFocusable = true
                 setOnClickListener {
                     theme = item
-                    prefs.edit().putString("theme", item.name).apply()
+                    prefs.edit().putString("theme", item.name).putBoolean("has_custom_accent", false).apply()
                     showHome()
                     Toast.makeText(this@MainActivity, "${item.name} applied", Toast.LENGTH_SHORT).show()
                 }
@@ -285,6 +285,8 @@ class MainActivity : Activity() {
                 }
                 val icon = ImageView(this).apply {
                     setImageDrawable(packageManager.getApplicationIcon(app))
+                    background = iconShapeBackground()
+                    setPadding(dp(5), dp(5), dp(5), dp(5))
                     layoutParams = LinearLayout.LayoutParams(dp(46), dp(46))
                 }
                 item.addView(icon)
