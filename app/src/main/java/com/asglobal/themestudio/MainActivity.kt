@@ -701,13 +701,20 @@ class MainActivity : Activity() {
         }
         if (requestCode == 410 && resultCode == RESULT_OK) {
             data?.data?.let { uri ->
-                wallpaperUri = uri
-                runCatching {
-                    contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                val readPermission = data.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION
+                val persisted = readPermission != 0 && runCatching {
+                    contentResolver.takePersistableUriPermission(uri, readPermission)
+                    contentResolver.openInputStream(uri)?.use { } ?: error("Image cannot be opened")
+                    true
+                }.getOrDefault(false)
+                if (persisted) {
+                    wallpaperUri = uri
+                    prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
+                    showHome()
+                    Toast.makeText(this, "Wallpaper preview saved", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, "Could not keep access to this image. Please choose it again from a supported file picker.", Toast.LENGTH_LONG).show()
                 }
-                prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
-                showHome()
-                Toast.makeText(this, "Wallpaper preview saved", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -807,13 +814,15 @@ class MainActivity : Activity() {
                         type = "application/json"
                         putExtra(Intent.EXTRA_TITLE, "as-theme-studio-backup.json")
                     }
-                    startActivityForResult(intent, 420)
+                    runCatching { startActivityForResult(intent, 420) }
+                        .onFailure { Toast.makeText(this, "Unable to open the backup file picker", Toast.LENGTH_LONG).show() }
                 } else {
                     val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                         addCategory(Intent.CATEGORY_OPENABLE)
                         type = "application/json"
                     }
-                    startActivityForResult(intent, 421)
+                    runCatching { startActivityForResult(intent, 421) }
+                        .onFailure { Toast.makeText(this, "Unable to open the restore file picker", Toast.LENGTH_LONG).show() }
                 }
             }.show()
     }
