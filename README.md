@@ -3,26 +3,27 @@
 Android home-screen customization launcher by AS GLOBAL.
 
 ## Implemented development features
-- Premium Midnight Gold, Ocean Blue and Emerald Night preset themes.
-- Custom accent-color selection with local preference storage.
-- Searchable app drawer showing installed launchable apps.
-- Long-press an app in the drawer to add or remove it from Favourite Apps on the home screen.
-- Favourite app shortcuts are saved locally and can be opened from the home screen.
-- Rounded-square, circle and square icon background styles.
-- Select an image from device storage and show it in the app's wallpaper preview.
-- Digital clock preview on the home screen.
-- Shortcut to Android Home settings and Android's live wallpaper chooser.
+- Three preset themes: Midnight Gold, Ocean Blue and Emerald Night.
+- Custom accent color selection and saved theme preferences.
+- Searchable app drawer for installed launchable apps.
+- Favourite app shortcuts with long-press drag-and-drop reordering.
+- Rounded-square, circle and square icon background styles in the launcher UI.
+- Select an image from device storage and show it in the in-app wallpaper preview.
+- Digital clock preview.
+- Android AppWidgetHost integration: pick widgets from installed apps, request binding when needed, host selected widgets on the home page and restore saved widget IDs.
+- Shortcuts to Android Home settings and Android's live wallpaper chooser.
 
-## Still to implement and verify
-- Full Android AppWidgetHost integration for third-party home-screen widgets.
-- Drag-and-drop placement and resizing of home-screen shortcuts/widgets.
-- Applying selected images as the actual launcher background and handling live wallpaper consistently.
-- Device-specific launcher testing, accessibility checks and final QA.
+## Remaining work and verification
+- Verify widget binding and rendering across Android versions and device manufacturers.
+- Add widget resizing and reliable widget removal/reordering controls.
+- Apply selected images as the actual launcher background, rather than only previewing them.
+- Add true drag-and-drop placement for app shortcuts across a home-screen grid (current reordering is for favourites).
+- Complete device-specific launcher, accessibility, lifecycle and permission testing.
 
 ## Build
-The GitHub Actions workflow is manual (`workflow_dispatch`) so development commits do not trigger repeated APK builds. Run it after feature development and checks are complete.
+GitHub Actions is manual (`workflow_dispatch`) to avoid repeated APK builds during development. Run it after feature work and checks are complete.
 
 ## Android platform limitations
-Third-party launchers cannot freely replace every system surface. Lock-screen styling and system-wide fonts depend on Android version and device-manufacturer permissions. The current wallpaper selection is an in-app preview only; it does not yet replace the system wallpaper. The live wallpaper option opens Android's chooser and does not itself supply a live wallpaper.
+Third-party launchers cannot freely replace every system surface. Lock-screen styling and system-wide fonts depend on Android version and manufacturer permissions. The current wallpaper selection is an in-app preview only. The live wallpaper entry opens Android's chooser; it does not provide a live wallpaper itself.
 
 Application ID: `com.asglobal.themestudio`
