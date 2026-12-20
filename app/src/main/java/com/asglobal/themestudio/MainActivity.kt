@@ -172,6 +172,8 @@ class MainActivity : Activity() {
         content.addView(gap(10))
         content.addView(card("✧  Icon shape", "Choose rounded, circle or square icon backgrounds") { showIconShapes() })
         content.addView(gap(10))
+        content.addView(card("▦  Home layout", "Adjust app grid columns and icon size") { showLayoutSettings() })
+        content.addView(gap(10))
         content.addView(card("✦  Create a color style", "Choose your own accent color") { showCustomColors() })
         content.addView(gap(10))
         content.addView(card("🌌  Live wallpaper", "Open Android's live wallpaper chooser") { openLiveWallpaperChooser() })
@@ -524,7 +526,7 @@ class MainActivity : Activity() {
             return
         }
         val grid = GridLayout(this).apply {
-            columnCount = 4
+            columnCount = prefs.getInt("home_columns", 4).coerceIn(3, 6)
             setOnDragListener { _, event ->
                 if (event.action == View.DRAG_STARTED) true
                 else if (event.action == View.DRAG_DROP) {
@@ -562,7 +564,8 @@ class MainActivity : Activity() {
                 setImageDrawable(packageManager.getApplicationIcon(info))
                 background = iconShapeBackground()
                 setPadding(dp(5), dp(5), dp(5), dp(5))
-                layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+                val iconSize = prefs.getInt("home_icon_size", 48).coerceIn(40, 72)
+                layoutParams = LinearLayout.LayoutParams(dp(iconSize), dp(iconSize))
             }
             item.addView(icon)
             val name = label(packageManager.getApplicationLabel(info).toString(), 10f)
@@ -576,6 +579,36 @@ class MainActivity : Activity() {
             })
         }
         parent.addView(grid)
+    }
+
+    private fun showLayoutSettings() {
+        val root = pageRoot()
+        root.addView(header("Home layout"))
+        root.addView(gap(12))
+        root.addView(label("Choose how your favourite apps appear on the home screen.", 13f, Color.LTGRAY))
+        root.addView(gap(18))
+        root.addView(section("Grid columns"))
+        root.addView(gap(8))
+        listOf(3, 4, 5, 6).forEach { count ->
+            root.addView(card("$count columns", if (prefs.getInt("home_columns", 4) == count) "✓ Selected" else "Apply this grid") {
+                prefs.edit().putInt("home_columns", count).apply()
+                showLayoutSettings()
+            })
+            root.addView(gap(8))
+        }
+        root.addView(gap(12))
+        root.addView(section("App icon size"))
+        root.addView(gap(8))
+        listOf(40 to "Small", 48 to "Medium", 56 to "Large", 64 to "Extra large").forEach { (size, name) ->
+            root.addView(card(name, if (prefs.getInt("home_icon_size", 48) == size) "✓ Selected" else "Use $size dp icons") {
+                prefs.edit().putInt("home_icon_size", size).apply()
+                showLayoutSettings()
+            })
+            root.addView(gap(8))
+        }
+        root.addView(gap(14))
+        root.addView(card("Apply and return", "Save layout preferences and refresh the home screen") { showHome() })
+        setContentView(root)
     }
 
     private fun iconShapeBackground(): GradientDrawable {
