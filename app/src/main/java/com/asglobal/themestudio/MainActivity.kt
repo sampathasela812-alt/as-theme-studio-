@@ -866,7 +866,36 @@ class MainActivity : Activity() {
                 showHome()
             }
         })
+        controls.addView(Button(this).apply {
+            text = "−"
+            isEnabled = pageCount() > 1
+            contentDescription = "Delete current home page"
+            setOnClickListener { confirmDeleteHomePage() }
+        })
         parent.addView(controls)
+    }
+
+    private fun confirmDeleteHomePage() {
+        if (pageCount() <= 1) return
+        AlertDialog.Builder(this)
+            .setTitle("Delete this home page?")
+            .setMessage("The app shortcuts on this page will be removed from the home layout. Installed apps and folders will not be deleted.")
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Delete") { _, _ ->
+                val oldCount = pageCount()
+                val editor = prefs.edit()
+                for (page in currentHomePage until oldCount - 1) {
+                    val next = prefs.getString("home_page_apps_" + (page + 1), null)
+                    if (next == null) editor.remove("home_page_apps_$page")
+                    else editor.putString("home_page_apps_$page", next)
+                }
+                editor.remove("home_page_apps_" + (oldCount - 1))
+                    .putInt("home_page_count", oldCount - 1)
+                    .apply()
+                currentHomePage = (currentHomePage - 1).coerceAtLeast(0)
+                prefs.edit().putInt("current_home_page", currentHomePage).apply()
+                showHome()
+            }.show()
     }
 
     private fun reorderFavourite(from: String, to: String) {
