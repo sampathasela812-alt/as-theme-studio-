@@ -343,7 +343,7 @@ class MainActivity : Activity() {
         content.addView(gap(10))
         content.addView(card("Open app drawer  →", "Find any app installed on this device") { showApps() })
         content.addView(gap(20))
-        content.addView(label("AS Theme Studio  •  Version 1.1.0", 11f, Color.GRAY))
+        content.addView(label("AS Theme Studio  •  Version 1.2.0", 11f, Color.GRAY))
 
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -592,6 +592,7 @@ class MainActivity : Activity() {
         root.addView(card("Back to home", "Return to your AS Theme Studio home screen") { showHome() })
         setContentView(root)
     }
+
     private fun showThemes() {
         val root = pageRoot()
         val header = header("Choose a theme")
