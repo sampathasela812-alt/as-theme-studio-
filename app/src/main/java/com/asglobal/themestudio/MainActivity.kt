@@ -854,7 +854,12 @@ class MainActivity : Activity() {
                 }
             }
             editor.apply()
+            val validWidgetIds = widgetIds().filter { rawId ->
+                rawId.toIntOrNull()?.let { AppWidgetManager.getInstance(this).getAppWidgetInfo(it) != null } == true
+            }.toMutableSet()
+            prefs.edit().putStringSet("widget_ids", validWidgetIds).apply()
             currentHomePage = prefs.getInt("current_home_page", 0).coerceIn(0, pageCount() - 1)
+            prefs.edit().putInt("current_home_page", currentHomePage).apply()
             theme = themes.firstOrNull { it.name == prefs.getString("theme", themes[0].name) } ?: themes[0]
             if (prefs.getBoolean("has_custom_accent", false)) {
                 theme = theme.copy(accent = prefs.getInt("custom_accent", theme.accent), name = "Custom")
