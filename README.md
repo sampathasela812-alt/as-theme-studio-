@@ -7,6 +7,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Expanded custom accent palette with pastel pink, lavender, peach and baby-blue options.
 - Custom accent color selection and saved theme preferences.
 - Searchable app drawer for installed launchable apps.
+- App launches and Android App info navigation are guarded so unavailable or restricted app activities show a message rather than crashing the launcher.
 - Favourite app shortcuts with long-press drag-and-drop reordering.
 - Rounded-square, circle and square icon background shapes.
 - Five selectable app icon frame styles: Classic, Soft panel, Midnight Gold, Ocean Neon and Glass look.
