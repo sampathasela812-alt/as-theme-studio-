@@ -1529,7 +1529,6 @@ class MainActivity : Activity() {
             root.addView(card("●  $name", "Apply this accent to your selected theme") {
                 theme = theme.copy(accent = color, name = "$name Custom")
                 prefs.edit()
-                    .putString("theme", themes.first().name)
                     .putInt("custom_accent", color)
                     .putBoolean("has_custom_accent", true)
                     .apply()
