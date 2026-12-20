@@ -39,7 +39,11 @@ class MainActivity : Activity() {
     private val themes = listOf(
         Theme("Midnight Gold", Color.rgb(7, 14, 30), Color.rgb(20, 34, 59), Color.rgb(220, 184, 96)),
         Theme("Ocean Blue", Color.rgb(5, 22, 43), Color.rgb(15, 48, 78), Color.rgb(75, 190, 230)),
-        Theme("Emerald Night", Color.rgb(5, 27, 25), Color.rgb(15, 52, 46), Color.rgb(105, 210, 157))
+        Theme("Emerald Night", Color.rgb(5, 27, 25), Color.rgb(15, 52, 46), Color.rgb(105, 210, 157)),
+        Theme("Blossom Pink", Color.rgb(40, 18, 35), Color.rgb(78, 38, 57), Color.rgb(255, 164, 196)),
+        Theme("Lavender Dream", Color.rgb(25, 19, 43), Color.rgb(52, 41, 76), Color.rgb(198, 170, 255)),
+        Theme("Rose Gold", Color.rgb(39, 24, 29), Color.rgb(70, 43, 49), Color.rgb(232, 174, 158)),
+        Theme("Sakura", Color.rgb(43, 27, 39), Color.rgb(77, 48, 68), Color.rgb(255, 190, 211))
     )
     private var theme = themes[0]
     private var wallpaperUri: Uri? = null
@@ -1303,6 +1307,10 @@ class MainActivity : Activity() {
             "Gold" to Color.rgb(220, 184, 96),
             "Ice Blue" to Color.rgb(90, 195, 245),
             "Rose" to Color.rgb(245, 125, 165),
+            "Blossom Pink" to Color.rgb(255, 164, 196),
+            "Lavender" to Color.rgb(198, 170, 255),
+            "Peach" to Color.rgb(255, 190, 160),
+            "Baby Blue" to Color.rgb(145, 205, 255),
             "Violet" to Color.rgb(175, 135, 245),
             "Mint" to Color.rgb(105, 220, 170),
             "White" to Color.WHITE
