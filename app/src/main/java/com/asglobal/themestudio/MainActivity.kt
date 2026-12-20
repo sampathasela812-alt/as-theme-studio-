@@ -42,6 +42,7 @@ class MainActivity : Activity() {
     private val widgetHostId = 8246
     private lateinit var appWidgetHost: AppWidgetHost
     private lateinit var widgetContainer: LinearLayout
+    private var currentHomePage = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,6 +54,7 @@ class MainActivity : Activity() {
         wallpaperUri = prefs.getString("wallpaper_uri", null)?.let {
             runCatching { Uri.parse(it) }.getOrNull()
         }
+        currentHomePage = prefs.getInt("current_home_page", 0).coerceAtLeast(0)
         appWidgetHost = AppWidgetHost(this, widgetHostId)
         showHome()
     }
@@ -194,6 +196,7 @@ class MainActivity : Activity() {
         content.addView(gap(12))
         content.addView(section("Favourite apps"))
         content.addView(gap(8))
+        addHomePageControls(content)
         addFavouriteApps(content)
         content.addView(gap(16))
         content.addView(section("Quick access"))
@@ -499,10 +502,52 @@ class MainActivity : Activity() {
         showHome()
     }
 
-    private fun favouritePackages(): MutableSet<String> {
-        val ordered = prefs.getString("favourites_order", null)
-            ?.split("|")?.filter { it.isNotBlank() }?.toMutableSet()
-        return ordered ?: (prefs.getStringSet("favourites", emptySet())?.toMutableSet() ?: mutableSetOf())
+    private fun pageCount() = prefs.getInt("home_page_count", 1).coerceIn(1, 8)
+
+    private fun favouritePackages(page: Int = currentHomePage): MutableSet<String> {
+        val saved = prefs.getString("home_page_apps_$page", null)
+        if (saved != null) return saved.split("|").filter { it.isNotBlank() }.toMutableSet()
+        if (page == 0) {
+            val ordered = prefs.getString("favourites_order", null)
+                ?.split("|")?.filter { it.isNotBlank() }?.toMutableSet()
+            return ordered ?: (prefs.getStringSet("favourites", emptySet())?.toMutableSet() ?: mutableSetOf())
+        }
+        return mutableSetOf()
+    }
+
+    private fun savePageFavourites(packages: Collection<String>, page: Int = currentHomePage) {
+        prefs.edit().putString("home_page_apps_$page", packages.joinToString("|")).apply()
+    }
+
+    private fun addHomePageControls(parent: LinearLayout) {
+        val controls = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        controls.addView(Button(this).apply {
+            text = "‹"
+            isEnabled = currentHomePage > 0
+            setOnClickListener { currentHomePage--; prefs.edit().putInt("current_home_page", currentHomePage).apply(); showHome() }
+        })
+        controls.addView(label("  Page " + (currentHomePage + 1) + " / " + pageCount() + "  ", 13f, theme.accent, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        controls.addView(Button(this).apply {
+            text = "›"
+            isEnabled = currentHomePage < pageCount() - 1
+            setOnClickListener { currentHomePage++; prefs.edit().putInt("current_home_page", currentHomePage).apply(); showHome() }
+        })
+        controls.addView(Button(this).apply {
+            text = "+"
+            isEnabled = pageCount() < 8
+            contentDescription = "Add home page"
+            setOnClickListener {
+                val next = pageCount()
+                prefs.edit().putInt("home_page_count", next + 1).putInt("current_home_page", next).apply()
+                currentHomePage = next
+                showHome()
+            }
+        })
+        parent.addView(controls)
     }
 
     private fun reorderFavourite(from: String, to: String) {
@@ -510,7 +555,8 @@ class MainActivity : Activity() {
         ordered.remove(from)
         val index = ordered.indexOf(to).coerceAtLeast(0)
         ordered.add(index, from)
-        prefs.edit().putString("favourites_order", ordered.joinToString("|")).apply()
+        savePageFavourites(ordered)
+        if (currentHomePage == 0) prefs.edit().putString("favourites_order", ordered.joinToString("|")).apply()
         showHome()
     }
 
@@ -519,10 +565,10 @@ class MainActivity : Activity() {
     private fun toggleFavourite(packageName: String) {
         val current = favouritePackages()
         if (!current.add(packageName)) current.remove(packageName)
-        prefs.edit()
-            .putStringSet("favourites", current)
-            .putString("favourites_order", current.joinToString("|"))
-            .apply()
+        savePageFavourites(current)
+        if (currentHomePage == 0) {
+            prefs.edit().putStringSet("favourites", current).putString("favourites_order", current.joinToString("|")).apply()
+        }
     }
 
     private fun addFavouriteApps(parent: LinearLayout) {
