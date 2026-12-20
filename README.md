@@ -20,6 +20,8 @@ Android home-screen customization launcher by AS GLOBAL.
 - Remove shortcut controls on home-page favourite apps (removes the shortcut only; does not uninstall the app).
 - JSON backup and restore for saved app preferences, themes, wallpaper URI, folders and layout settings.
 - Draggable widget ordering within the hosted widget list.
+- Widget width presets (100%, 85%, 70%) with saved per-widget settings.
+- Delete-current-home-page control with confirmation and page shortcut shifting.
 - Digital clock with a live date line in the home preview.
 - Shortcuts to Android Home settings and Android's live wallpaper chooser.
 - A switch-to-normal-launcher option that opens Android Home settings, plus a shortcut to launch the currently selected phone Home app.
@@ -27,7 +29,7 @@ Android home-screen customization launcher by AS GLOBAL.
 ## Remaining work and verification
 - Verify widget binding, provider configuration, resizing and rendering across Android versions and device manufacturers.
 - Improve drag-and-drop placement beyond the favourites grid.
-- Add widget width resizing and free-position placement; verify backup/restore and widget drag ordering on physical devices. Weather information needs a suitable data provider and permission-aware implementation.
+- Add free-position widget placement; verify widget width/height controls, page deletion and backup/restore on physical devices. Weather information needs a suitable data provider and permission-aware implementation.
 - Complete device-specific launcher, accessibility, lifecycle and permission testing.
 
 ## Build
