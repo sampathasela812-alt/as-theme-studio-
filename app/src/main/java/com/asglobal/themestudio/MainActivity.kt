@@ -1,6 +1,8 @@
 package com.asglobal.themestudio
 
 import android.app.Activity
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.IntentFilter
@@ -358,8 +360,48 @@ class MainActivity : Activity() {
                 true
             )
             addView(batteryView, LinearLayout.LayoutParams(0, -2, 1f))
-            val networkIcon = if (capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true) "◉" else if (capabilities == null) "×" else "▥"
-            addView(label("$networkIcon  $connection", 12f, Color.WHITE, true))
+            if (charging && prefs.getBoolean("charging_pulse", true)) {
+                ObjectAnimator.ofFloat(batteryView, View.ALPHA, 1f, 0.48f).apply {
+                    duration = 720L
+                    repeatMode = ValueAnimator.REVERSE
+                    repeatCount = ValueAnimator.INFINITE
+                    start()
+                }
+            }
+            val networkGroup = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(buildSignalBars(capabilities != null))
+                addView(label("  $connection", 12f, Color.WHITE, true))
+            }
+            addView(networkGroup)
+        }
+    }
+
+    private fun buildSignalBars(connected: Boolean): View {
+        val design = prefs.getString("signal_bar_style", "bars")
+        val activeColor = if (connected) theme.accent else Color.GRAY
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.BOTTOM or Gravity.CENTER_VERTICAL
+            val heights = when (design) {
+                "dots" -> listOf(5, 5, 5, 5)
+                "wave" -> listOf(5, 10, 15, 20)
+                else -> listOf(6, 10, 15, 20)
+            }
+            heights.forEachIndexed { index, height ->
+                val bar = View(this@MainActivity).apply {
+                    background = rounded(
+                        if (connected && (design == "dots" || index < 3)) activeColor
+                        else if (connected && index == 3) Color.argb(130, Color.red(activeColor), Color.green(activeColor), Color.blue(activeColor))
+                        else Color.GRAY,
+                        if (design == "dots") 8 else 3
+                    )
+                }
+                addView(bar, LinearLayout.LayoutParams(dp(if (design == "dots") 4 else 3), dp(height)).apply {
+                    marginEnd = dp(2)
+                })
+            }
         }
     }
 
@@ -381,6 +423,25 @@ class MainActivity : Activity() {
             })
             root.addView(gap(8))
         }
+        root.addView(gap(8))
+        root.addView(section("Signal indicator design"))
+        listOf(
+            "bars" to "Classic signal bars",
+            "dots" to "Cute signal dots",
+            "wave" to "Wave signal bars"
+        ).forEach { (key, title) ->
+            root.addView(card(title, if (prefs.getString("signal_bar_style", "bars") == key) "✓ Selected" else "Use this signal design") {
+                prefs.edit().putString("signal_bar_style", key).apply()
+                showDeviceStatusSettings()
+            })
+            root.addView(gap(8))
+        }
+        val pulseEnabled = prefs.getBoolean("charging_pulse", true)
+        root.addView(card(if (pulseEnabled) "Turn off charging pulse" else "Turn on charging pulse",
+            if (pulseEnabled) "Disable the soft charging animation" else "Animate the battery label while charging") {
+            prefs.edit().putBoolean("charging_pulse", !pulseEnabled).apply()
+            showDeviceStatusSettings()
+        })
         root.addView(gap(10))
         root.addView(card("Apply and return", "Show your selected battery and network panel") { showHome() })
         setContentView(root)
