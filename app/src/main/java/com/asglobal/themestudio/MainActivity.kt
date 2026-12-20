@@ -185,12 +185,37 @@ class MainActivity : Activity() {
             wallpaperUri?.let { runCatching { setImageURI(it) } }
         }
         if (wallpaperUri != null) preview.addView(wallpaperPreview)
+        val clockStyle = prefs.getString("clock_style", "classic")
+        val clockColor = when (prefs.getString("clock_color", "theme")) {
+            "pink" -> Color.rgb(255, 174, 205)
+            "lavender" -> Color.rgb(205, 184, 255)
+            "blue" -> Color.rgb(145, 205, 255)
+            "white" -> Color.WHITE
+            else -> theme.accent
+        }
         val clock = TextClock(this).apply {
-            format12Hour = "h:mm"
-            format24Hour = "HH:mm"
-            textSize = 38f
-            setTextColor(Color.WHITE)
+            format12Hour = when (clockStyle) {
+                "minimal" -> "h:mm"
+                "seconds" -> "HH:mm:ss"
+                "soft" -> "hh:mm a"
+                else -> "HH:mm"
+            }
+            format24Hour = when (clockStyle) {
+                "minimal" -> "h:mm"
+                "seconds" -> "HH:mm:ss"
+                "soft" -> "hh:mm a"
+                else -> "HH:mm"
+            }
+            textSize = when (clockStyle) {
+                "minimal" -> 32f
+                "soft" -> 35f
+                "seconds" -> 30f
+                else -> 40f
+            }
+            setTextColor(clockColor)
             gravity = Gravity.CENTER
+            if (clockStyle == "soft") setTypeface(typeface, Typeface.NORMAL)
+            else setTypeface(typeface, Typeface.BOLD)
         }
         preview.addView(clock)
         val dateClock = TextClock(this).apply {
@@ -201,7 +226,8 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
         preview.addView(dateClock)
-        preview.addView(label("✦", 34f, theme.accent, true))
+        val decoration = prefs.getString("clock_decoration", "✦") ?: "✦"
+        preview.addView(label(decoration, 34f, clockColor, true))
         preview.addView(gap(6))
         preview.addView(label(theme.name.uppercase(), 17f, theme.accent, true))
         preview.addView(label("Your selected home theme", 13f, Color.LTGRAY))
@@ -214,6 +240,8 @@ class MainActivity : Activity() {
         content.addView(card("▧  Wallpaper", "Choose an image from your phone") { chooseWallpaper() })
         content.addView(gap(10))
         content.addView(card("☼  Wallpaper visibility", "Adjust how bright your selected background appears") { showWallpaperSettings() })
+        content.addView(gap(10))
+        content.addView(card("🕒  Clock & decorations", "Choose a cute clock, colors and emoji decoration") { showClockSettings() })
         content.addView(gap(10))
         content.addView(card("▦  App icons & apps", "Search, browse and open installed apps") { showApps() })
         content.addView(gap(10))
@@ -283,6 +311,54 @@ class MainActivity : Activity() {
         setContentView(root)
         window.statusBarColor = theme.background
         window.navigationBarColor = theme.background
+    }
+
+    private fun showClockSettings() {
+        val root = pageRoot()
+        root.addView(header("Clock & decorations"))
+        root.addView(gap(12))
+        root.addView(label("Personalize the clock shown in your home-screen preview.", 13f, Color.LTGRAY))
+        root.addView(gap(14))
+        root.addView(section("Clock style"))
+        listOf(
+            "classic" to "Classic digital",
+            "minimal" to "Minimal",
+            "soft" to "Soft 12-hour",
+            "seconds" to "Digital with seconds"
+        ).forEach { (key, title) ->
+            root.addView(card(title, if (prefs.getString("clock_style", "classic") == key) "✓ Selected" else "Preview this clock style") {
+                prefs.edit().putString("clock_style", key).apply()
+                showClockSettings()
+            })
+            root.addView(gap(8))
+        }
+        root.addView(gap(8))
+        root.addView(section("Clock color"))
+        listOf(
+            "theme" to "Match current theme",
+            "pink" to "Blossom pink",
+            "lavender" to "Lavender",
+            "blue" to "Baby blue",
+            "white" to "White"
+        ).forEach { (key, title) ->
+            root.addView(card(title, if (prefs.getString("clock_color", "theme") == key) "✓ Selected" else "Apply clock color") {
+                prefs.edit().putString("clock_color", key).apply()
+                showClockSettings()
+            })
+            root.addView(gap(8))
+        }
+        root.addView(gap(8))
+        root.addView(section("Decoration"))
+        listOf("✦", "♡", "🌸", "✿", "🦋", "✨", "⭐", "☁", "🌙", "💗").forEach { symbol ->
+            root.addView(card(symbol, if ((prefs.getString("clock_decoration", "✦") ?: "✦") == symbol) "✓ Selected" else "Use this decoration") {
+                prefs.edit().putString("clock_decoration", symbol).apply()
+                showClockSettings()
+            })
+            root.addView(gap(6))
+        }
+        root.addView(gap(10))
+        root.addView(card("Apply and return", "Show your selected clock design on the home screen") { showHome() })
+        setContentView(root)
     }
 
     private fun showWallpaperSettings() {
