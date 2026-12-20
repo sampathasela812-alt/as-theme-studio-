@@ -212,6 +212,8 @@ class MainActivity : Activity() {
         content.addView(gap(10))
         content.addView(card("▦  Home layout", "Adjust app grid columns and icon size") { showLayoutSettings() })
         content.addView(gap(10))
+        content.addView(card("▤  App drawer layout", "Choose how many app columns appear in All apps") { showDrawerSettings() })
+        content.addView(gap(10))
         content.addView(card("✦  Create a color style", "Choose your own accent color") { showCustomColors() })
         content.addView(gap(10))
         content.addView(card("🌌  Live wallpaper", "Open Android's live wallpaper chooser") { openLiveWallpaperChooser() })
@@ -397,7 +399,7 @@ class MainActivity : Activity() {
         root.addView(search, LinearLayout.LayoutParams(-1, dp(50)))
         root.addView(gap(10))
         val scroll = ScrollView(this)
-        val grid = GridLayout(this).apply { columnCount = 4 }
+        val grid = GridLayout(this).apply { columnCount = prefs.getInt("drawer_columns", 4).coerceIn(3, 6) }
         val visibleApps = apps.toMutableList()
 
         fun render(filter: String) {
@@ -1058,6 +1060,23 @@ class MainActivity : Activity() {
             })
         }
         parent.addView(grid)
+    }
+
+    private fun showDrawerSettings() {
+        val root = pageRoot()
+        root.addView(header("App drawer layout"))
+        root.addView(gap(12))
+        root.addView(label("Choose the number of app columns in the searchable All apps screen.", 13f, Color.LTGRAY))
+        root.addView(gap(16))
+        listOf(3, 4, 5, 6).forEach { count ->
+            root.addView(card("$count columns", if (prefs.getInt("drawer_columns", 4) == count) "✓ Selected" else "Apply this app drawer grid") {
+                prefs.edit().putInt("drawer_columns", count).apply()
+                showDrawerSettings()
+            })
+            root.addView(gap(8))
+        }
+        root.addView(card("Apply and return", "Save the app drawer layout") { showHome() })
+        setContentView(root)
     }
 
     private fun showLayoutSettings() {
