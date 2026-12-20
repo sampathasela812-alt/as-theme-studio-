@@ -482,6 +482,12 @@ class MainActivity : Activity() {
         val current = hostView.layoutParams?.height ?: dp(180)
         val next = (current + dp(deltaDp)).coerceIn(dp(100), dp(520))
         hostView.layoutParams = hostView.layoutParams.apply { height = next }
+        val heightDp = (next / resources.displayMetrics.density).toInt().coerceAtLeast(100)
+        val options = Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, heightDp)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, heightDp)
+        }
+        runCatching { AppWidgetManager.getInstance(this).updateAppWidgetOptions(id, options) }
         prefs.edit().putInt("widget_height_$id", next).apply()
     }
 
