@@ -14,6 +14,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Basic widget height controls, Android widget size-option updates and remove action.
 - Home layout settings for 3–6 favourite-app grid columns and four app icon sizes.
 - App drawer grid settings for 3–6 columns, independent of the home favourites grid.
+- Independent app drawer icon sizes and optional app-name labels.
 - Optional show/hide app names below favourite shortcuts on the home screen.
 - Multiple home pages (up to eight) with independent favourite-app collections and saved current-page selection.
 - Horizontal fling/swipe navigation between home pages.
