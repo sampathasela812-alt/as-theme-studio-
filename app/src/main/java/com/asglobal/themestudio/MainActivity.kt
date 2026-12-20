@@ -1236,27 +1236,60 @@ class MainActivity : Activity() {
 
     private fun iconShapeBackground(): GradientDrawable {
         val shape = GradientDrawable()
-        shape.setColor(theme.panel)
+        val style = prefs.getString("icon_style", "classic")
+        shape.setColor(when (style) {
+            "gold" -> Color.rgb(45, 39, 27)
+            "neon" -> Color.rgb(20, 34, 52)
+            "soft" -> Color.rgb(42, 49, 66)
+            "glass" -> Color.argb(150, 225, 235, 255)
+            else -> theme.panel
+        })
         shape.cornerRadius = when (prefs.getString("icon_shape", "rounded")) {
             "circle" -> dp(50).toFloat()
             "square" -> dp(8).toFloat()
             else -> dp(17).toFloat()
+        }
+        when (style) {
+            "gold" -> shape.setStroke(dp(1), Color.rgb(220, 184, 96))
+            "neon" -> shape.setStroke(dp(2), Color.rgb(75, 190, 230))
+            "soft" -> shape.setStroke(dp(1), Color.rgb(100, 120, 150))
+            "glass" -> shape.setStroke(dp(1), Color.argb(180, Color.WHITE))
         }
         return shape
     }
 
     private fun showIconShapes() {
         val root = pageRoot()
-        root.addView(header("Icon shape"))
+        root.addView(header("App icon style"))
         root.addView(gap(12))
+        root.addView(label("Choose the shape and visual frame used behind app icons in AS Theme Studio.", 13f, Color.LTGRAY))
+        root.addView(gap(14))
+        root.addView(section("Icon shape"))
         listOf("rounded" to "Rounded square", "circle" to "Circle", "square" to "Square").forEach { (key, title) ->
             root.addView(card(title, if (prefs.getString("icon_shape", "rounded") == key) "✓ Selected" else "Apply this shape") {
                 prefs.edit().putString("icon_shape", key).apply()
-                showHome()
-                Toast.makeText(this, "$title selected", Toast.LENGTH_SHORT).show()
+                showIconShapes()
             })
-            root.addView(gap(10))
+            root.addView(gap(8))
         }
+        root.addView(gap(8))
+        root.addView(section("Icon visual style"))
+        val styles = listOf(
+            "classic" to "Classic",
+            "soft" to "Soft panel",
+            "gold" to "Midnight gold frame",
+            "neon" to "Ocean neon frame",
+            "glass" to "Glass look"
+        )
+        styles.forEach { (key, title) ->
+            root.addView(card(title, if (prefs.getString("icon_style", "classic") == key) "✓ Selected" else "Preview this icon frame") {
+                prefs.edit().putString("icon_style", key).apply()
+                showIconShapes()
+            })
+            root.addView(gap(8))
+        }
+        root.addView(gap(10))
+        root.addView(card("Apply and return", "Use the selected icon style on home and All apps") { showHome() })
         setContentView(root)
     }
 
