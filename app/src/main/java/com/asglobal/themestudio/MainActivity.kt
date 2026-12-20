@@ -17,6 +17,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Gravity
+import android.view.GestureDetector
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -127,6 +129,29 @@ class MainActivity : Activity() {
         }
         val scroll = ScrollView(this)
         scroll.setBackgroundColor(Color.TRANSPARENT)
+        val pageSwipeDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDown(event: MotionEvent) = true
+            override fun onFling(start: MotionEvent?, end: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
+                if (start == null) return false
+                val dx = end.x - start.x
+                val dy = end.y - start.y
+                if (kotlin.math.abs(dx) > dp(90) && kotlin.math.abs(dx) > kotlin.math.abs(dy) * 1.3f) {
+                    if (dx < 0 && currentHomePage < pageCount() - 1) {
+                        currentHomePage++
+                    } else if (dx > 0 && currentHomePage > 0) {
+                        currentHomePage--
+                    } else return false
+                    prefs.edit().putInt("current_home_page", currentHomePage).apply()
+                    showHome()
+                    return true
+                }
+                return false
+            }
+        })
+        scroll.setOnTouchListener { _, event ->
+            pageSwipeDetector.onTouchEvent(event)
+            false
+        }
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.TRANSPARENT)
