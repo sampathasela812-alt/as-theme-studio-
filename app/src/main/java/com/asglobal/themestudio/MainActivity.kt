@@ -59,6 +59,7 @@ class MainActivity : Activity() {
     private lateinit var widgetContainer: LinearLayout
     private var currentHomePage = 0
     private var pendingWidgetId = -1
+    private var activeWidgetId = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -303,8 +304,6 @@ class MainActivity : Activity() {
         })
         content.addView(gap(10))
         content.addView(card("💾  Backup & restore", "Save your theme and layout settings or restore them later") { showBackupOptions() })
-        content.addView(gap(10))
-        content.addView(card("ⓘ  Help & about", "Learn how to use AS Theme Studio and understand its Android limitations") { showAbout() })
         content.addView(gap(10))
         content.addView(card("ⓘ  Help & about", "Learn how to use AS Theme Studio and understand its Android limitations") { showAbout() })
         content.addView(gap(20))
@@ -661,20 +660,31 @@ class MainActivity : Activity() {
         if (requestCode == 411) {
             val appWidgetId = data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pendingWidgetId) ?: pendingWidgetId
             pendingWidgetId = -1
-            if (resultCode == RESULT_OK && appWidgetId >= 0) completeWidgetBinding(appWidgetId)
-            else if (appWidgetId >= 0) appWidgetHost.deleteAppWidgetId(appWidgetId)
+            if (resultCode == RESULT_OK && appWidgetId >= 0) {
+                activeWidgetId = appWidgetId
+                completeWidgetBinding(appWidgetId)
+            } else if (appWidgetId >= 0) {
+                appWidgetHost.deleteAppWidgetId(appWidgetId)
+                activeWidgetId = -1
+            }
             return
         }
         if (requestCode == 412) {
-            val appWidgetId = data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1) ?: -1
+            val appWidgetId = data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, activeWidgetId) ?: activeWidgetId
             if (resultCode == RESULT_OK && appWidgetId >= 0) finishWidgetSetup(appWidgetId)
-            else if (appWidgetId >= 0) appWidgetHost.deleteAppWidgetId(appWidgetId)
+            else if (appWidgetId >= 0) {
+                appWidgetHost.deleteAppWidgetId(appWidgetId)
+                activeWidgetId = -1
+            }
             return
         }
         if (requestCode == 413) {
-            val appWidgetId = data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1) ?: -1
+            val appWidgetId = data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, activeWidgetId) ?: activeWidgetId
             if (resultCode == RESULT_OK && appWidgetId >= 0) saveAndShowWidget(appWidgetId)
-            else if (appWidgetId >= 0) appWidgetHost.deleteAppWidgetId(appWidgetId)
+            else if (appWidgetId >= 0) {
+                appWidgetHost.deleteAppWidgetId(appWidgetId)
+                activeWidgetId = -1
+            }
             return
         }
         if (requestCode == 420 && resultCode == RESULT_OK) {
@@ -1098,6 +1108,7 @@ class MainActivity : Activity() {
         ids.add(appWidgetId.toString())
         val order = orderedWidgetIds().apply { if (appWidgetId.toString() !in this) add(appWidgetId.toString()) }
         prefs.edit().putStringSet("widget_ids", ids).putString("widget_order", order.joinToString("|")).apply()
+        activeWidgetId = -1
         showHome()
     }
 
