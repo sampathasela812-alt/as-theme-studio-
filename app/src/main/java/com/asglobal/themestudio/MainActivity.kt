@@ -796,6 +796,9 @@ class MainActivity : Activity() {
             val raw = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                 ?: error("Unable to read backup file")
             val json = JSONObject(raw)
+            val isThemeStudioBackup = json.has("theme") || json.has("home_page_count") ||
+                json.has("favourites") || json.has("home_page_apps_0")
+            if (!isThemeStudioBackup) error("This is not an AS Theme Studio backup file")
             val editor = prefs.edit().clear()
             val keys = json.keys()
             while (keys.hasNext()) {
