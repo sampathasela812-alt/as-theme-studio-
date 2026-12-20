@@ -321,8 +321,7 @@ class MainActivity : Activity() {
                     View.DRAG_STARTED -> true
                     View.DRAG_DROP -> {
                         val from = (event.localState as? String)?.toIntOrNull()
-                        val to = event.clipData.getItemAt(0).text?.toString()?.toIntOrNull()
-                        if (from != null && to != null && from != to) reorderWidgets(from, to)
+                        if (from != null) moveWidgetToEnd(from)
                         true
                     }
                     else -> true
@@ -1061,6 +1060,16 @@ class MainActivity : Activity() {
         if (fromIndex < 0 || toIndex < 0) return
         val moving = order.removeAt(fromIndex)
         order.add(toIndex, moving)
+        prefs.edit().putString("widget_order", order.joinToString("|")).apply()
+        showHome()
+    }
+
+    private fun moveWidgetToEnd(appWidgetId: Int) {
+        val order = orderedWidgetIds()
+        val key = appWidgetId.toString()
+        if (key !in order) return
+        order.remove(key)
+        order.add(key)
         prefs.edit().putString("widget_order", order.joinToString("|")).apply()
         showHome()
     }
