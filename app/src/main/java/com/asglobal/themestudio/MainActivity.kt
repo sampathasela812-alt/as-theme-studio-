@@ -955,8 +955,15 @@ class MainActivity : Activity() {
             isEnabled = currentHomePage > 0
             setOnClickListener { currentHomePage--; prefs.edit().putInt("current_home_page", currentHomePage).apply(); showHome() }
         })
-        controls.addView(label("  Page " + (currentHomePage + 1) + " / " + pageCount() + "  ", 13f, theme.accent, true),
+        val pageName = prefs.getString("home_page_name_$currentHomePage", null)
+            ?.takeIf { it.isNotBlank() } ?: "Page " + (currentHomePage + 1)
+        controls.addView(label("  " + pageName + "  (" + (currentHomePage + 1) + "/" + pageCount() + ")  ", 13f, theme.accent, true),
             LinearLayout.LayoutParams(0, -2, 1f))
+        controls.addView(Button(this).apply {
+            text = "✎"
+            contentDescription = "Rename current home page"
+            setOnClickListener { renameHomePageDialog() }
+        })
         controls.addView(Button(this).apply {
             text = "›"
             isEnabled = currentHomePage < pageCount() - 1
@@ -980,6 +987,25 @@ class MainActivity : Activity() {
             setOnClickListener { confirmDeleteHomePage() }
         })
         parent.addView(controls)
+    }
+
+    private fun renameHomePageDialog() {
+        val input = EditText(this).apply {
+            setSingleLine(true)
+            hint = "Enter page name"
+            setText(prefs.getString("home_page_name_$currentHomePage", ""))
+            setSelection(text.length)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Rename home page")
+            .setView(input)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Save") { _, _ ->
+                val name = input.text.toString().trim().take(24)
+                prefs.edit().putString("home_page_name_$currentHomePage", name).apply()
+                showHome()
+            }
+            .show()
     }
 
     private fun confirmDeleteHomePage() {
