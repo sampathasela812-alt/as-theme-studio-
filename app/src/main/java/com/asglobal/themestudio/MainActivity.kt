@@ -58,6 +58,7 @@ class MainActivity : Activity() {
     private lateinit var appWidgetHost: AppWidgetHost
     private lateinit var widgetContainer: LinearLayout
     private var currentHomePage = 0
+    private var pendingWidgetId = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -69,7 +70,8 @@ class MainActivity : Activity() {
         wallpaperUri = prefs.getString("wallpaper_uri", null)?.let {
             runCatching { Uri.parse(it) }.getOrNull()
         }
-        currentHomePage = prefs.getInt("current_home_page", 0).coerceAtLeast(0)
+        currentHomePage = prefs.getInt("current_home_page", 0).coerceIn(0, pageCount() - 1)
+        if (currentHomePage != prefs.getInt("current_home_page", 0)) prefs.edit().putInt("current_home_page", currentHomePage).apply()
         appWidgetHost = AppWidgetHost(this, widgetHostId)
         showHome()
     }
@@ -301,6 +303,8 @@ class MainActivity : Activity() {
         })
         content.addView(gap(10))
         content.addView(card("💾  Backup & restore", "Save your theme and layout settings or restore them later") { showBackupOptions() })
+        content.addView(gap(10))
+        content.addView(card("ⓘ  Help & about", "Learn how to use AS Theme Studio and understand its Android limitations") { showAbout() })
         content.addView(gap(20))
         content.addView(section("Widgets"))
         content.addView(gap(8))
@@ -634,7 +638,8 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == 411) {
-            val appWidgetId = data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1) ?: -1
+            val appWidgetId = data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pendingWidgetId) ?: pendingWidgetId
+            pendingWidgetId = -1
             if (resultCode == RESULT_OK && appWidgetId >= 0) completeWidgetBinding(appWidgetId)
             else if (appWidgetId >= 0) appWidgetHost.deleteAppWidgetId(appWidgetId)
             return
@@ -1013,6 +1018,7 @@ class MainActivity : Activity() {
 
     private fun pickWidget() {
         val appWidgetId = appWidgetHost.allocateAppWidgetId()
+        pendingWidgetId = appWidgetId
         val intent = Intent(AppWidgetManager.ACTION_APPWIDGET_PICK).apply {
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
         }
