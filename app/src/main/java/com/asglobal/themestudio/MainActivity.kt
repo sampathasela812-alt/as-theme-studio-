@@ -280,6 +280,12 @@ class MainActivity : Activity() {
         }
         if (requestCode == 412) {
             val appWidgetId = data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1) ?: -1
+            if (resultCode == RESULT_OK && appWidgetId >= 0) finishWidgetSetup(appWidgetId)
+            else if (appWidgetId >= 0) appWidgetHost.deleteAppWidgetId(appWidgetId)
+            return
+        }
+        if (requestCode == 413) {
+            val appWidgetId = data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1) ?: -1
             if (resultCode == RESULT_OK && appWidgetId >= 0) saveAndShowWidget(appWidgetId)
             else if (appWidgetId >= 0) appWidgetHost.deleteAppWidgetId(appWidgetId)
             return
@@ -400,6 +406,18 @@ class MainActivity : Activity() {
             }
             startActivityForResult(bindIntent, 412)
         } else {
+            finishWidgetSetup(appWidgetId)
+        }
+    }
+
+    private fun finishWidgetSetup(appWidgetId: Int) {
+        val info = AppWidgetManager.getInstance(this).getAppWidgetInfo(appWidgetId)
+        val configure = info?.configure
+        if (configure != null) {
+            val intent = Intent().setComponent(configure).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            runCatching { startActivityForResult(intent, 413) }
+                .onFailure { saveAndShowWidget(appWidgetId) }
+        } else {
             saveAndShowWidget(appWidgetId)
         }
     }
@@ -420,6 +438,7 @@ class MainActivity : Activity() {
             runCatching {
                 val hostView = appWidgetHost.createView(this, id, info)
                 hostView.setAppWidget(id, info)
+                hostView.id = id
                 hostView.setPadding(dp(8), dp(8), dp(8), dp(8))
                 val wrapper = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
