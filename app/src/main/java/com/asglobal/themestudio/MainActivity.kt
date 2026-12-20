@@ -831,11 +831,17 @@ class MainActivity : Activity() {
         prefs.getString("folder_names", "")?.split("|")?.filter { it.isNotBlank() }?.toMutableList()
             ?: mutableListOf()
 
-    private fun folderKey(name: String) = "folder_apps_" + name.hashCode()
+    private fun folderKey(name: String): String {
+        val encoded = java.util.Base64.getUrlEncoder().withoutPadding()
+            .encodeToString(name.toByteArray(Charsets.UTF_8))
+        return "folder_apps_v2_" + encoded
+    }
 
-    private fun folderApps(name: String): MutableList<String> =
-        prefs.getString(folderKey(name), "")?.split("|")?.filter { it.isNotBlank() }?.toMutableList()
-            ?: mutableListOf()
+    private fun folderApps(name: String): MutableList<String> {
+        val stored = prefs.getString(folderKey(name), null)
+            ?: prefs.getString("folder_apps_" + name.hashCode(), "")
+        return stored?.split("|")?.filter { it.isNotBlank() }?.toMutableList() ?: mutableListOf()
+    }
 
     private fun createFolderDialog() {
         val input = EditText(this).apply { hint = "Folder name (e.g. Games)" }
@@ -845,8 +851,8 @@ class MainActivity : Activity() {
             .setNegativeButton("Cancel", null)
             .setPositiveButton("Create") { _, _ ->
                 val name = input.text.toString().trim()
-                if (name.isBlank()) {
-                    Toast.makeText(this, "Enter a folder name", Toast.LENGTH_SHORT).show()
+                if (name.isBlank() || name.contains("|")) {
+                    Toast.makeText(this, "Enter a folder name without the | character", Toast.LENGTH_SHORT).show()
                 } else if (folderNames().any { it.equals(name, true) }) {
                     Toast.makeText(this, "That folder already exists", Toast.LENGTH_SHORT).show()
                 } else {
@@ -900,8 +906,8 @@ class MainActivity : Activity() {
                 .setPositiveButton("Save") { _, _ ->
                     val newName = input.text.toString().trim()
                     val names = folderNames()
-                    if (newName.isBlank()) {
-                        Toast.makeText(this, "Enter a folder name", Toast.LENGTH_SHORT).show()
+                    if (newName.isBlank() || newName.contains("|")) {
+                        Toast.makeText(this, "Enter a folder name without the | character", Toast.LENGTH_SHORT).show()
                     } else if (!newName.equals(name, true) && names.any { it.equals(newName, true) }) {
                         Toast.makeText(this, "That folder already exists", Toast.LENGTH_SHORT).show()
                     } else if (newName != name) {
@@ -911,6 +917,7 @@ class MainActivity : Activity() {
                             .putString("folder_names", names.joinToString("|"))
                             .putString(folderKey(newName), apps.joinToString("|"))
                             .remove(folderKey(name))
+                            .remove("folder_apps_" + name.hashCode())
                             .apply()
                         showFolder(newName)
                     }
@@ -924,7 +931,8 @@ class MainActivity : Activity() {
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Delete") { _, _ ->
                     val names = folderNames().apply { remove(name) }
-                    prefs.edit().putString("folder_names", names.joinToString("|")).remove(folderKey(name)).apply()
+                    prefs.edit().putString("folder_names", names.joinToString("|")).remove(folderKey(name))
+                        .remove("folder_apps_" + name.hashCode()).apply()
                     showHome()
                 }.show()
         })
