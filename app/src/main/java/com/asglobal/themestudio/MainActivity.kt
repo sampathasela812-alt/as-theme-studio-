@@ -424,13 +424,16 @@ class MainActivity : Activity() {
                     setImageDrawable(packageManager.getApplicationIcon(app))
                     background = iconShapeBackground()
                     setPadding(dp(5), dp(5), dp(5), dp(5))
-                    layoutParams = LinearLayout.LayoutParams(dp(46), dp(46))
+                    val iconSize = prefs.getInt("drawer_icon_size", 46).coerceIn(40, 64)
+                    layoutParams = LinearLayout.LayoutParams(dp(iconSize), dp(iconSize))
                 }
                 item.addView(icon)
-                val appName = label(packageManager.getApplicationLabel(app).toString(), 10f)
-                appName.gravity = Gravity.CENTER
-                appName.maxLines = 2
-                item.addView(appName)
+                if (prefs.getBoolean("show_drawer_app_labels", true)) {
+                    val appName = label(packageManager.getApplicationLabel(app).toString(), 10f)
+                    appName.gravity = Gravity.CENTER
+                    appName.maxLines = 2
+                    item.addView(appName)
+                }
                 grid.addView(item, GridLayout.LayoutParams().apply {
                     width = 0
                     height = ViewGroup.LayoutParams.WRAP_CONTENT
@@ -1075,6 +1078,22 @@ class MainActivity : Activity() {
             })
             root.addView(gap(8))
         }
+        root.addView(gap(12))
+        root.addView(section("App icon size"))
+        listOf(40 to "Small", 46 to "Medium", 56 to "Large", 64 to "Extra large").forEach { (size, title) ->
+            root.addView(card(title, if (prefs.getInt("drawer_icon_size", 46) == size) "✓ Selected" else "Use $size dp icons") {
+                prefs.edit().putInt("drawer_icon_size", size).apply()
+                showDrawerSettings()
+            })
+            root.addView(gap(8))
+        }
+        val labelsShown = prefs.getBoolean("show_drawer_app_labels", true)
+        root.addView(card(if (labelsShown) "Hide app names" else "Show app names",
+            if (labelsShown) "Display icons only in All apps" else "Show names below app icons") {
+            prefs.edit().putBoolean("show_drawer_app_labels", !labelsShown).apply()
+            showDrawerSettings()
+        })
+        root.addView(gap(12))
         root.addView(card("Apply and return", "Save the app drawer layout") { showHome() })
         setContentView(root)
     }
