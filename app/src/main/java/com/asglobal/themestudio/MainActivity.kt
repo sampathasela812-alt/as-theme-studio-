@@ -1,6 +1,7 @@
 package com.asglobal.themestudio
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.ClipData
 import android.content.pm.ApplicationInfo
@@ -206,6 +207,10 @@ class MainActivity : Activity() {
         content.addView(gap(8))
         addHomePageControls(content)
         addFavouriteApps(content)
+        content.addView(gap(10))
+        content.addView(card("＋  Create app folder", "Group apps into folders such as Games or Social") { createFolderDialog() })
+        content.addView(gap(8))
+        addFolderCards(content)
         content.addView(gap(16))
         content.addView(section("Quick access"))
         content.addView(gap(10))
@@ -352,8 +357,7 @@ class MainActivity : Activity() {
                         packageManager.getLaunchIntentForPackage(app.packageName)?.let { startActivity(it) }
                     }
                     setOnLongClickListener {
-                        toggleFavourite(app.packageName)
-                        Toast.makeText(this@MainActivity, if (isFavourite(app.packageName)) "Added to favourites" else "Removed from favourites", Toast.LENGTH_SHORT).show()
+                        showAppActions(app.packageName)
                         true
                     }
                 }
@@ -386,6 +390,115 @@ class MainActivity : Activity() {
         scroll.addView(grid)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
+    }
+
+    private fun folderNames(): MutableList<String> =
+        prefs.getString("folder_names", "")?.split("|")?.filter { it.isNotBlank() }?.toMutableList()
+            ?: mutableListOf()
+
+    private fun folderKey(name: String) = "folder_apps_" + name.hashCode()
+
+    private fun folderApps(name: String): MutableList<String> =
+        prefs.getString(folderKey(name), "")?.split("|")?.filter { it.isNotBlank() }?.toMutableList()
+            ?: mutableListOf()
+
+    private fun createFolderDialog() {
+        val input = EditText(this).apply { hint = "Folder name (e.g. Games)" }
+        AlertDialog.Builder(this)
+            .setTitle("Create app folder")
+            .setView(input)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Create") { _, _ ->
+                val name = input.text.toString().trim()
+                if (name.isBlank()) {
+                    Toast.makeText(this, "Enter a folder name", Toast.LENGTH_SHORT).show()
+                } else if (folderNames().any { it.equals(name, true) }) {
+                    Toast.makeText(this, "That folder already exists", Toast.LENGTH_SHORT).show()
+                } else {
+                    val names = folderNames()
+                    names.add(name)
+                    prefs.edit().putString("folder_names", names.joinToString("|")).apply()
+                    showHome()
+                }
+            }.show()
+    }
+
+    private fun addFolderCards(parent: LinearLayout) {
+        folderNames().forEach { name ->
+            parent.addView(card("📁  $name", folderApps(name).size.toString() + " apps • Tap to open") {
+                showFolder(name)
+            })
+            parent.addView(gap(8))
+        }
+    }
+
+    private fun showFolder(name: String) {
+        val root = pageRoot()
+        root.addView(header(name))
+        root.addView(gap(12))
+        val packages = folderApps(name)
+        if (packages.isEmpty()) root.addView(label("This folder is empty. Open All apps and long-press an app to add it.", 13f, Color.LTGRAY))
+        packages.forEach { packageName ->
+            val info = runCatching { packageManager.getApplicationInfo(packageName, 0) }.getOrNull() ?: return@forEach
+            root.addView(card(packageManager.getApplicationLabel(info).toString(), "Tap to open • Long-press to remove from folder") {
+                packageManager.getLaunchIntentForPackage(packageName)?.let { startActivity(it) }
+            }.apply {
+                setOnLongClickListener {
+                    val updated = folderApps(name).apply { remove(packageName) }
+                    prefs.edit().putString(folderKey(name), updated.joinToString("|")).apply()
+                    showFolder(name)
+                    true
+                }
+            })
+            root.addView(gap(8))
+        }
+        root.addView(card("Delete folder", "Remove this folder and its grouping (apps stay installed)") {
+            AlertDialog.Builder(this)
+                .setTitle("Delete $name?")
+                .setMessage("Apps will remain installed. Only the folder will be removed.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Delete") { _, _ ->
+                    val names = folderNames().apply { remove(name) }
+                    prefs.edit().putString("folder_names", names.joinToString("|")).remove(folderKey(name)).apply()
+                    showHome()
+                }.show()
+        })
+        setContentView(root)
+    }
+
+    private fun showAppActions(packageName: String) {
+        val isAdded = isFavourite(packageName)
+        val folders = folderNames()
+        val options = mutableListOf(if (isAdded) "Remove from favourites" else "Add to favourites")
+        if (folders.isNotEmpty()) options.add("Add to folder")
+        options.add("App info")
+        AlertDialog.Builder(this)
+            .setTitle("App options")
+            .setItems(options.toTypedArray()) { _, which ->
+                when (options[which]) {
+                    "Add to favourites", "Remove from favourites" -> {
+                        toggleFavourite(packageName)
+                        Toast.makeText(this, if (isFavourite(packageName)) "Added to favourites" else "Removed from favourites", Toast.LENGTH_SHORT).show()
+                    }
+                    "Add to folder" -> showFolderPicker(packageName, folders)
+                    "App info" -> {
+                        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + packageName))
+                        startActivity(intent)
+                    }
+                }
+            }.show()
+    }
+
+    private fun showFolderPicker(packageName: String, folders: List<String>) {
+        AlertDialog.Builder(this)
+            .setTitle("Choose a folder")
+            .setItems(folders.toTypedArray()) { _, which ->
+                val name = folders[which]
+                val apps = folderApps(name)
+                if (!apps.contains(packageName)) apps.add(packageName)
+                prefs.edit().putString(folderKey(name), apps.joinToString("|")).apply()
+                Toast.makeText(this, "Added to $name", Toast.LENGTH_SHORT).show()
+            }.show()
     }
 
     private fun widgetIds(): MutableSet<String> =
