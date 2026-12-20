@@ -46,6 +46,9 @@ Android home-screen customization launcher by AS GLOBAL.
 ## Source fixes
 - Root screens account for Android system-bar insets on edge-to-edge devices to reduce content overlap with status and navigation bars.
 - Widget permission UI launch failures are handled without crashing the launcher; the allocated widget ID is cleaned up.
+- Widget picker cancellation tracks and releases its pending allocated ID when the picker returns without a usable ID.
+- Backup restore filters widget IDs against widgets currently registered on this installation and clamps the selected home page to the restored page count.
+- Added an in-app Help & About screen with setup guidance and clear Android platform limitations.
 - Custom accent selection preserves the currently selected base theme instead of resetting the theme to Midnight Gold.
 
 ## Remaining work and verification
@@ -69,10 +72,10 @@ Application ID: `com.asglobal.themestudio`
 
 
 ## Release readiness checklist
-- [ ] Complete static source review and resolve identified issues.
+- [ ] Complete static source review and resolve identified issues, including remaining widget drag-and-drop and physical-device checks.
 - [ ] Run the manual GitHub Actions APK build only after development is complete and approval is given.
 - [ ] Install the APK on a physical Android device and verify first launch, default Home selection, app drawer, widgets, wallpaper picker, backup/restore and normal-launcher switching.
 - [ ] Test on a second Android version/device where possible and fix any device-specific issues.
 - [ ] Confirm the final version name, release notes and APK distribution page before public release.
 
-Current source version: 1.1.0. This version label does not indicate that an APK has been built or tested.
+Current source version: 1.2.0. This version label does not indicate that an APK has been built or tested.
