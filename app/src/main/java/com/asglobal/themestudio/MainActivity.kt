@@ -1351,11 +1351,19 @@ class MainActivity : Activity() {
                 })
                 wrapper.addView(controls)
                 wrapper.addView(hostView, LinearLayout.LayoutParams(-1, widgetHeight(id)))
-                widgetContainer.addView(wrapper, LinearLayout.LayoutParams(widgetWidthPx(id), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                val savedWidth = widgetWidthPx(id)
+                val maxPositionX = ((resources.displayMetrics.widthPixels - dp(40) - savedWidth).coerceAtLeast(0) /
+                    resources.displayMetrics.density).toInt()
+                val safePositionX = widgetPositionX(id).coerceAtMost(maxPositionX)
+                val safePositionY = widgetPositionY(id).coerceIn(0, 1200)
+                if (safePositionX != widgetPositionX(id) || safePositionY != widgetPositionY(id)) {
+                    prefs.edit().putInt("widget_x_$id", safePositionX).putInt("widget_y_$id", safePositionY).apply()
+                }
+                widgetContainer.addView(wrapper, LinearLayout.LayoutParams(savedWidth, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                     bottomMargin = dp(10)
-                    marginStart = dp(widgetPositionX(id))
-                    topMargin = dp(widgetPositionY(id))
-                    gravity = if (widgetPositionX(id) > 0 || widgetPositionY(id) > 0) Gravity.START else when (widgetAlignment(id)) {
+                    marginStart = dp(safePositionX)
+                    topMargin = dp(safePositionY)
+                    gravity = if (safePositionX > 0 || safePositionY > 0) Gravity.START else when (widgetAlignment(id)) {
                         0 -> Gravity.START
                         2 -> Gravity.END
                         else -> Gravity.CENTER_HORIZONTAL
