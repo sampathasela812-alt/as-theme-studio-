@@ -1229,6 +1229,7 @@ class MainActivity : Activity() {
             .remove("widget_alignment_$rawId")
             .remove("widget_x_$rawId")
             .remove("widget_y_$rawId")
+            .remove("widget_alignment_before_position_$rawId")
             .apply()
     }
     private fun restoreWidgets() {
@@ -1326,11 +1327,17 @@ class MainActivity : Activity() {
                     text = "Reset"
                     contentDescription = "Reset widget position"
                     setOnClickListener {
-                        prefs.edit().remove("widget_x_$id").remove("widget_y_$id").apply()
+                        val restoredAlignment = prefs.getInt("widget_alignment_before_position_$id", 1).coerceIn(0, 2)
+                        prefs.edit()
+                            .remove("widget_x_$id")
+                            .remove("widget_y_$id")
+                            .remove("widget_alignment_before_position_$id")
+                            .putInt("widget_alignment_$id", restoredAlignment)
+                            .apply()
                         val params = wrapper.layoutParams as? LinearLayout.LayoutParams
                         params?.marginStart = 0
                         params?.topMargin = dp(10)
-                        params?.gravity = when (widgetAlignment(id)) {
+                        params?.gravity = when (restoredAlignment) {
                             0 -> Gravity.START
                             2 -> Gravity.END
                             else -> Gravity.CENTER_HORIZONTAL
@@ -1382,7 +1389,14 @@ class MainActivity : Activity() {
             else -> 100
         }
         prefs.edit().putInt("widget_width_$appWidgetId", next).apply()
-        wrapper.layoutParams = wrapper.layoutParams.apply { width = widgetWidthPx(appWidgetId) }
+        val params = wrapper.layoutParams as? LinearLayout.LayoutParams ?: return
+        params.width = widgetWidthPx(appWidgetId)
+        val maxX = ((resources.displayMetrics.widthPixels - dp(40) - params.width).coerceAtLeast(0) /
+            resources.displayMetrics.density).toInt()
+        val safeX = widgetPositionX(appWidgetId).coerceAtMost(maxX)
+        prefs.edit().putInt("widget_x_$appWidgetId", safeX).apply()
+        params.marginStart = dp(safeX)
+        wrapper.layoutParams = params
     }
 
     private fun widgetAlignment(appWidgetId: Int): Int =
@@ -1417,8 +1431,11 @@ class MainActivity : Activity() {
             resources.displayMetrics.density).toInt()
         val nextX = (widgetPositionX(appWidgetId) + dx).coerceIn(0, maxX)
         val nextY = (widgetPositionY(appWidgetId) + dy).coerceIn(0, 1200)
-        prefs.edit()
-            .putInt("widget_x_$appWidgetId", nextX)
+        val editor = prefs.edit()
+        if (!prefs.contains("widget_x_$appWidgetId") && !prefs.contains("widget_y_$appWidgetId")) {
+            editor.putInt("widget_alignment_before_position_$appWidgetId", widgetAlignment(appWidgetId))
+        }
+        editor.putInt("widget_x_$appWidgetId", nextX)
             .putInt("widget_y_$appWidgetId", nextY)
             .putInt("widget_alignment_$appWidgetId", 0)
             .apply()
