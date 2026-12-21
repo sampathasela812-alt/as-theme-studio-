@@ -916,6 +916,23 @@ class MainActivity : Activity() {
             if (json.has("widget_ids") && json.get("widget_ids") !is JSONArray) {
                 error("Invalid widget list in backup")
             }
+            // Validate every value before clearing existing preferences so malformed or
+            // unsupported JSON cannot partially replace a working launcher configuration.
+            val validationKeys = json.keys()
+            while (validationKeys.hasNext()) {
+                val key = validationKeys.next()
+                when (val value = json.get(key)) {
+                    is String, is Int, is Long, is Double, is Boolean -> Unit
+                    is JSONArray -> {
+                        for (index in 0 until value.length()) {
+                            if (value.opt(index) !is String) {
+                                error("Invalid list value for $key in backup")
+                            }
+                        }
+                    }
+                    else -> error("Unsupported value for $key in backup")
+                }
+            }
             val editor = prefs.edit().clear()
             val keys = json.keys()
             while (keys.hasNext()) {
