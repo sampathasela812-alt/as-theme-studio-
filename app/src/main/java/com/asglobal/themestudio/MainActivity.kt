@@ -1341,21 +1341,21 @@ class MainActivity : Activity() {
         }, Toast.LENGTH_SHORT).show()
     }
 
+    // Store widget height in dp so backups remain sensible across screen densities.
     private fun widgetHeight(appWidgetId: Int): Int =
-        prefs.getInt("widget_height_$appWidgetId", dp(180))
+        dp(prefs.getInt("widget_height_$appWidgetId", 180).coerceIn(100, 520))
 
     private fun resizeWidget(hostView: View, deltaDp: Int) {
         val id = hostView.id
-        val current = hostView.layoutParams?.height ?: dp(180)
-        val next = (current + dp(deltaDp)).coerceIn(dp(100), dp(520))
-        hostView.layoutParams = hostView.layoutParams.apply { height = next }
-        val heightDp = (next / resources.displayMetrics.density).toInt().coerceAtLeast(100)
+        val currentDp = (hostView.layoutParams?.height?.div(resources.displayMetrics.density)?.toInt() ?: 180)
+        val nextDp = (currentDp + deltaDp).coerceIn(100, 520)
+        hostView.layoutParams = hostView.layoutParams.apply { height = dp(nextDp) }
         val options = Bundle().apply {
-            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, heightDp)
-            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, heightDp)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, nextDp)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, nextDp)
         }
         runCatching { AppWidgetManager.getInstance(this).updateAppWidgetOptions(id, options) }
-        prefs.edit().putInt("widget_height_$id", next).apply()
+        prefs.edit().putInt("widget_height_$id", nextDp).apply()
     }
 
     private fun removeWidget(appWidgetId: Int) {
