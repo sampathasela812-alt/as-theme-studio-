@@ -22,6 +22,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Optional pulsing battery label while charging, plus selectable classic-bar, dot and wave-style decorative network indicators. These indicators show connection presence/type, not measured cellular signal strength.
 - Android AppWidgetHost integration: pick widgets from installed apps, request binding, launch provider configuration when supplied, host selected widgets on the home page and restore saved widget IDs.
 - Basic widget height controls, Android widget size-option updates and remove action.
+- Widget height preferences are stored in density-independent pixels, with a one-time migration for earlier pixel-based saved values.
 - Home layout settings for 3–6 favourite-app grid columns and four app icon sizes.
 - App drawer grid settings for 3–6 columns, independent of the home favourites grid.
 - Independent app drawer icon sizes and optional app-name labels.
