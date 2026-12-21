@@ -180,8 +180,6 @@ class MainActivity : Activity() {
                 Toast.makeText(this, "Saved wallpaper is no longer available. Please select another image.", Toast.LENGTH_LONG).show()
             }
         }
-        val scroll = ScrollView(this)
-        scroll.setBackgroundColor(Color.TRANSPARENT)
         val pageSwipeDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDown(event: MotionEvent) = true
             override fun onFling(start: MotionEvent?, end: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
@@ -201,10 +199,13 @@ class MainActivity : Activity() {
                 return false
             }
         })
-        scroll.setOnTouchListener { _, event ->
-            pageSwipeDetector.onTouchEvent(event)
-            false
+        val scroll = object : ScrollView(this) {
+            override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+                pageSwipeDetector.onTouchEvent(event)
+                return super.dispatchTouchEvent(event)
+            }
         }
+        scroll.setBackgroundColor(Color.TRANSPARENT)
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.TRANSPARENT)
