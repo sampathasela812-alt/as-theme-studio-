@@ -1227,6 +1227,8 @@ class MainActivity : Activity() {
             .remove("widget_height_$rawId")
             .remove("widget_width_$rawId")
             .remove("widget_alignment_$rawId")
+            .remove("widget_x_$rawId")
+            .remove("widget_y_$rawId")
             .apply()
     }
     private fun restoreWidgets() {
@@ -1297,8 +1299,44 @@ class MainActivity : Activity() {
                 })
                 controls.addView(Button(this).apply {
                     text = "↓"
-                    contentDescription = "Move widget down"
+                    contentDescription = "Move widget down in order"
                     setOnClickListener { moveWidgetByOffset(id, 1) }
+                })
+                controls.addView(Button(this).apply {
+                    text = "←"
+                    contentDescription = "Move widget left"
+                    setOnClickListener { moveWidgetPosition(wrapper, id, -20, 0) }
+                })
+                controls.addView(Button(this).apply {
+                    text = "→"
+                    contentDescription = "Move widget right"
+                    setOnClickListener { moveWidgetPosition(wrapper, id, 20, 0) }
+                })
+                controls.addView(Button(this).apply {
+                    text = "＋Y"
+                    contentDescription = "Move widget lower"
+                    setOnClickListener { moveWidgetPosition(wrapper, id, 0, 20) }
+                })
+                controls.addView(Button(this).apply {
+                    text = "－Y"
+                    contentDescription = "Move widget higher"
+                    setOnClickListener { moveWidgetPosition(wrapper, id, 0, -20) }
+                })
+                controls.addView(Button(this).apply {
+                    text = "Reset"
+                    contentDescription = "Reset widget position"
+                    setOnClickListener {
+                        prefs.edit().remove("widget_x_$id").remove("widget_y_$id").apply()
+                        val params = wrapper.layoutParams as? LinearLayout.LayoutParams
+                        params?.marginStart = 0
+                        params?.topMargin = dp(10)
+                        params?.gravity = when (widgetAlignment(id)) {
+                            0 -> Gravity.START
+                            2 -> Gravity.END
+                            else -> Gravity.CENTER_HORIZONTAL
+                        }
+                        if (params != null) wrapper.layoutParams = params
+                    }
                 })
                 controls.addView(Button(this).apply {
                     text = "Remove"
@@ -1308,7 +1346,9 @@ class MainActivity : Activity() {
                 wrapper.addView(hostView, LinearLayout.LayoutParams(-1, widgetHeight(id)))
                 widgetContainer.addView(wrapper, LinearLayout.LayoutParams(widgetWidthPx(id), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                     bottomMargin = dp(10)
-                    gravity = when (widgetAlignment(id)) {
+                    marginStart = dp(widgetPositionX(id))
+                    topMargin = dp(widgetPositionY(id))
+                    gravity = if (widgetPositionX(id) > 0 || widgetPositionY(id) > 0) Gravity.START else when (widgetAlignment(id)) {
                         0 -> Gravity.START
                         2 -> Gravity.END
                         else -> Gravity.CENTER_HORIZONTAL
@@ -1363,6 +1403,29 @@ class MainActivity : Activity() {
             2 -> "Widget aligned right"
             else -> "Widget centered"
         }, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun widgetPositionX(appWidgetId: Int): Int =
+        prefs.getInt("widget_x_$appWidgetId", 0).coerceAtLeast(0)
+
+    private fun widgetPositionY(appWidgetId: Int): Int =
+        prefs.getInt("widget_y_$appWidgetId", 0).coerceAtLeast(0)
+
+    private fun moveWidgetPosition(wrapper: View, appWidgetId: Int, dx: Int, dy: Int) {
+        val params = wrapper.layoutParams as? LinearLayout.LayoutParams ?: return
+        val maxX = ((resources.displayMetrics.widthPixels - dp(40) - params.width).coerceAtLeast(0) /
+            resources.displayMetrics.density).toInt()
+        val nextX = (widgetPositionX(appWidgetId) + dx).coerceIn(0, maxX)
+        val nextY = (widgetPositionY(appWidgetId) + dy).coerceIn(0, 1200)
+        prefs.edit()
+            .putInt("widget_x_$appWidgetId", nextX)
+            .putInt("widget_y_$appWidgetId", nextY)
+            .putInt("widget_alignment_$appWidgetId", 0)
+            .apply()
+        params.gravity = Gravity.START
+        params.marginStart = dp(nextX)
+        params.topMargin = dp(nextY)
+        wrapper.layoutParams = params
     }
 
     // Convert legacy pixel-based saved heights once; all current values are stored in dp.
