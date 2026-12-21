@@ -74,6 +74,7 @@ class MainActivity : Activity() {
         }
         currentHomePage = prefs.getInt("current_home_page", 0).coerceIn(0, pageCount() - 1)
         if (currentHomePage != prefs.getInt("current_home_page", 0)) prefs.edit().putInt("current_home_page", currentHomePage).apply()
+        migrateWidgetHeightsToDp()
         appWidgetHost = AppWidgetHost(this, widgetHostId)
         showHome()
     }
@@ -933,6 +934,7 @@ class MainActivity : Activity() {
                 }
             }
             editor.apply()
+            migrateWidgetHeightsToDp()
             val restoredWidgetIds = widgetIds()
             val validWidgetIds = restoredWidgetIds.filter { rawId ->
                 rawId.toIntOrNull()?.let { AppWidgetManager.getInstance(this).getAppWidgetInfo(it) != null } == true
@@ -1339,6 +1341,20 @@ class MainActivity : Activity() {
             2 -> "Widget aligned right"
             else -> "Widget centered"
         }, Toast.LENGTH_SHORT).show()
+    }
+
+    // Convert legacy pixel-based saved heights once; all current values are stored in dp.
+    private fun migrateWidgetHeightsToDp() {
+        if (prefs.getBoolean("widget_height_dp_migrated", false)) return
+        val density = resources.displayMetrics.density.coerceAtLeast(0.1f)
+        val editor = prefs.edit()
+        prefs.all.forEach { (key, value) ->
+            if (key.startsWith("widget_height_") && key != "widget_height_dp_migrated" && value is Number) {
+                val heightDp = (value.toFloat() / density).toInt().coerceIn(100, 520)
+                editor.putInt(key, heightDp)
+            }
+        }
+        editor.putBoolean("widget_height_dp_migrated", true).apply()
     }
 
     // Store widget height in dp so backups remain sensible across screen densities.
