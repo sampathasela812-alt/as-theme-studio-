@@ -1143,6 +1143,18 @@ class MainActivity : Activity() {
         showHome()
     }
 
+    private fun moveWidgetByOffset(appWidgetId: Int, offset: Int) {
+        val order = orderedWidgetIds()
+        val from = order.indexOf(appWidgetId.toString())
+        if (from < 0) return
+        val to = (from + offset).coerceIn(0, order.lastIndex)
+        if (to == from) return
+        val moving = order.removeAt(from)
+        order.add(to, moving)
+        prefs.edit().putString("widget_order", order.joinToString("|")).apply()
+        showHome()
+    }
+
     private fun pickWidget() {
         val appWidgetId = appWidgetHost.allocateAppWidgetId()
         pendingWidgetId = appWidgetId
@@ -1277,6 +1289,16 @@ class MainActivity : Activity() {
                     text = "⇤"
                     contentDescription = "Change widget alignment"
                     setOnClickListener { cycleWidgetAlignment(wrapper, id) }
+                })
+                controls.addView(Button(this).apply {
+                    text = "↑"
+                    contentDescription = "Move widget up"
+                    setOnClickListener { moveWidgetByOffset(id, -1) }
+                })
+                controls.addView(Button(this).apply {
+                    text = "↓"
+                    contentDescription = "Move widget down"
+                    setOnClickListener { moveWidgetByOffset(id, 1) }
                 })
                 controls.addView(Button(this).apply {
                     text = "Remove"
