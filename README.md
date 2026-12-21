@@ -40,7 +40,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - JSON backup and restore for saved app preferences, themes, wallpaper URI, folders and layout settings.
 - Backup import checks for recognizable AS Theme Studio data before clearing current preferences.
 - Backup restore validates key settings and home-page counts before applying imported preferences, reducing the chance that an unrelated or malformed JSON file replaces existing launcher settings.
-- Draggable widget ordering within the hosted widget list.
+- Draggable widget ordering within the hosted widget list. Up/down controls are also available for precise, accessible ordering.
 - Widget width presets (100%, 85%, 70%) with saved per-widget settings.
 - Saved widget alignment presets: left, center and right.
 - Delete-current-home-page control with confirmation and page shortcut shifting.
