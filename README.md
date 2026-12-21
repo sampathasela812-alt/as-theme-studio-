@@ -53,6 +53,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Invalid or unrenderable widget IDs now also clear their saved height, width and alignment preferences; backup restore removes stale widget layout metadata and normalizes widget ordering. Backup restore also releases previously hosted widget IDs that are not retained by the restored backup.
 - Rebuilding the home screen now cancels any previous charging pulse before creating a new battery panel, preventing an old detached label from continuing to animate after a refresh.
 - Widget permission UI launch failures are handled without crashing the launcher; the allocated widget ID is cleaned up.
+- If a selected widget provider has no registered metadata or its required configuration screen cannot be opened, the allocated widget ID is released and a clear message is shown instead of silently adding a potentially unconfigured widget.
 - Widget picker launch failures clear the pending widget ID, and stale or unrenderable widget IDs are removed during home-screen restoration.
 - Widget picker, permission-screen and provider-configuration cancellation paths track and release the active allocated widget ID, including cancellation results that omit the ID extra.
 - Dropping a widget into unused space in the widget area moves it to the end of the widget order; dropping onto another widget reorders it relative to that widget.
