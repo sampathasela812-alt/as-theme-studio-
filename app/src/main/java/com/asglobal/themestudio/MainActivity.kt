@@ -1137,8 +1137,9 @@ class MainActivity : Activity() {
         val manager = AppWidgetManager.getInstance(this)
         val info = manager.getAppWidgetInfo(appWidgetId)
         if (info == null) {
-            appWidgetHost.deleteAppWidgetId(appWidgetId)
+            runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) }
             activeWidgetId = -1
+            Toast.makeText(this, "The selected widget is no longer available", Toast.LENGTH_LONG).show()
             return
         }
         if (!manager.bindAppWidgetIdIfAllowed(appWidgetId, info.provider)) {
@@ -1165,7 +1166,11 @@ class MainActivity : Activity() {
         if (configure != null) {
             val intent = Intent().setComponent(configure).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             runCatching { startActivityForResult(intent, 413) }
-                .onFailure { saveAndShowWidget(appWidgetId) }
+                .onFailure {
+                    runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) }
+                    activeWidgetId = -1
+                    Toast.makeText(this, "This widget's setup screen could not be opened. Please try another widget.", Toast.LENGTH_LONG).show()
+                }
         } else {
             saveAndShowWidget(appWidgetId)
         }
