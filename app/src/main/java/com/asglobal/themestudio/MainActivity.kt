@@ -728,11 +728,15 @@ class MainActivity : Activity() {
                         true
                     }.getOrDefault(false)
                     if (persisted) {
+                        wallpaperUri?.takeIf { it != uri }?.let { previousUri ->
+                            runCatching { contentResolver.releasePersistableUriPermission(previousUri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+                        }
                         wallpaperUri = uri
                         prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
                         showHome()
                         Toast.makeText(this, "Wallpaper preview saved", Toast.LENGTH_SHORT).show()
                     } else {
+                        runCatching { contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
                         Toast.makeText(this, "Could not keep access to this image. Please choose it again from a supported file picker.", Toast.LENGTH_LONG).show()
                     }
                 }
