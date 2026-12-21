@@ -899,10 +899,17 @@ class MainActivity : Activity() {
                 }
             }
             editor.apply()
-            val validWidgetIds = widgetIds().filter { rawId ->
+            val restoredWidgetIds = widgetIds()
+            val validWidgetIds = restoredWidgetIds.filter { rawId ->
                 rawId.toIntOrNull()?.let { AppWidgetManager.getInstance(this).getAppWidgetInfo(it) != null } == true
             }.toMutableSet()
-            prefs.edit().putStringSet("widget_ids", validWidgetIds).apply()
+            (restoredWidgetIds - validWidgetIds).forEach { clearWidgetPreferences(it) }
+            val validWidgetOrder = prefs.getString("widget_order", null)
+                ?.split("|")?.filter { it in validWidgetIds }?.distinct().orEmpty()
+            prefs.edit()
+                .putStringSet("widget_ids", validWidgetIds)
+                .putString("widget_order", validWidgetOrder.joinToString("|"))
+                .apply()
             currentHomePage = prefs.getInt("current_home_page", 0).coerceIn(0, pageCount() - 1)
             prefs.edit().putInt("current_home_page", currentHomePage).apply()
             theme = themes.firstOrNull { it.name == prefs.getString("theme", themes[0].name) } ?: themes[0]
@@ -1159,6 +1166,13 @@ class MainActivity : Activity() {
         showHome()
     }
 
+    private fun clearWidgetPreferences(rawId: String) {
+        prefs.edit()
+            .remove("widget_height_$rawId")
+            .remove("widget_width_$rawId")
+            .remove("widget_alignment_$rawId")
+            .apply()
+    }
     private fun restoreWidgets() {
         if (!::appWidgetHost.isInitialized || !::widgetContainer.isInitialized) return
         val manager = AppWidgetManager.getInstance(this)
@@ -1169,6 +1183,7 @@ class MainActivity : Activity() {
             val info = id?.let { manager.getAppWidgetInfo(it) }
             if (id == null || info == null) {
                 savedIds.remove(rawId)
+                clearWidgetPreferences(rawId)
                 id?.let { runCatching { appWidgetHost.deleteAppWidgetId(it) } }
                 return@forEach
             }
@@ -1235,6 +1250,7 @@ class MainActivity : Activity() {
                 })
             }.onFailure {
                 savedIds.remove(rawId)
+                clearWidgetPreferences(rawId)
                 runCatching { appWidgetHost.deleteAppWidgetId(id) }
             }
         }
@@ -1304,7 +1320,8 @@ class MainActivity : Activity() {
         val ids = widgetIds()
         ids.remove(appWidgetId.toString())
         val order = orderedWidgetIds().apply { remove(appWidgetId.toString()) }
-        prefs.edit().putStringSet("widget_ids", ids).putString("widget_order", order.joinToString("|")).remove("widget_height_$appWidgetId").remove("widget_width_$appWidgetId").apply()
+        prefs.edit().putStringSet("widget_ids", ids).putString("widget_order", order.joinToString("|")).apply()
+        clearWidgetPreferences(appWidgetId.toString())
         appWidgetHost.deleteAppWidgetId(appWidgetId)
         showHome()
     }
