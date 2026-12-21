@@ -876,6 +876,7 @@ class MainActivity : Activity() {
 
     private fun importBackup(uri: Uri) {
         runCatching {
+            val previouslyHostedWidgetIds = widgetIds()
             val raw = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                 ?: error("Unable to read backup file")
             val json = JSONObject(raw)
@@ -905,6 +906,9 @@ class MainActivity : Activity() {
                 rawId.toIntOrNull()?.let { AppWidgetManager.getInstance(this).getAppWidgetInfo(it) != null } == true
             }.toMutableSet()
             (restoredWidgetIds - validWidgetIds).forEach { clearWidgetPreferences(it) }
+            (previouslyHostedWidgetIds - validWidgetIds).forEach { rawId ->
+                rawId.toIntOrNull()?.let { id -> runCatching { appWidgetHost.deleteAppWidgetId(id) } }
+            }
             val validWidgetOrder = prefs.getString("widget_order", null)
                 ?.split("|")?.filter { it in validWidgetIds }?.distinct().orEmpty()
             prefs.edit()
