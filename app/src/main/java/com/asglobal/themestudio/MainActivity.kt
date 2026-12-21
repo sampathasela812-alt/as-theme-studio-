@@ -163,7 +163,16 @@ class MainActivity : Activity() {
             runCatching {
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-                val sampleSize = maxOf(1, minOf(bounds.outWidth / 900, bounds.outHeight / 1400))
+                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+                    error("Selected image dimensions could not be read")
+                }
+                // Decode at a bounded size even when only one image dimension is very large.
+                var sampleSize = 1
+                while (bounds.outWidth / (sampleSize * 2) >= 900 ||
+                    bounds.outHeight / (sampleSize * 2) >= 1400
+                ) {
+                    sampleSize *= 2
+                }
                 val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
                 val bitmap = contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
                 if (bitmap != null) {
