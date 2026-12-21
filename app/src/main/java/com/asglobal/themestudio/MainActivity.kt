@@ -889,9 +889,28 @@ class MainActivity : Activity() {
             val raw = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                 ?: error("Unable to read backup file")
             val json = JSONObject(raw)
-            val isThemeStudioBackup = json.has("theme") || json.has("home_page_count") ||
-                json.has("favourites") || json.has("home_page_apps_0")
-            if (!isThemeStudioBackup) error("This is not an AS Theme Studio backup file")
+            val knownBackupKeys = setOf(
+                "theme", "has_custom_accent", "custom_accent", "wallpaper_uri",
+                "home_page_count", "current_home_page", "favourites", "favourites_order",
+                "folder_names", "widget_ids", "widget_order", "home_page_apps_0"
+            )
+            val hasKnownKey = knownBackupKeys.any { json.has(it) } ||
+                (0 until 8).any { json.has("home_page_apps_$it") }
+            if (!hasKnownKey) error("This is not an AS Theme Studio backup file")
+            if (json.has("theme") && json.get("theme") !is String) error("Invalid theme value in backup")
+            if (json.has("home_page_count")) {
+                val count = json.optInt("home_page_count", -1)
+                if (count !in 1..8) error("Invalid home page count in backup")
+            }
+            if (json.has("current_home_page") && json.optInt("current_home_page", -1) !in 0..7) {
+                error("Invalid current home page in backup")
+            }
+            if (json.has("folder_names") && json.get("folder_names") !is String) {
+                error("Invalid folder list in backup")
+            }
+            if (json.has("widget_ids") && json.get("widget_ids") !is JSONArray) {
+                error("Invalid widget list in backup")
+            }
             val editor = prefs.edit().clear()
             val keys = json.keys()
             while (keys.hasNext()) {
