@@ -61,6 +61,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Duplicate Help & About entry removed from the home screen.
 - Backup restore filters widget IDs against widgets currently registered on this installation and clamps the selected home page to the restored page count.
 - Wallpaper selection now saves an image URI only after persistent read access is granted and the image can be opened; backup and restore picker launch failures show a clear message instead of crashing.
+- Replacing a selected wallpaper releases the previous persisted image permission where possible, and failed selections clean up any newly granted read permission.
 - If a previously saved wallpaper becomes inaccessible or cannot be decoded (for example after restoring a backup on another device), the launcher clears that stale selection and prompts the user to choose another image.
 - Wallpaper decoding now uses a power-of-two sample size based on both image dimensions, reducing memory use for unusually large portrait or landscape photos before applying them as the launcher background.
 - Added an in-app Help & About screen with setup guidance and clear Android platform limitations.
