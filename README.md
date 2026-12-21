@@ -44,6 +44,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Widget width presets (100%, 85%, 70%) with saved per-widget settings.
 - Saved widget alignment presets: left, center and right.
 - Per-widget horizontal and vertical position controls with saved offsets and a reset-position action; this provides bounded two-axis placement within the widget area, rather than unrestricted drag-to-any-pixel placement.
+- Resetting a moved widget restores its previous left/center/right alignment; restored positions are clamped to the current screen width so a backup from a wider display does not leave a widget off-screen.
 - Delete-current-home-page control with confirmation and page shortcut shifting.
 - Digital clock with a live date line in the home preview.
 - Shortcuts to Android Home settings and Android's live wallpaper chooser.
