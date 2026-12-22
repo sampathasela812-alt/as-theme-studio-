@@ -32,6 +32,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.GridLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -1291,7 +1292,7 @@ class MainActivity : Activity() {
                     gravity = Gravity.CENTER_VERTICAL
                 }
                 controls.addView(label(info.loadLabel(packageManager).toString(), 12f, theme.accent, true),
-                    LinearLayout.LayoutParams(0, -2, 1f))
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
                 controls.addView(Button(this).apply {
                     text = "−"
                     setOnClickListener { resizeWidget(hostView, -40) }
@@ -1366,7 +1367,20 @@ class MainActivity : Activity() {
                     text = "Remove"
                     setOnClickListener { removeWidget(id) }
                 })
-                wrapper.addView(controls)
+                // Keep the full set of widget controls reachable on narrow phones.
+                // A horizontal scroller avoids clipping the remove/reset/position actions.
+                val controlScroller = HorizontalScrollView(this).apply {
+                    isHorizontalScrollBarEnabled = false
+                    isFillViewport = false
+                    addView(controls, ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    ))
+                }
+                wrapper.addView(controlScroller, LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ))
                 wrapper.addView(hostView, LinearLayout.LayoutParams(-1, widgetHeight(id)))
                 val savedWidth = widgetWidthPx(id)
                 val maxPositionX = ((resources.displayMetrics.widthPixels - dp(40) - savedWidth).coerceAtLeast(0) /
