@@ -22,6 +22,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Optional pulsing battery label while charging, plus selectable classic-bar, dot and wave-style decorative network indicators. These indicators show connection presence/type, not measured cellular signal strength.
 - Android AppWidgetHost integration: pick widgets from installed apps, request binding, launch provider configuration when supplied, host selected widgets on the home page and restore saved widget IDs.
 - Basic widget height controls, Android widget size-option updates and remove action.
+- Widget action controls are placed in a horizontal scroller so resize, reorder, position, reset and remove actions remain reachable on narrow phone screens.
 - Widget height preferences are stored in density-independent pixels, with a one-time migration for earlier pixel-based saved values.
 - Home layout settings for 3–6 favourite-app grid columns and four app icon sizes.
 - App drawer grid settings for 3–6 columns, independent of the home favourites grid.
@@ -61,6 +62,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Widget picker launch failures clear the pending widget ID, and stale or unrenderable widget IDs are removed during home-screen restoration.
 - Widget picker, permission-screen and provider-configuration cancellation paths track and release the active allocated widget ID, including cancellation results that omit the ID extra.
 - Dropping a widget into unused space in the widget area moves it to the end of the widget order; dropping onto another widget reorders it relative to that widget.
+- Widget controls use a horizontal scroll area to prevent their action buttons from being clipped on narrow displays.
 - Duplicate Help & About entry removed from the home screen.
 - Backup restore filters widget IDs against widgets currently registered on this installation and clamps the selected home page to the restored page count.
 - Wallpaper selection now saves an image URI only after persistent read access is granted and the image can be opened; backup and restore picker launch failures show a clear message instead of crashing.
