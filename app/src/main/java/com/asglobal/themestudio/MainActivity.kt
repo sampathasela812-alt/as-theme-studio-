@@ -65,6 +65,7 @@ class MainActivity : Activity() {
     private var pendingWidgetId = -1
     private var activeWidgetId = -1
     private var chargingAnimator: ObjectAnimator? = null
+    private var networkAnimator: ObjectAnimator? = null
     private var loadedIconPackPackage: String? = null
     private var iconPackMap: Map<String, String> = emptyMap()
 
@@ -93,6 +94,8 @@ class MainActivity : Activity() {
     override fun onPause() {
         chargingAnimator?.cancel()
         chargingAnimator = null
+        networkAnimator?.cancel()
+        networkAnimator = null
         runCatching { appWidgetHost.stopListening() }
         super.onPause()
     }
@@ -165,6 +168,8 @@ class MainActivity : Activity() {
     private fun showHome() {
         chargingAnimator?.cancel()
         chargingAnimator = null
+        networkAnimator?.cancel()
+        networkAnimator = null
         val root = pageRoot()
         wallpaperUri?.let { uri ->
             runCatching {
@@ -407,47 +412,65 @@ class MainActivity : Activity() {
         val capabilities = connectivity.getNetworkCapabilities(connectivity.activeNetwork)
         val connection = when {
             capabilities == null -> "Offline"
-            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi connected"
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
             capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobile data"
             capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
-            else -> "Network connected"
+            else -> "Connected"
         }
         val style = prefs.getString("status_panel_style", "glass")
+        val characterStyle = prefs.getString("status_character_style", "owl")
         val panelColor = when (style) {
             "pink" -> Color.rgb(75, 42, 61)
             "lavender" -> Color.rgb(54, 45, 78)
             "minimal" -> Color.TRANSPARENT
             else -> theme.panel
         }
+        val batteryCharacter = when (characterStyle) {
+            "pets" -> if (charging) "🐱" else if (percent in 0..20) "🐰" else "🐶"
+            "stars" -> if (charging) "🌟" else if (percent in 0..20) "🌙" else "✨"
+            else -> if (charging) "🦉💛" else if (percent in 0..20) "🦉💤" else "🦉"
+        }
+        val networkCharacter = when {
+            capabilities == null -> "🥺"
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> if (characterStyle == "owl") "🦉📶" else "📶"
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> if (characterStyle == "owl") "🦉📱" else "📱"
+            else -> "🌐"
+        }
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(11), dp(14), dp(11))
+            setPadding(dp(12), dp(10), dp(12), dp(10))
             background = if (style == "minimal") null else rounded(panelColor, 18)
-            val batteryText = if (percent >= 0) "$percent%" else "Battery"
-            val batteryView = label(
-                (if (charging) "⚡ " else "▰ ") + batteryText,
-                14f,
-                if (percent in 0..20) Color.rgb(255, 125, 125) else theme.accent,
-                true
-            )
-            addView(batteryView, LinearLayout.LayoutParams(0, -2, 1f))
-            if (charging && prefs.getBoolean("charging_pulse", true)) {
-                chargingAnimator?.cancel()
-                chargingAnimator = ObjectAnimator.ofFloat(batteryView, View.ALPHA, 1f, 0.48f).apply {
-                    duration = 720L
+            val batteryGroup = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            val batteryFace = label(batteryCharacter, 23f, Color.WHITE, true)
+            batteryFace.contentDescription = "Battery character"
+            batteryGroup.addView(batteryFace)
+            val batteryText = label(if (percent >= 0) "$percent%" else "Battery", 13f,
+                if (percent in 0..20) Color.rgb(255, 125, 125) else theme.accent, true)
+            batteryGroup.addView(batteryText)
+            addView(batteryGroup, LinearLayout.LayoutParams(0, -2, 1f))
+            val networkGroup = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            val networkFace = label(networkCharacter, 22f, Color.WHITE, true)
+            networkFace.contentDescription = "Network connection character"
+            networkGroup.addView(networkFace)
+            networkGroup.addView(label(" $connection", 11f, Color.WHITE, true))
+            addView(networkGroup)
+            if (charging || capabilities != null) {
+                val target = if (charging) batteryFace else networkFace
+                val animator = ObjectAnimator.ofFloat(target, View.SCALE_X, 1f, 1.13f).apply {
+                    duration = if (charging) 650L else 1050L
                     repeatMode = ValueAnimator.REVERSE
                     repeatCount = ValueAnimator.INFINITE
                     start()
                 }
+                if (charging) chargingAnimator = animator else networkAnimator = animator
             }
-            val networkGroup = LinearLayout(this@MainActivity).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                addView(buildSignalBars(capabilities != null))
-                addView(label("  $connection", 12f, Color.WHITE, true))
-            }
-            addView(networkGroup)
         }
     }
 
