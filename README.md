@@ -65,6 +65,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Widget controls use a horizontal scroll area to prevent their action buttons from being clipped on narrow displays.
 - Duplicate Help & About entry removed from the home screen.
 - Backup restore filters widget IDs against widgets currently registered on this installation and clamps the selected home page to the restored page count.
+- Deleting the first home page now synchronizes the legacy favourites keys with the page shifted into its place, preventing removed shortcuts from reappearing on the new first page.
 - Wallpaper selection now saves an image URI only after persistent read access is granted and the image can be opened; backup and restore picker launch failures show a clear message instead of crashing.
 - Replacing a selected wallpaper releases the previous persisted image permission where possible, and failed selections clean up any newly granted read permission.
 - If a previously saved wallpaper becomes inaccessible or cannot be decoded (for example after restoring a backup on another device), the launcher clears that stale selection and prompts the user to choose another image.
