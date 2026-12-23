@@ -117,3 +117,6 @@ Application ID: `com.asglobal.themestudio`
 - [ ] Confirm the final version name, release notes and APK distribution page before public release.
 
 Current source version: 1.3.0. This version label does not indicate that an APK has been built or tested.
+
+### Missing or stale app shortcuts
+The app drawer and Home screen now show a clear recovery message if saved app entries become unavailable (for example, after an app is uninstalled or its icon cannot be loaded), instead of leaving an empty grid.
