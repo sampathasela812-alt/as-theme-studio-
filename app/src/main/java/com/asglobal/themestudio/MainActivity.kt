@@ -361,7 +361,9 @@ class MainActivity : Activity() {
         root.addView(gap(16))
         root.addView(card("🎨  Themes", "Choose a color style for your Home screen") { showThemes() })
         root.addView(gap(8))
-        root.addView(card("▧  Wallpaper", "Choose and apply a real phone Home wallpaper") { chooseWallpaper() })
+        root.addView(card("▧  Wallpaper gallery", "Browse curated 4K-style wallpapers and choose a phone image") { showWallpaperGallery() })
+        root.addView(gap(8))
+        root.addView(card("▧  Choose from device", "Apply an image already saved on your phone") { chooseWallpaper() })
         root.addView(gap(8))
         root.addView(card("☼  Wallpaper visibility", "Adjust the launcher wallpaper brightness") { showWallpaperSettings() })
         root.addView(gap(8))
@@ -682,6 +684,107 @@ class MainActivity : Activity() {
         addView(label(title, 22f, Color.WHITE, true))
     }
 
+    private data class GalleryWallpaper(val title: String, val category: String, val imageUrl: String)
+
+    private val galleryWallpapers = listOf(
+        GalleryWallpaper("Mountain Lake", "Nature", "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=900&auto=format&fit=crop&q=85"),
+        GalleryWallpaper("Ocean Horizon", "Nature", "https://images.unsplash.com/photo-150海?auto=format"),
+        GalleryWallpaper("Night Sky", "Space", "https://images.unsplash.com/photo-146星?auto=format"),
+        GalleryWallpaper("Golden Dunes", "Nature", "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=900&auto=format&fit=crop&q=85"),
+        GalleryWallpaper("Forest Path", "Nature", "https://images.unsplash.com/photo-144限?auto=format"),
+        GalleryWallpaper("City Lights", "City", "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=900&auto=format&fit=crop&q=85"),
+        GalleryWallpaper("Minimal Shapes", "Abstract", "https://images.unsplash.com/photo-1550859492-d5da9d8e45f3?w=900&auto=format&fit=crop&q=85"),
+        GalleryWallpaper("Blue Ocean", "Ocean", "https://images.unsplash.com/photo-151彩?auto=format")
+    )
+
+    private fun showWallpaperGallery() {
+        val root = pageRoot()
+        root.addView(header("Wallpaper gallery"))
+        root.addView(gap(8))
+        root.addView(label("Explore curated wallpapers. Select an image to preview and apply it to your phone.", 13f, Color.LTGRAY))
+        root.addView(gap(14))
+        root.addView(card("＋  Choose a photo from your phone", "Use an image saved on this device") { chooseWallpaper() })
+        root.addView(gap(16))
+        root.addView(section("Explore categories"))
+        root.addView(gap(8))
+        val categories = listOf("All", "Nature", "Ocean", "Space", "Abstract", "City")
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun render(category: String) {
+            list.removeAllViews()
+            galleryWallpapers.filter { category == "All" || it.category == category }.forEach { item ->
+                val tile = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(10), dp(10), dp(10), dp(10))
+                    background = rounded(theme.panel, 18)
+                }
+                val image = ImageView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(-1, dp(190))
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    setBackgroundColor(Color.rgb(35, 42, 55))
+                    contentDescription = item.title
+                }
+                tile.addView(image)
+                tile.addView(gap(7))
+                tile.addView(label(item.title, 15f, Color.WHITE, true))
+                tile.addView(label(item.category, 11f, theme.accent))
+                tile.setOnClickListener { previewGalleryWallpaper(item) }
+                list.addView(tile)
+                list.addView(gap(10))
+                Thread {
+                    runCatching { java.net.URL(item.imageUrl).openStream().use { android.graphics.BitmapFactory.decodeStream(it) } }
+                        .getOrNull()?.let { bitmap -> runOnUiThread { if (image.isAttachedToWindow) image.setImageBitmap(bitmap) } }
+                }.start()
+            }
+        }
+        val categoryRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isHorizontalScrollBarEnabled = false }
+        categories.forEach { category ->
+            categoryRow.addView(Button(this).apply {
+                text = category
+                setOnClickListener { render(category) }
+            })
+        }
+        val horizontal = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(categoryRow) }
+        root.addView(horizontal)
+        root.addView(gap(10))
+        root.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
+        render("All")
+        root.addView(card("Back to Customize", "Return to phone personalization settings") { showCustomize() })
+        setContentView(root)
+    }
+
+    private fun previewGalleryWallpaper(item: GalleryWallpaper) {
+        AlertDialog.Builder(this)
+            .setTitle(item.title)
+            .setMessage("Download this wallpaper and apply it to your Home screen? An internet connection is required.")
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Download & apply") { _, _ ->
+                Toast.makeText(this, "Downloading wallpaper…", Toast.LENGTH_SHORT).show()
+                Thread {
+                    val result = runCatching {
+                        val folder = getExternalFilesDir("wallpapers") ?: filesDir
+                        if (!folder.exists()) folder.mkdirs()
+                        val file = java.io.File(folder, "wallpaper_" + item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_") + ".jpg")
+                        java.net.URL(item.imageUrl).openStream().use { input -> file.outputStream().use { output -> input.copyTo(output) } }
+                        if (file.length() < 1024) error("Downloaded image is empty")
+                        val uri = Uri.fromFile(file)
+                        contentResolver.openInputStream(uri)?.use { input ->
+                            WallpaperManager.getInstance(this).setStream(input, null, true, WallpaperManager.FLAG_SYSTEM)
+                        }
+                        uri
+                    }
+                    runOnUiThread {
+                        result.onSuccess { uri ->
+                            wallpaperUri = uri
+                            prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
+                            showHome()
+                            Toast.makeText(this, "Wallpaper applied to Home screen", Toast.LENGTH_LONG).show()
+                        }.onFailure { error ->
+                            Toast.makeText(this, "Could not apply wallpaper: " + (error.message ?: "download failed"), Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }.start()
+            }.show()
+    }
     private fun chooseWallpaper() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
