@@ -11,7 +11,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Custom accent color selection and saved theme preferences.
 - Searchable app drawer for installed launchable apps.
 - App launches and Android App info navigation are guarded so unavailable or restricted app activities show a message rather than crashing the launcher.
-- App drawer and home favourites safely skip stale app entries if an app is uninstalled while those screens are open, rather than failing during icon loading. App-label lookups are also guarded during filtering and rendering to avoid uninstall/update race crashes.
+- App drawer and home favourites safely skip stale app entries if an app is uninstalled while those screens are open, rather than failing during icon loading. App-label lookups are also guarded during filtering and rendering to avoid uninstall/update race crashes. App drawer sorting also uses a safe package-name fallback if an app label becomes unavailable, and empty searches show a clear no-results message.
 - Favourite app shortcuts with long-press drag-and-drop reordering.
 - Rounded-square, circle and square icon background shapes.
 - Five selectable app icon frame styles: Classic, Soft panel, Midnight Gold, Ocean Neon and Glass look.
