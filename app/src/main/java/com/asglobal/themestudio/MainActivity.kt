@@ -631,7 +631,7 @@ class MainActivity : Activity() {
         root.addView(gap(18))
         root.addView(section("Important Android notes"))
         root.addView(gap(8))
-        root.addView(label("• The selected photo does not automatically replace Android system wallpaper.\n\n• To return to your previous launcher, open Home screen settings and choose your phone's original Home app.\n\n• Widgets and launcher features may behave differently across devices.\n\n• Wallpaper access may not transfer in backups; widgets may need to be added again on another device.\n\n• Network symbols show connection type/presence, not measured mobile signal strength.\n\n• This launcher cannot change the Android lock screen or system-wide fonts.", 13f, Color.LTGRAY))
+        root.addView(label("• A selected gallery or device photo is applied to the Android Home-screen wallpaper when Android permits it; lock-screen wallpaper is not changed.\n\n• To return to your previous launcher, open Home screen settings and choose your phone's original Home app.\n\n• Widgets and launcher features may behave differently across devices.\n\n• Wallpaper access may not transfer in backups; widgets may need to be added again on another device.\n\n• Network symbols show connection type/presence, not measured mobile signal strength.\n\n• This launcher cannot change the Android lock screen or system-wide fonts.", 13f, Color.LTGRAY))
         root.addView(gap(18))
         root.addView(card("Back to home", "Return to your AS Theme Studio home screen") { showHome() })
         setContentView(root)
