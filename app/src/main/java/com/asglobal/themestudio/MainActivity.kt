@@ -1299,10 +1299,16 @@ class MainActivity : Activity() {
                     LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
                 controls.addView(Button(this).apply {
                     text = "−"
+                    contentDescription = "Decrease widget height"
+                    minWidth = dp(40)
+                    minHeight = dp(40)
                     setOnClickListener { resizeWidget(hostView, -40) }
                 })
                 controls.addView(Button(this).apply {
                     text = "+"
+                    contentDescription = "Increase widget height"
+                    minWidth = dp(40)
+                    minHeight = dp(40)
                     setOnClickListener { resizeWidget(hostView, 40) }
                 })
                 controls.addView(Button(this).apply {
