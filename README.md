@@ -21,6 +21,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Customizable home preview clock styles (classic, minimal, soft 12-hour and seconds), color choices and emoji/symbol decorations.
 - Selectable in-app text font styles: modern sans, soft rounded, classic serif and compact condensed, applied to app labels and the home clock (not system-wide fonts).
 - Home-screen device status panel showing current battery percentage/charging state and active connection type (Wi-Fi, mobile data, Ethernet or offline), with glass, pink, lavender and minimal styles.
+- Animated battery and network character panel with selectable Cute Owl Family, Cute Pet Friends and Dreamy Stars styles. Character motion reflects charging and connection availability; the panel reads current battery percentage and network transport.
 - Android network-state permission is declared for reading the active connection type in the status panel; no location or phone-state permission is requested for that indicator.
 - Android INTERNET permission is declared for loading the wallpaper gallery; Android SET_WALLPAPER permission is declared so a chosen image can be applied as the actual Home-screen system wallpaper.
 - Home-settings navigation falls back to the general Android Settings screen and displays a message if neither settings entry point can be opened.
