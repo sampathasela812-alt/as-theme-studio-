@@ -1309,7 +1309,7 @@ class MainActivity : Activity() {
             val keys = json.keys()
             while (keys.hasNext()) {
                 val key = keys.next()
-                if (key.startsWith("widget_")) continue
+                if (key.startsWith("widget_") || key == "wallpaper_uri") continue
                 when (val value = json.get(key)) {
                     is String -> editor.putString(key, value)
                     is Int -> editor.putInt(key, value)
