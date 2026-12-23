@@ -700,7 +700,15 @@ class MainActivity : Activity() {
         GalleryWallpaper("Mountain Road", "Cars", "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=2160&auto=format&fit=crop&q=90"),
         GalleryWallpaper("Wild Tiger", "Animals", "https://images.unsplash.com/photo-1561731216-c3a4d99437d5?w=2160&auto=format&fit=crop&q=90"),
         GalleryWallpaper("Modern Architecture", "Architecture", "https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Red Sports Car", "Cars", "https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?w=2160&auto=format&fit=crop&q=90")
+        GalleryWallpaper("Red Sports Car", "Cars", "https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Motorcycle Ride", "Bikes", "https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Cute Pastel Clouds", "Cute", "https://images.unsplash.com/photo-1490730141103-6cac27aaab94?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Pink Flowers", "Flowers", "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Street Fashion", "Fashion", "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Gaming Setup", "Gaming", "https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Football Stadium", "Sports", "https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Anime Inspired Sky", "Anime", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Clean Minimal Design", "Minimal", "https://images.unsplash.com/photo-1557683316-973673baf926?w=2160&auto=format&fit=crop&q=90")
     )
 
     private fun showWallpaperGallery() {
@@ -713,7 +721,7 @@ class MainActivity : Activity() {
         root.addView(gap(16))
         root.addView(section("Explore categories"))
         root.addView(gap(8))
-        val categories = listOf("All", "Favorites", "Nature", "Ocean", "Space", "Abstract", "City", "Cars", "Animals", "Architecture")
+        val categories = listOf("All", "Favorites", "Nature", "Ocean", "Space", "Abstract", "City", "Cars", "Bikes", "Animals", "Architecture", "Anime", "Cute", "Fashion", "Gaming", "Sports", "Flowers", "Minimal")
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         var selectedCategory = "All"
         var searchText = ""
