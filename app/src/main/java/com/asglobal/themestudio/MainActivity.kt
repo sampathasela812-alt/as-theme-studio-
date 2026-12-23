@@ -709,14 +709,19 @@ class MainActivity : Activity() {
         root.addView(gap(16))
         root.addView(section("Explore categories"))
         root.addView(gap(8))
-        val categories = listOf("All", "Nature", "Ocean", "Space", "Abstract", "City")
+        val categories = listOf("All", "Favorites", "Nature", "Ocean", "Space", "Abstract", "City")
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         var selectedCategory = "All"
         var searchText = ""
         fun render() {
             list.removeAllViews()
-            galleryWallpapers.filter { (selectedCategory == "All" || it.category == selectedCategory) &&
-                (searchText.isBlank() || it.title.contains(searchText, true) || it.category.contains(searchText, true)) }.forEach { item ->
+            val savedFavorites = prefs.getStringSet("wallpaper_favorites", emptySet())?.toSet() ?: emptySet()
+            galleryWallpapers.filter { item ->
+                (selectedCategory == "All" ||
+                    (selectedCategory == "Favorites" && savedFavorites.contains(item.title)) ||
+                    item.category == selectedCategory) &&
+                    (searchText.isBlank() || item.title.contains(searchText, true) || item.category.contains(searchText, true))
+            }.forEach { item ->
                 val tile = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     setPadding(dp(10), dp(10), dp(10), dp(10))
@@ -732,7 +737,24 @@ class MainActivity : Activity() {
                 tile.addView(gap(7))
                 tile.addView(label(item.title, 15f, Color.WHITE, true))
                 tile.addView(label(item.category, 11f, theme.accent))
-                tile.setOnClickListener { previewGalleryWallpaper(item) }
+                val actions = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+                actions.addView(Button(this).apply {
+                    text = "Preview"
+                    setOnClickListener { previewGalleryWallpaper(item) }
+                }, LinearLayout.LayoutParams(0, -2, 1f))
+                actions.addView(Button(this).apply {
+                    text = if (savedFavorites.contains(item.title)) "♥ Saved" else "♡ Save"
+                    setOnClickListener {
+                        val updated = prefs.getStringSet("wallpaper_favorites", emptySet())?.toMutableSet() ?: mutableSetOf()
+                        if (!updated.add(item.title)) updated.remove(item.title)
+                        prefs.edit().putStringSet("wallpaper_favorites", updated).apply()
+                        render()
+                    }
+                })
+                tile.addView(actions)
                 list.addView(tile)
                 list.addView(gap(10))
                 Thread {
