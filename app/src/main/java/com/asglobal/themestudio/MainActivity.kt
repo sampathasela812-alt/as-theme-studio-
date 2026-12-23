@@ -688,13 +688,13 @@ class MainActivity : Activity() {
 
     private val galleryWallpapers = listOf(
         GalleryWallpaper("Mountain Lake", "Nature", "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=900&auto=format&fit=crop&q=85"),
-        GalleryWallpaper("Ocean Horizon", "Nature", "https://images.unsplash.com/photo-150海?auto=format"),
-        GalleryWallpaper("Night Sky", "Space", "https://images.unsplash.com/photo-146星?auto=format"),
+        GalleryWallpaper("Ocean Horizon", "Nature", "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&auto=format&fit=crop&q=85"),
+        GalleryWallpaper("Night Sky", "Space", "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=900&auto=format&fit=crop&q=85"),
         GalleryWallpaper("Golden Dunes", "Nature", "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=900&auto=format&fit=crop&q=85"),
-        GalleryWallpaper("Forest Path", "Nature", "https://images.unsplash.com/photo-144限?auto=format"),
+        GalleryWallpaper("Forest Path", "Nature", "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900&auto=format&fit=crop&q=85"),
         GalleryWallpaper("City Lights", "City", "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=900&auto=format&fit=crop&q=85"),
         GalleryWallpaper("Minimal Shapes", "Abstract", "https://images.unsplash.com/photo-1550859492-d5da9d8e45f3?w=900&auto=format&fit=crop&q=85"),
-        GalleryWallpaper("Blue Ocean", "Ocean", "https://images.unsplash.com/photo-151彩?auto=format")
+        GalleryWallpaper("Blue Ocean", "Ocean", "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=900&auto=format&fit=crop&q=85")
     )
 
     private fun showWallpaperGallery() {
