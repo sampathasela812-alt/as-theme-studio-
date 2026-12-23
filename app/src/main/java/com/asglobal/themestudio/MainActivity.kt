@@ -202,6 +202,13 @@ class MainActivity : Activity() {
                 if (start == null) return false
                 val dx = end.x - start.x
                 val dy = end.y - start.y
+                if (kotlin.math.abs(dy) > dp(110) && kotlin.math.abs(dy) > kotlin.math.abs(dx) * 1.25f) {
+                    if (dy < 0) {
+                        showApps()
+                        return true
+                    }
+                    return false
+                }
                 if (kotlin.math.abs(dx) > dp(90) && kotlin.math.abs(dx) > kotlin.math.abs(dy) * 1.3f) {
                     if (dx < 0 && currentHomePage < pageCount() - 1) {
                         currentHomePage++
