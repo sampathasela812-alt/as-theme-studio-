@@ -689,14 +689,18 @@ class MainActivity : Activity() {
     private data class GalleryWallpaper(val title: String, val category: String, val imageUrl: String)
 
     private val galleryWallpapers = listOf(
-        GalleryWallpaper("Mountain Lake", "Nature", "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=900&auto=format&fit=crop&q=85"),
-        GalleryWallpaper("Ocean Horizon", "Nature", "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&auto=format&fit=crop&q=85"),
-        GalleryWallpaper("Night Sky", "Space", "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=900&auto=format&fit=crop&q=85"),
-        GalleryWallpaper("Golden Dunes", "Nature", "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=900&auto=format&fit=crop&q=85"),
-        GalleryWallpaper("Forest Path", "Nature", "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900&auto=format&fit=crop&q=85"),
-        GalleryWallpaper("City Lights", "City", "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=900&auto=format&fit=crop&q=85"),
-        GalleryWallpaper("Minimal Shapes", "Abstract", "https://images.unsplash.com/photo-1550859492-d5da9d8e45f3?w=900&auto=format&fit=crop&q=85"),
-        GalleryWallpaper("Blue Ocean", "Ocean", "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=900&auto=format&fit=crop&q=85")
+        GalleryWallpaper("Mountain Lake", "Nature", "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Ocean Horizon", "Nature", "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Night Sky", "Space", "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Golden Dunes", "Nature", "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Forest Path", "Nature", "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("City Lights", "City", "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Minimal Shapes", "Abstract", "https://images.unsplash.com/photo-1550859492-d5da9d8e45f3?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Blue Ocean", "Ocean", "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Mountain Road", "Cars", "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Wild Tiger", "Animals", "https://images.unsplash.com/photo-1561731216-c3a4d99437d5?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Modern Architecture", "Architecture", "https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Red Sports Car", "Cars", "https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?w=2160&auto=format&fit=crop&q=90")
     )
 
     private fun showWallpaperGallery() {
@@ -709,7 +713,7 @@ class MainActivity : Activity() {
         root.addView(gap(16))
         root.addView(section("Explore categories"))
         root.addView(gap(8))
-        val categories = listOf("All", "Favorites", "Nature", "Ocean", "Space", "Abstract", "City")
+        val categories = listOf("All", "Favorites", "Nature", "Ocean", "Space", "Abstract", "City", "Cars", "Animals", "Architecture")
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         var selectedCategory = "All"
         var searchText = ""
