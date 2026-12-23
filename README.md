@@ -121,3 +121,4 @@ Current source version: 1.3.0. This version label does not indicate that an APK 
 ### Missing or stale app shortcuts
 The app drawer and Home screen now show a clear recovery message if saved app entries become unavailable (for example, after an app is uninstalled or its icon cannot be loaded), instead of leaving an empty grid.
 Folder screens now handle empty folders and folders containing shortcuts to uninstalled apps with clear recovery guidance. App labels are also guarded against package-manager lookup failures.
+Folder entries are de-duplicated, and users can clean shortcuts to apps that are no longer installed without deleting the folder itself.
