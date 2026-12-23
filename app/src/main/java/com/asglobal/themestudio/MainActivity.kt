@@ -1093,8 +1093,9 @@ class MainActivity : Activity() {
 
         fun render(filter: String) {
             grid.removeAllViews()
-            visibleApps.filter {
-                packageManager.getApplicationLabel(it).toString().contains(filter, true)
+            visibleApps.filter { app ->
+                runCatching { packageManager.getApplicationLabel(app).toString().contains(filter, true) }
+                    .getOrDefault(false)
             }.forEach { app ->
                 // An app can be uninstalled while the drawer is open. Skip stale entries
                 // instead of allowing an icon lookup to crash the whole launcher.
@@ -1123,7 +1124,7 @@ class MainActivity : Activity() {
                 item.addView(icon)
                 if (prefs.getBoolean("show_drawer_app_labels", true)) {
                     val appName = label(
-                        packageManager.getApplicationLabel(app).toString(),
+                        runCatching { packageManager.getApplicationLabel(app).toString() }.getOrDefault("App"),
                         prefs.getInt("drawer_label_size", 10).toFloat()
                     )
                     appName.gravity = Gravity.CENTER
@@ -2027,6 +2028,7 @@ class MainActivity : Activity() {
         }
         favourites.forEach { packageName ->
             val info = runCatching { packageManager.getApplicationInfo(packageName, 0) }.getOrNull() ?: return@forEach
+            val appName = runCatching { packageManager.getApplicationLabel(info).toString() }.getOrNull() ?: return@forEach
             val appIcon = runCatching { iconForPackage(info.packageName) }.getOrNull() ?: return@forEach
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -2063,7 +2065,7 @@ class MainActivity : Activity() {
             }
             item.addView(icon)
             if (prefs.getBoolean("show_home_app_labels", true)) {
-                val name = label(packageManager.getApplicationLabel(info).toString(), prefs.getInt("home_label_size", 10).toFloat())
+                val name = label(appName, prefs.getInt("home_label_size", 10).toFloat())
                 name.gravity = Gravity.CENTER
                 name.maxLines = 2
                 item.addView(name)
