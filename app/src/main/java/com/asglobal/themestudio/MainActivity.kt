@@ -1657,6 +1657,15 @@ class MainActivity : Activity() {
             }.show()
     }
 
+    private fun moveFavouriteToEnd(packageName: String) {
+        val ordered = favouritePackages().toMutableList()
+        if (!ordered.remove(packageName)) return
+        ordered.add(packageName)
+        savePageFavourites(ordered)
+        if (currentHomePage == 0) prefs.edit().putString("favourites_order", ordered.joinToString("|")).apply()
+        showHome()
+    }
+
     private fun reorderFavourite(from: String, to: String) {
         val ordered = favouritePackages().toMutableList()
         ordered.remove(from)
@@ -1687,13 +1696,17 @@ class MainActivity : Activity() {
         val grid = GridLayout(this).apply {
             columnCount = prefs.getInt("home_columns", 4).coerceIn(3, 6)
             setOnDragListener { _, event ->
-                if (event.action == View.DRAG_STARTED) true
-                else if (event.action == View.DRAG_DROP) {
-                    val from = event.clipData.getItemAt(0).text?.toString()
-                    val to = event.localState as? String
-                    if (from != null && to != null && from != to) reorderFavourite(from, to)
-                    true
-                } else true
+                when (event.action) {
+                    View.DRAG_STARTED -> event.clipDescription?.label == "favourite_app"
+                    View.DRAG_DROP -> {
+                        if (event.clipDescription?.label == "favourite_app") {
+                            val from = event.localState as? String
+                            if (from != null) moveFavouriteToEnd(from)
+                        }
+                        true
+                    }
+                    else -> true
+                }
             }
         }
         favourites.forEach { packageName ->
@@ -1712,12 +1725,17 @@ class MainActivity : Activity() {
                     true
                 }
                 setOnDragListener { _, event ->
-                    if (event.action == View.DRAG_STARTED) true
-                    else if (event.action == View.DRAG_DROP) {
-                        val from = event.clipData.getItemAt(0).text?.toString()
-                        if (from != null && from != packageName) reorderFavourite(from, packageName)
-                        true
-                    } else true
+                    when (event.action) {
+                        View.DRAG_STARTED -> event.clipDescription?.label == "favourite_app"
+                        View.DRAG_DROP -> {
+                            if (event.clipDescription?.label == "favourite_app") {
+                                val from = event.localState as? String
+                                if (from != null && from != packageName) reorderFavourite(from, packageName)
+                            }
+                            true
+                        }
+                        else -> true
+                    }
                 }
             }
             val icon = ImageView(this).apply {
