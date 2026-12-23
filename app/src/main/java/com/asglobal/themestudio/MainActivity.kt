@@ -689,7 +689,7 @@ class MainActivity : Activity() {
                 activeWidgetId = appWidgetId
                 completeWidgetBinding(appWidgetId)
             } else if (appWidgetId >= 0) {
-                appWidgetHost.deleteAppWidgetId(appWidgetId)
+                runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) }
                 activeWidgetId = -1
             }
             return
@@ -698,7 +698,7 @@ class MainActivity : Activity() {
             val appWidgetId = data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, activeWidgetId) ?: activeWidgetId
             if (resultCode == RESULT_OK && appWidgetId >= 0) finishWidgetSetup(appWidgetId)
             else if (appWidgetId >= 0) {
-                appWidgetHost.deleteAppWidgetId(appWidgetId)
+                runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) }
                 activeWidgetId = -1
             }
             return
@@ -707,7 +707,7 @@ class MainActivity : Activity() {
             val appWidgetId = data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, activeWidgetId) ?: activeWidgetId
             if (resultCode == RESULT_OK && appWidgetId >= 0) saveAndShowWidget(appWidgetId)
             else if (appWidgetId >= 0) {
-                appWidgetHost.deleteAppWidgetId(appWidgetId)
+                runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) }
                 activeWidgetId = -1
             }
             return
@@ -1187,7 +1187,7 @@ class MainActivity : Activity() {
             startActivityForResult(intent, 411)
         } catch (_: Exception) {
             pendingWidgetId = -1
-            appWidgetHost.deleteAppWidgetId(appWidgetId)
+            runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) }
             Toast.makeText(this, "Widget picker is unavailable", Toast.LENGTH_SHORT).show()
         }
     }
@@ -1196,7 +1196,7 @@ class MainActivity : Activity() {
         val manager = AppWidgetManager.getInstance(this)
         val info = manager.getAppWidgetInfo(appWidgetId)
         if (info == null) {
-            runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) }
+            runCatching { runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) } }
             activeWidgetId = -1
             Toast.makeText(this, "The selected widget is no longer available", Toast.LENGTH_LONG).show()
             return
@@ -1210,7 +1210,7 @@ class MainActivity : Activity() {
             try {
                 startActivityForResult(bindIntent, 412)
             } catch (_: Exception) {
-                appWidgetHost.deleteAppWidgetId(appWidgetId)
+                runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) }
                 activeWidgetId = -1
                 Toast.makeText(this, "Widget permission screen is unavailable", Toast.LENGTH_LONG).show()
             }
@@ -1226,7 +1226,7 @@ class MainActivity : Activity() {
             val intent = Intent().setComponent(configure).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             runCatching { startActivityForResult(intent, 413) }
                 .onFailure {
-                    runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) }
+                    runCatching { runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) } }
                     activeWidgetId = -1
                     Toast.makeText(this, "This widget's setup screen could not be opened. Please try another widget.", Toast.LENGTH_LONG).show()
                 }
@@ -1531,7 +1531,7 @@ class MainActivity : Activity() {
         val order = orderedWidgetIds().apply { remove(appWidgetId.toString()) }
         prefs.edit().putStringSet("widget_ids", ids).putString("widget_order", order.joinToString("|")).apply()
         clearWidgetPreferences(appWidgetId.toString())
-        runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) }
+        runCatching { runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) } }
             .onFailure {
                 Toast.makeText(this, "Widget removed from the home screen, but Android could not release its ID.", Toast.LENGTH_LONG).show()
             }
