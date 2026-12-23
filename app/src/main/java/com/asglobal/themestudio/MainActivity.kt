@@ -844,7 +844,7 @@ class MainActivity : Activity() {
                 }.start()
             }
         }
-        val categoryRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isHorizontalScrollBarEnabled = false }
+        val categoryRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         categories.forEach { category ->
             categoryRow.addView(Button(this).apply {
                 text = category
