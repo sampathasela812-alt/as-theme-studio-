@@ -1261,8 +1261,20 @@ class MainActivity : Activity() {
             // Keep the target device's wallpaper document permission. A URI from another
             // phone or provider account is not a portable copy of the actual image.
             val localWallpaperUri = prefs.getString("wallpaper_uri", null)
-            val raw = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                ?: error("Unable to read backup file")
+            // Reject unexpectedly large files before JSON parsing to avoid excessive memory use.
+            val raw = contentResolver.openInputStream(uri)?.use { input ->
+                val output = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(8192)
+                var total = 0
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    total += count
+                    if (total > 2 * 1024 * 1024) error("Backup file is too large (maximum 2 MB)")
+                    output.write(buffer, 0, count)
+                }
+                String(output.toByteArray(), Charsets.UTF_8)
+            } ?: error("Unable to read backup file")
             val json = JSONObject(raw)
             val knownBackupKeys = setOf(
                 "theme", "has_custom_accent", "custom_accent", "wallpaper_uri",
