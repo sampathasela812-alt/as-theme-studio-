@@ -1521,7 +1521,10 @@ class MainActivity : Activity() {
         val order = orderedWidgetIds().apply { remove(appWidgetId.toString()) }
         prefs.edit().putStringSet("widget_ids", ids).putString("widget_order", order.joinToString("|")).apply()
         clearWidgetPreferences(appWidgetId.toString())
-        appWidgetHost.deleteAppWidgetId(appWidgetId)
+        runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) }
+            .onFailure {
+                Toast.makeText(this, "Widget removed from the home screen, but Android could not release its ID.", Toast.LENGTH_LONG).show()
+            }
         showHome()
     }
 
@@ -1613,6 +1616,12 @@ class MainActivity : Activity() {
             .setNegativeButton("Cancel", null)
             .setPositiveButton("Delete") { _, _ ->
                 val oldCount = pageCount()
+                // Page zero also has legacy favourite keys for upgrades from older builds.
+                // Capture the page that will become page zero before shifting page records.
+                val newFirstPageApps = if (currentHomePage == 0) {
+                    prefs.getString("home_page_apps_1", null)
+                        ?.split("|")?.filter { it.isNotBlank() }.orEmpty()
+                } else null
                 val editor = prefs.edit()
                 for (page in currentHomePage until oldCount - 1) {
                     val next = prefs.getString("home_page_apps_" + (page + 1), null)
@@ -1626,6 +1635,12 @@ class MainActivity : Activity() {
                     .remove("home_page_name_" + (oldCount - 1))
                     .putInt("home_page_count", oldCount - 1)
                     .apply()
+                if (newFirstPageApps != null) {
+                    prefs.edit()
+                        .putString("favourites_order", newFirstPageApps.joinToString("|"))
+                        .putStringSet("favourites", newFirstPageApps.toSet())
+                        .apply()
+                }
                 currentHomePage = (currentHomePage - 1).coerceAtLeast(0)
                 prefs.edit().putInt("current_home_page", currentHomePage).apply()
                 showHome()
