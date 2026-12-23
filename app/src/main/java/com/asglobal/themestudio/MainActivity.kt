@@ -1178,6 +1178,8 @@ class MainActivity : Activity() {
         runCatching {
             val json = JSONObject()
             prefs.all.forEach { (key, value) ->
+                // Android widget IDs belong to this device and must not be copied into portable backups.
+                if (key.startsWith("widget_")) return@forEach
                 when (value) {
                     is String -> json.put(key, value)
                     is Int -> json.put(key, value)
@@ -1244,10 +1246,13 @@ class MainActivity : Activity() {
                     else -> error("Unsupported value for $key in backup")
                 }
             }
+            // Keep widget IDs and layout settings local to this Android installation.
+            val localWidgetSettings = prefs.all.filterKeys { it.startsWith("widget_") }
             val editor = prefs.edit().clear()
             val keys = json.keys()
             while (keys.hasNext()) {
                 val key = keys.next()
+                if (key.startsWith("widget_")) continue
                 when (val value = json.get(key)) {
                     is String -> editor.putString(key, value)
                     is Int -> editor.putInt(key, value)
@@ -1259,6 +1264,16 @@ class MainActivity : Activity() {
                         for (i in 0 until value.length()) values.add(value.getString(i))
                         editor.putStringSet(key, values)
                     }
+                }
+            }
+            localWidgetSettings.forEach { (key, value) ->
+                when (value) {
+                    is String -> editor.putString(key, value)
+                    is Int -> editor.putInt(key, value)
+                    is Long -> editor.putLong(key, value)
+                    is Float -> editor.putFloat(key, value)
+                    is Boolean -> editor.putBoolean(key, value)
+                    is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
                 }
             }
             editor.apply()
