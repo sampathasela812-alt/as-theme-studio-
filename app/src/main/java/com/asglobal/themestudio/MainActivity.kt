@@ -340,8 +340,8 @@ class MainActivity : Activity() {
             setPadding(0, dp(8), 0, dp(8))
             setOnDragListener { _, event ->
                 when (event.action) {
-                    View.DRAG_STARTED -> event.clipDescription?.label == "widget_id"
-                    View.DRAG_DROP -> {
+                    android.view.DragEvent.ACTION_DRAG_STARTED -> event.clipDescription?.label == "widget_id"
+                    android.view.DragEvent.ACTION_DROP -> {
                         if (event.clipDescription?.label == "widget_id") {
                             val from = (event.localState as? String)?.toIntOrNull()
                             if (from != null) moveWidgetToEnd(from)
@@ -1287,8 +1287,8 @@ class MainActivity : Activity() {
                 }
                 wrapper.setOnDragListener { _, event ->
                     when (event.action) {
-                        View.DRAG_STARTED -> event.clipDescription?.label == "widget_id"
-                        View.DRAG_DROP -> {
+                        android.view.DragEvent.ACTION_DRAG_STARTED -> event.clipDescription?.label == "widget_id"
+                        android.view.DragEvent.ACTION_DROP -> {
                             if (event.clipDescription?.label == "widget_id") {
                                 val from = (event.localState as? String)?.toIntOrNull()
                                 if (from != null && from != id) reorderWidgets(from, id)
@@ -1710,8 +1710,8 @@ class MainActivity : Activity() {
             columnCount = prefs.getInt("home_columns", 4).coerceIn(3, 6)
             setOnDragListener { _, event ->
                 when (event.action) {
-                    View.DRAG_STARTED -> event.clipDescription?.label == "favourite_app"
-                    View.DRAG_DROP -> {
+                    android.view.DragEvent.ACTION_DRAG_STARTED -> event.clipDescription?.label == "favourite_app"
+                    android.view.DragEvent.ACTION_DROP -> {
                         if (event.clipDescription?.label == "favourite_app") {
                             val from = event.localState as? String
                             if (from != null) moveFavouriteToEnd(from)
@@ -1739,8 +1739,8 @@ class MainActivity : Activity() {
                 }
                 setOnDragListener { _, event ->
                     when (event.action) {
-                        View.DRAG_STARTED -> event.clipDescription?.label == "favourite_app"
-                        View.DRAG_DROP -> {
+                        android.view.DragEvent.ACTION_DRAG_STARTED -> event.clipDescription?.label == "favourite_app"
+                        android.view.DragEvent.ACTION_DROP -> {
                             if (event.clipDescription?.label == "favourite_app") {
                                 val from = event.localState as? String
                                 if (from != null && from != packageName) reorderFavourite(from, packageName)
@@ -1907,7 +1907,7 @@ class MainActivity : Activity() {
             "gold" -> shape.setStroke(dp(1), Color.rgb(220, 184, 96))
             "neon" -> shape.setStroke(dp(2), Color.rgb(75, 190, 230))
             "soft" -> shape.setStroke(dp(1), Color.rgb(100, 120, 150))
-            "glass" -> shape.setStroke(dp(1), Color.argb(180, Color.WHITE))
+            "glass" -> shape.setStroke(dp(1), Color.argb(180, 255, 255, 255))
         }
         return shape
     }
