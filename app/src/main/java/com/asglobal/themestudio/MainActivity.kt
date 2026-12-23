@@ -793,11 +793,21 @@ class MainActivity : Activity() {
     }
 
     private fun previewGalleryWallpaper(item: GalleryWallpaper) {
-        AlertDialog.Builder(this)
+        val preview = ImageView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(-1, dp(390))
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            setBackgroundColor(Color.rgb(35, 42, 55))
+            contentDescription = item.title + " wallpaper preview"
+        }
+        val dialog = AlertDialog.Builder(this)
             .setTitle(item.title)
-            .setMessage("Download this wallpaper and apply it to your Home screen? An internet connection is required.")
+            .setView(preview)
             .setNegativeButton("Cancel", null)
-            .setPositiveButton("Download & apply") { _, _ ->
+            .setPositiveButton("Download & apply", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                dialog.dismiss()
                 Toast.makeText(this, "Downloading wallpaper…", Toast.LENGTH_SHORT).show()
                 Thread {
                     val result = runCatching {
@@ -823,7 +833,13 @@ class MainActivity : Activity() {
                         }
                     }
                 }.start()
-            }.show()
+            }
+        }
+        dialog.show()
+        Thread {
+            runCatching { java.net.URL(item.imageUrl).openStream().use { android.graphics.BitmapFactory.decodeStream(it) } }
+                .getOrNull()?.let { bitmap -> runOnUiThread { if (dialog.isShowing) preview.setImageBitmap(bitmap) } }
+        }.start()
     }
     private fun chooseWallpaper() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
