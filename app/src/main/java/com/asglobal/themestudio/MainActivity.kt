@@ -1410,10 +1410,11 @@ class MainActivity : Activity() {
         root.addView(header(name))
         root.addView(gap(12))
         val packages = folderApps(name)
-        if (packages.isEmpty()) root.addView(label("This folder is empty. Open All apps and long-press an app to add it.", 13f, Color.LTGRAY))
+        var renderedApps = 0
         packages.forEach { packageName ->
             val info = runCatching { packageManager.getApplicationInfo(packageName, 0) }.getOrNull() ?: return@forEach
-            root.addView(card(packageManager.getApplicationLabel(info).toString(), "Tap to open • Long-press to remove from folder") {
+            val appName = runCatching { packageManager.getApplicationLabel(info).toString() }.getOrDefault("Installed app")
+            root.addView(card(appName, "Tap to open • Long-press to remove from folder") {
                 launchInstalledApp(packageName)
             }.apply {
                 setOnLongClickListener {
@@ -1423,6 +1424,15 @@ class MainActivity : Activity() {
                     true
                 }
             })
+            root.addView(gap(8))
+            renderedApps++
+        }
+        if (renderedApps == 0) {
+            root.addView(label(
+                if (packages.isEmpty()) "This folder is empty. Open All apps and long-press an app to add it."
+                else "The saved apps are no longer available. Add installed apps from All apps.",
+                13f, Color.LTGRAY
+            ))
             root.addView(gap(8))
         }
         root.addView(card("Rename folder", "Change this folder's name without losing its apps") {
