@@ -1533,7 +1533,7 @@ class MainActivity : Activity() {
 
     private fun orderedWidgetIds(): MutableList<String> {
         val valid = widgetIds()
-        val saved = prefs.getString("widget_order", null)?.split("|")?.filter { it in valid }?.toMutableList()
+        val saved = prefs.getString("widget_order", null)?.split("|")?.filter { it in valid }?.distinct()?.toMutableList()
             ?: mutableListOf()
         valid.forEach { if (it !in saved) saved.add(it) }
         return saved
@@ -1853,8 +1853,18 @@ class MainActivity : Activity() {
 
     private fun cycleWidgetAlignment(wrapper: View, appWidgetId: Int) {
         val next = (widgetAlignment(appWidgetId) + 1) % 3
-        prefs.edit().putInt("widget_alignment_$appWidgetId", next).apply()
+        // Manual offsets force START gravity during restore. Clear them when the user
+        // explicitly chooses a new alignment so the selected alignment takes effect now
+        // and remains effective after the launcher is reopened.
+        prefs.edit()
+            .remove("widget_x_$appWidgetId")
+            .remove("widget_y_$appWidgetId")
+            .remove("widget_alignment_before_position_$appWidgetId")
+            .putInt("widget_alignment_$appWidgetId", next)
+            .apply()
         val params = wrapper.layoutParams as? LinearLayout.LayoutParams ?: return
+        params.marginStart = 0
+        params.topMargin = dp(10)
         params.gravity = when (next) {
             0 -> Gravity.START
             2 -> Gravity.END
