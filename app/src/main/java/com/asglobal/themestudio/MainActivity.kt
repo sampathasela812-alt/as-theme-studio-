@@ -711,9 +711,12 @@ class MainActivity : Activity() {
         root.addView(gap(8))
         val categories = listOf("All", "Nature", "Ocean", "Space", "Abstract", "City")
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        fun render(category: String) {
+        var selectedCategory = "All"
+        var searchText = ""
+        fun render() {
             list.removeAllViews()
-            galleryWallpapers.filter { category == "All" || it.category == category }.forEach { item ->
+            galleryWallpapers.filter { (selectedCategory == "All" || it.category == selectedCategory) &&
+                (searchText.isBlank() || it.title.contains(searchText, true) || it.category.contains(searchText, true)) }.forEach { item ->
                 val tile = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     setPadding(dp(10), dp(10), dp(10), dp(10))
@@ -742,14 +745,27 @@ class MainActivity : Activity() {
         categories.forEach { category ->
             categoryRow.addView(Button(this).apply {
                 text = category
-                setOnClickListener { render(category) }
+                setOnClickListener { selectedCategory = category; render() }
             })
         }
+        val search = EditText(this).apply {
+            hint = "Search wallpapers"
+            setSingleLine(true)
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.LTGRAY)
+            setOnEditorActionListener { _, _, _ -> searchText = text.toString().trim(); render(); false }
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { searchText = s?.toString()?.trim().orEmpty(); render() }
+                override fun afterTextChanged(s: android.text.Editable?) = Unit
+            })
+        }
+        root.addView(search)
         val horizontal = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(categoryRow) }
         root.addView(horizontal)
         root.addView(gap(10))
         root.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
-        render("All")
+        render()
         root.addView(card("Back to Customize", "Return to phone personalization settings") { showCustomize() })
         setContentView(root)
     }
