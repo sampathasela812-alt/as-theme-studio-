@@ -520,6 +520,18 @@ class MainActivity : Activity() {
             root.addView(gap(8))
         }
         root.addView(gap(8))
+        root.addView(section("Battery & network characters"))
+        listOf(
+            "owl" to "Cute Owl Family",
+            "pets" to "Cute Pet Friends",
+            "stars" to "Dreamy Stars"
+        ).forEach { (key, title) ->
+            root.addView(card(title, if (prefs.getString("status_character_style", "owl") == key) "✓ Selected" else "Preview this character family") {
+                prefs.edit().putString("status_character_style", key).apply()
+                showDeviceStatusSettings()
+            })
+            root.addView(gap(8))
+        }
         root.addView(section("Signal indicator design"))
         listOf(
             "bars" to "Classic signal bars",
