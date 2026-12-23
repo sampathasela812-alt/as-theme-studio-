@@ -105,6 +105,8 @@ Application ID: `com.asglobal.themestudio`
 ## Backup notes
 - Backup files are JSON and are saved/selected through Android's document picker.
 - Wallpaper restore depends on Android continuing to grant access to the saved image URI. Widget IDs are device/app-install specific and may need widgets to be added again after restoring on another installation.
+- Widget IDs and per-widget layout settings are excluded from portable JSON backups because Android assigns widget host IDs locally. Restoring a backup keeps widgets already configured on the current installation.
+- Android platform auto-backup is disabled to prevent device-local launcher widget IDs from being silently copied by Android; use the in-app Backup & Restore feature for portable settings backups.
 
 
 ## Release readiness checklist
