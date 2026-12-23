@@ -4,6 +4,7 @@ Android home-screen customization launcher by AS GLOBAL.
 
 ## Implemented development features
 - Main launcher screen now prioritizes the clock/status preview, home-page favourites, folders and hosted widgets; customization controls are grouped on a separate Customize your phone screen instead of filling the launcher home with settings cards.
+- Wallpaper discovery gallery with curated Nature, Ocean, Space, Abstract and City categories, searchable titles/categories, image previews and download/apply flow. Gallery images are fetched over the internet; a device photo picker remains available as an offline alternative.
 - Seven preset themes: Midnight Gold, Ocean Blue, Emerald Night, Blossom Pink, Lavender Dream, Rose Gold and Sakura.
 - Expanded custom accent palette with pastel pink, lavender, peach and baby-blue options.
 - Custom accent color selection and saved theme preferences.
@@ -21,7 +22,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Selectable in-app text font styles: modern sans, soft rounded, classic serif and compact condensed, applied to app labels and the home clock (not system-wide fonts).
 - Home-screen device status panel showing current battery percentage/charging state and active connection type (Wi-Fi, mobile data, Ethernet or offline), with glass, pink, lavender and minimal styles.
 - Android network-state permission is declared for reading the active connection type in the status panel; no location or phone-state permission is requested for that indicator.
-- Android SET_WALLPAPER permission is declared so a chosen image can be applied as the actual Home-screen system wallpaper.
+- Android INTERNET permission is declared for loading the wallpaper gallery; Android SET_WALLPAPER permission is declared so a chosen image can be applied as the actual Home-screen system wallpaper.
 - Home-settings navigation falls back to the general Android Settings screen and displays a message if neither settings entry point can be opened.
 - Optional pulsing battery label while charging, plus selectable classic-bar, dot and wave-style decorative network indicators. These indicators show connection presence/type, not measured cellular signal strength.
 - Android AppWidgetHost integration: pick widgets from installed apps, request binding, launch provider configuration when supplied, host selected widgets on the home page and restore saved widget IDs.
@@ -111,4 +112,4 @@ Application ID: `com.asglobal.themestudio`
 - [ ] Test on a second Android version/device where possible and fix any device-specific issues.
 - [ ] Confirm the final version name, release notes and APK distribution page before public release.
 
-Current source version: 1.2.0. This version label does not indicate that an APK has been built or tested.
+Current source version: 1.3.0. This version label does not indicate that an APK has been built or tested.
