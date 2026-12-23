@@ -804,12 +804,20 @@ class MainActivity : Activity() {
         fun render() {
             list.removeAllViews()
             val savedFavorites = prefs.getStringSet("wallpaper_favorites", emptySet())?.toSet() ?: emptySet()
-            galleryWallpapers.filter { item ->
+            val filteredWallpapers = galleryWallpapers.filter { item ->
                 (selectedCategory == "All" ||
                     (selectedCategory == "Favorites" && savedFavorites.contains(item.title)) ||
                     item.category == selectedCategory) &&
                     (searchText.isBlank() || item.title.contains(searchText, true) || item.category.contains(searchText, true))
-            }.forEach { item ->
+            }
+            if (filteredWallpapers.isEmpty()) {
+                list.addView(label(
+                    if (selectedCategory == "Favorites") "No saved wallpapers yet" else "No wallpapers found",
+                    13f, Color.LTGRAY
+                ).apply { gravity = Gravity.CENTER; setPadding(dp(16), dp(28), dp(16), dp(28)) })
+                return
+            }
+            filteredWallpapers.forEach { item ->
                 val tile = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     setPadding(dp(10), dp(10), dp(10), dp(10))
@@ -921,17 +929,25 @@ class MainActivity : Activity() {
                             tempFile.delete()
                             error("Downloaded image is empty")
                         }
+                        val imageBounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                        tempFile.inputStream().use { android.graphics.BitmapFactory.decodeStream(it, null, imageBounds) }
+                        if (imageBounds.outWidth <= 0 || imageBounds.outHeight <= 0) {
+                            tempFile.delete()
+                            error("Downloaded file is not a valid image")
+                        }
+                        val uri = Uri.fromFile(file)
+                        // Apply from the validated temporary file first; keep the previous saved file
+                        // intact if Android rejects the wallpaper operation.
+                        tempFile.inputStream().use { input ->
+                            WallpaperManager.getInstance(this).setStream(input, null, true, WallpaperManager.FLAG_SYSTEM)
+                        }
                         if (file.exists() && !file.delete()) {
                             tempFile.delete()
-                            error("Unable to replace the previous wallpaper file")
+                            error("Wallpaper was applied, but the previous saved image could not be replaced")
                         }
                         if (!tempFile.renameTo(file)) {
                             tempFile.delete()
-                            error("Unable to save downloaded wallpaper")
-                        }
-                        val uri = Uri.fromFile(file)
-                        file.inputStream().use { input ->
-                            WallpaperManager.getInstance(this).setStream(input, null, true, WallpaperManager.FLAG_SYSTEM)
+                            error("Wallpaper was applied, but the downloaded image could not be saved")
                         }
                         uri
                     }
@@ -950,8 +966,15 @@ class MainActivity : Activity() {
         }
         dialog.show()
         Thread {
-            runCatching { loadGalleryBitmap(item.imageUrl, 900, 1400) }
-                .getOrNull()?.let { bitmap -> runOnUiThread { if (dialog.isShowing) preview.setImageBitmap(bitmap) } }
+            val loaded = runCatching { loadGalleryBitmap(item.imageUrl, 900, 1400) }
+            runOnUiThread {
+                if (dialog.isShowing) {
+                    loaded.getOrNull()?.let { preview.setImageBitmap(it) }
+                        ?: preview.setImageDrawable(null).also {
+                            Toast.makeText(this, "Wallpaper preview could not be loaded. Check your internet connection.", Toast.LENGTH_LONG).show()
+                        }
+                }
+            }
         }.start()
     }
     private fun chooseWallpaper() {
