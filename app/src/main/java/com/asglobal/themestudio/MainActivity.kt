@@ -15,6 +15,7 @@ import android.appwidget.AppWidgetManager
 import android.graphics.Color
 import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
@@ -24,6 +25,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import org.json.JSONObject
 import org.json.JSONArray
+import org.xmlpull.v1.XmlPullParser
 import android.provider.Settings
 import android.view.Gravity
 import android.view.GestureDetector
@@ -63,6 +65,8 @@ class MainActivity : Activity() {
     private var pendingWidgetId = -1
     private var activeWidgetId = -1
     private var chargingAnimator: ObjectAnimator? = null
+    private var loadedIconPackPackage: String? = null
+    private var iconPackMap: Map<String, String> = emptyMap()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -308,6 +312,8 @@ class MainActivity : Activity() {
         content.addView(card("▦  App icons & apps", "Search, browse and open installed apps") { showApps() })
         content.addView(gap(10))
         content.addView(card("✧  Icon shape", "Choose rounded, circle or square icon backgrounds") { showIconShapes() })
+        content.addView(gap(10))
+        content.addView(card("🎭  Icon packs", "Apply compatible icon packs installed on your phone") { showIconPackSettings() })
         content.addView(gap(10))
         content.addView(card("▦  Home layout", "Adjust app grid columns and icon size") { showLayoutSettings() })
         content.addView(gap(10))
@@ -813,7 +819,7 @@ class MainActivity : Activity() {
             }.forEach { app ->
                 // An app can be uninstalled while the drawer is open. Skip stale entries
                 // instead of allowing an icon lookup to crash the whole launcher.
-                val appIcon = runCatching { packageManager.getApplicationIcon(app) }.getOrNull()
+                val appIcon = runCatching { iconForPackage(app.packageName) }.getOrNull()
                     ?: return@forEach
                 val item = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
@@ -1742,7 +1748,7 @@ class MainActivity : Activity() {
         }
         favourites.forEach { packageName ->
             val info = runCatching { packageManager.getApplicationInfo(packageName, 0) }.getOrNull() ?: return@forEach
-            val appIcon = runCatching { packageManager.getApplicationIcon(info) }.getOrNull() ?: return@forEach
+            val appIcon = runCatching { iconForPackage(info.packageName) }.getOrNull() ?: return@forEach
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
@@ -1903,6 +1909,106 @@ class MainActivity : Activity() {
         }
         root.addView(gap(6))
         root.addView(card("Apply and return", "Save layout preferences and refresh the home screen") { showHome() })
+        setContentView(root)
+    }
+
+    // Supports icon packs that publish the common Nova Launcher appfilter.xml format.
+    // Unsupported packs safely fall back to the app's original Android icon.
+    private fun iconPackCandidates(): List<Pair<String, String>> {
+        val actions = listOf("com.novalauncher.THEME", "org.adw.launcher.THEMES")
+        val found = linkedMapOf<String, String>()
+        actions.forEach { action ->
+            runCatching {
+                packageManager.queryIntentActivities(Intent(action), PackageManager.MATCH_DEFAULT_ONLY)
+                    .forEach { resolved ->
+                        val appInfo = resolved.activityInfo.applicationInfo
+                        found[appInfo.packageName] = packageManager.getApplicationLabel(appInfo).toString()
+                    }
+            }
+        }
+        return found.map { it.key to it.value }.sortedBy { it.second.lowercase() }
+    }
+
+    private fun loadIconPack(packageName: String) {
+        if (loadedIconPackPackage == packageName) return
+        val mapping = mutableMapOf<String, String>()
+        runCatching {
+            val packResources = packageManager.getResourcesForApplication(packageName)
+            val xmlId = packResources.getIdentifier("appfilter", "xml", packageName)
+            if (xmlId != 0) {
+                val parser = packResources.getXml(xmlId)
+                try {
+                    var event = parser.eventType
+                    while (event != XmlPullParser.END_DOCUMENT) {
+                        if (event == XmlPullParser.START_TAG && parser.name == "item") {
+                            val component = parser.getAttributeValue(null, "component").orEmpty()
+                            val drawable = parser.getAttributeValue(null, "drawable").orEmpty()
+                            val start = component.indexOf('{')
+                            val slash = component.indexOf('/', start + 1)
+                            if (start >= 0 && slash > start && drawable.isNotBlank()) {
+                                val appPackage = component.substring(start + 1, slash)
+                                mapping[appPackage] = drawable
+                            }
+                        }
+                        event = parser.next()
+                    }
+                } finally {
+                    parser.close()
+                }
+            }
+        }
+        iconPackMap = mapping
+        loadedIconPackPackage = packageName
+    }
+
+    private fun iconForPackage(appPackage: String): Drawable? {
+        val selectedPack = prefs.getString("selected_icon_pack", "").orEmpty()
+        if (selectedPack.isNotBlank()) {
+            loadIconPack(selectedPack)
+            val drawableName = iconPackMap[appPackage]
+            if (!drawableName.isNullOrBlank()) {
+                val themed = runCatching {
+                    val packResources = packageManager.getResourcesForApplication(selectedPack)
+                    val resourceId = packResources.getIdentifier(drawableName, "drawable", selectedPack)
+                    if (resourceId != 0) packResources.getDrawable(resourceId, theme) else null
+                }.getOrNull()
+                if (themed != null) return themed
+            }
+        }
+        return runCatching { packageManager.getApplicationIcon(appPackage) }.getOrNull()
+    }
+
+    private fun showIconPackSettings() {
+        val root = pageRoot()
+        root.addView(header("Icon packs"))
+        root.addView(gap(10))
+        root.addView(label("Apply compatible icon packs installed on your phone. Packs using the Nova Launcher appfilter.xml format are supported; apps without a matching icon keep their original icon.", 13f, Color.LTGRAY))
+        root.addView(gap(14))
+        val selected = prefs.getString("selected_icon_pack", "").orEmpty()
+        root.addView(card("System app icons", if (selected.isBlank()) "✓ Currently selected" else "Use original icons") {
+            prefs.edit().remove("selected_icon_pack").apply()
+            loadedIconPackPackage = null
+            iconPackMap = emptyMap()
+            showHome()
+        })
+        root.addView(gap(8))
+        val packs = iconPackCandidates()
+        if (packs.isEmpty()) {
+            root.addView(label("No compatible icon packs were found. Install an icon pack that supports Nova Launcher, then return here.", 13f, Color.LTGRAY))
+        } else {
+            packs.forEach { (packageName, title) ->
+                root.addView(card(title, if (selected == packageName) "✓ Selected" else "Apply this icon pack") {
+                    prefs.edit().putString("selected_icon_pack", packageName).apply()
+                    loadedIconPackPackage = null
+                    iconPackMap = emptyMap()
+                    showHome()
+                    Toast.makeText(this, "Icon pack applied where matching icons are available", Toast.LENGTH_LONG).show()
+                })
+                root.addView(gap(8))
+            }
+        }
+        root.addView(gap(10))
+        root.addView(card("Back to home", "Return to AS Theme Studio") { showHome() })
         setContentView(root)
     }
 
