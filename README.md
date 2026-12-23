@@ -12,13 +12,15 @@ Android home-screen customization launcher by AS GLOBAL.
 - Favourite app shortcuts with long-press drag-and-drop reordering.
 - Rounded-square, circle and square icon background shapes.
 - Five selectable app icon frame styles: Classic, Soft panel, Midnight Gold, Ocean Neon and Glass look.
-- Select an image from device storage and use it as the launcher's home-page background.
+- Compatible installed icon packs can be discovered and applied using the Nova Launcher or ADW appfilter intent conventions; mapped apps use the pack drawable while unmapped apps retain their original icon.
+- Select an image from device storage and apply it to Android's real Home-screen system wallpaper as well as the AS Theme Studio launcher background (system wallpaper application is attempted and reports failure if Android rejects it).
 - Wallpaper visibility presets (100%, 85%, 70%, 50%, 30%) to dim the selected home background.
 - Digital clock preview.
 - Customizable home preview clock styles (classic, minimal, soft 12-hour and seconds), color choices and emoji/symbol decorations.
 - Selectable in-app text font styles: modern sans, soft rounded, classic serif and compact condensed, applied to app labels and the home clock (not system-wide fonts).
 - Home-screen device status panel showing current battery percentage/charging state and active connection type (Wi-Fi, mobile data, Ethernet or offline), with glass, pink, lavender and minimal styles.
 - Android network-state permission is declared for reading the active connection type in the status panel; no location or phone-state permission is requested for that indicator.
+- Android SET_WALLPAPER permission is declared so a chosen image can be applied as the actual Home-screen system wallpaper.
 - Home-settings navigation falls back to the general Android Settings screen and displays a message if neither settings entry point can be opened.
 - Optional pulsing battery label while charging, plus selectable classic-bar, dot and wave-style decorative network indicators. These indicators show connection presence/type, not measured cellular signal strength.
 - Android AppWidgetHost integration: pick widgets from installed apps, request binding, launch provider configuration when supplied, host selected widgets on the home page and restore saved widget IDs.
@@ -90,7 +92,7 @@ Android home-screen customization launcher by AS GLOBAL.
 GitHub Actions is manual (`workflow_dispatch`) to avoid repeated APK builds during development. Run it after feature work and checks are complete.
 
 ## Android platform limitations
-Third-party launchers cannot freely replace every system surface. Lock-screen styling and system-wide fonts depend on Android version and manufacturer permissions. The selected image is applied as the background of the AS Theme Studio launcher screen, not automatically as the system wallpaper. The live wallpaper entry opens Android's chooser; it does not provide a live wallpaper itself.
+Third-party launchers cannot freely replace every system surface. Lock-screen styling and system-wide fonts depend on Android version and manufacturer permissions. Selected images are applied to the Android Home-screen system wallpaper and also shown as the AS Theme Studio launcher background when Android permits the wallpaper operation. The live wallpaper entry opens Android's chooser; it does not provide a live wallpaper itself.
 
 Application ID: `com.asglobal.themestudio`
 
