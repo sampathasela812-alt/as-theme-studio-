@@ -1970,7 +1970,7 @@ class MainActivity : Activity() {
                 val themed = runCatching {
                     val packResources = packageManager.getResourcesForApplication(selectedPack)
                     val resourceId = packResources.getIdentifier(drawableName, "drawable", selectedPack)
-                    if (resourceId != 0) packResources.getDrawable(resourceId, theme) else null
+                    if (resourceId != 0) packResources.getDrawable(resourceId, null) else null
                 }.getOrNull()
                 if (themed != null) return themed
             }
