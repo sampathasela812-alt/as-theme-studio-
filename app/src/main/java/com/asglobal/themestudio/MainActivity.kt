@@ -1065,7 +1065,10 @@ class MainActivity : Activity() {
         val sortDescending = prefs.getBoolean("drawer_sort_descending", false)
         val apps = packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
             .filter { packageManager.getLaunchIntentForPackage(it.packageName) != null }
-            .sortedBy { packageManager.getApplicationLabel(it).toString().lowercase() }
+            .sortedBy { app ->
+                runCatching { packageManager.getApplicationLabel(app).toString().lowercase() }
+                    .getOrDefault(app.packageName.lowercase())
+            }
             .let { if (sortDescending) it.reversed() else it }
 
         val root = pageRoot()
@@ -1093,10 +1096,25 @@ class MainActivity : Activity() {
 
         fun render(filter: String) {
             grid.removeAllViews()
-            visibleApps.filter { app ->
+            val matchingApps = visibleApps.filter { app ->
                 runCatching { packageManager.getApplicationLabel(app).toString().contains(filter, true) }
                     .getOrDefault(false)
-            }.forEach { app ->
+            }
+            if (matchingApps.isEmpty()) {
+                grid.addView(label(
+                    if (filter.isBlank()) "No launchable apps available" else "No matching apps found",
+                    13f, Color.LTGRAY
+                ).apply {
+                    gravity = Gravity.CENTER
+                    setPadding(dp(20), dp(28), dp(20), dp(28))
+                }, GridLayout.LayoutParams().apply {
+                    width = ViewGroup.LayoutParams.MATCH_PARENT
+                    height = ViewGroup.LayoutParams.WRAP_CONTENT
+                    columnSpec = GridLayout.spec(0, grid.columnCount)
+                })
+                return
+            }
+            matchingApps.forEach { app ->
                 // An app can be uninstalled while the drawer is open. Skip stale entries
                 // instead of allowing an icon lookup to crash the whole launcher.
                 val appIcon = runCatching { iconForPackage(app.packageName) }.getOrNull()
