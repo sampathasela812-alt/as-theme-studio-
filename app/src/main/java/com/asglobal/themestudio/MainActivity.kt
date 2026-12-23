@@ -340,10 +340,12 @@ class MainActivity : Activity() {
             setPadding(0, dp(8), 0, dp(8))
             setOnDragListener { _, event ->
                 when (event.action) {
-                    View.DRAG_STARTED -> true
+                    View.DRAG_STARTED -> event.clipDescription?.label == "widget_id"
                     View.DRAG_DROP -> {
-                        val from = (event.localState as? String)?.toIntOrNull()
-                        if (from != null) moveWidgetToEnd(from)
+                        if (event.clipDescription?.label == "widget_id") {
+                            val from = (event.localState as? String)?.toIntOrNull()
+                            if (from != null) moveWidgetToEnd(from)
+                        }
                         true
                     }
                     else -> true
@@ -1284,12 +1286,17 @@ class MainActivity : Activity() {
                     true
                 }
                 wrapper.setOnDragListener { _, event ->
-                    if (event.action == View.DRAG_STARTED) true
-                    else if (event.action == View.DRAG_DROP) {
-                        val from = (event.localState as? String)?.toIntOrNull()
-                        if (from != null && from != id) reorderWidgets(from, id)
-                        true
-                    } else true
+                    when (event.action) {
+                        View.DRAG_STARTED -> event.clipDescription?.label == "widget_id"
+                        View.DRAG_DROP -> {
+                            if (event.clipDescription?.label == "widget_id") {
+                                val from = (event.localState as? String)?.toIntOrNull()
+                                if (from != null && from != id) reorderWidgets(from, id)
+                            }
+                            true
+                        }
+                        else -> true
+                    }
                 }
                 val controls = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
