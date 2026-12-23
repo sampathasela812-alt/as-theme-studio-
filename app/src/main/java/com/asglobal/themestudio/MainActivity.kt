@@ -1372,7 +1372,7 @@ class MainActivity : Activity() {
     private fun folderApps(name: String): MutableList<String> {
         val stored = prefs.getString(folderKey(name), null)
             ?: prefs.getString("folder_apps_" + name.hashCode(), "")
-        return stored?.split("|")?.filter { it.isNotBlank() }?.toMutableList() ?: mutableListOf()
+        return stored?.split("|")?.filter { it.isNotBlank() }?.distinct()?.toMutableList() ?: mutableListOf()
     }
 
     private fun createFolderDialog() {
@@ -1433,6 +1433,17 @@ class MainActivity : Activity() {
                 else "The saved apps are no longer available. Add installed apps from All apps.",
                 13f, Color.LTGRAY
             ))
+            root.addView(gap(8))
+        }
+        if (renderedApps != packages.size) {
+            root.addView(card("Clean unavailable shortcuts", "Remove apps that are no longer installed from this folder") {
+                val available = packages.filter { packageName ->
+                    runCatching { packageManager.getApplicationInfo(packageName, 0) }.isSuccess
+                }
+                prefs.edit().putString(folderKey(name), available.joinToString("|")).apply()
+                showFolder(name)
+                Toast.makeText(this, "Unavailable shortcuts removed", Toast.LENGTH_SHORT).show()
+            })
             root.addView(gap(8))
         }
         root.addView(card("Rename folder", "Change this folder's name without losing its apps") {
