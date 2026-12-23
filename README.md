@@ -4,7 +4,7 @@ Android home-screen customization launcher by AS GLOBAL.
 
 ## Implemented development features
 - Main launcher screen now prioritizes the clock/status preview, home-page favourites, folders and hosted widgets; customization controls are grouped on a separate Customize your phone screen instead of filling the launcher home with settings cards.
-- Wallpaper discovery gallery with curated Nature, Ocean, Space, Abstract, City, Cars, Animals and Architecture categories, searchable titles/categories, full-image previews, saved favourites and download/apply flow. Gallery images are fetched over the internet; a device photo picker remains available as an offline alternative.
+- Wallpaper discovery gallery with curated Nature, Ocean, Space, Abstract, City, Cars, Bikes, Animals, Architecture, Anime, Cute, Fashion, Gaming, Sports, Flowers and Minimal categories, searchable titles/categories, full-image previews, saved favourites and download/apply flow. Gallery images are fetched over the internet; a device photo picker remains available as an offline alternative.
 - Seven preset themes: Midnight Gold, Ocean Blue, Emerald Night, Blossom Pink, Lavender Dream, Rose Gold and Sakura.
 - Expanded custom accent palette with pastel pink, lavender, peach and baby-blue options.
 - Custom accent color selection and saved theme preferences.
