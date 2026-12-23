@@ -1,6 +1,7 @@
 package com.asglobal.themestudio
 
 import android.app.Activity
+import android.app.WallpaperManager
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.app.AlertDialog
@@ -735,10 +736,27 @@ class MainActivity : Activity() {
                         wallpaperUri?.takeIf { it != uri }?.let { previousUri ->
                             runCatching { contentResolver.releasePersistableUriPermission(previousUri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
                         }
+                        // Apply the selected image to Android's real Home-screen wallpaper,
+                        // not only to the launcher preview. Keep the launcher background in sync.
+                        val appliedToPhone = runCatching {
+                            contentResolver.openInputStream(uri)?.use { input ->
+                                WallpaperManager.getInstance(this).setStream(
+                                    input,
+                                    null,
+                                    true,
+                                    WallpaperManager.FLAG_SYSTEM
+                                )
+                            } ?: error("Selected image could not be opened")
+                            true
+                        }.getOrDefault(false)
                         wallpaperUri = uri
                         prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
                         showHome()
-                        Toast.makeText(this, "Wallpaper preview saved", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            this,
+                            if (appliedToPhone) "Phone Home wallpaper applied" else "Saved in AS Theme Studio, but Android could not apply the system wallpaper",
+                            Toast.LENGTH_LONG
+                        ).show()
                     } else {
                         runCatching { contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
                         Toast.makeText(this, "Could not keep access to this image. Please choose it again from a supported file picker.", Toast.LENGTH_LONG).show()
