@@ -1521,10 +1521,15 @@ class MainActivity : Activity() {
 
     private fun resizeWidget(hostView: View, deltaDp: Int) {
         val id = hostView.id
-        val currentPx = hostView.layoutParams?.height ?: dp(prefs.getInt("widget_height_$id", 180).coerceIn(100, 520))
+        val params = hostView.layoutParams
+        val currentPx = params?.height?.takeIf { it > 0 }
+            ?: dp(prefs.getInt("widget_height_$id", 180).coerceIn(100, 520))
         val currentDp = (currentPx / resources.displayMetrics.density).toInt()
         val nextDp = (currentDp + deltaDp).coerceIn(100, 520)
-        hostView.layoutParams = hostView.layoutParams.apply { height = dp(nextDp) }
+        if (params != null) {
+            params.height = dp(nextDp)
+            hostView.layoutParams = params
+        }
         val options = Bundle().apply {
             putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, nextDp)
             putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, nextDp)
