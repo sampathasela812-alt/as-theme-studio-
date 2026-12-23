@@ -1196,7 +1196,7 @@ class MainActivity : Activity() {
         val manager = AppWidgetManager.getInstance(this)
         val info = manager.getAppWidgetInfo(appWidgetId)
         if (info == null) {
-            runCatching { runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) } }
+            runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) }
             activeWidgetId = -1
             Toast.makeText(this, "The selected widget is no longer available", Toast.LENGTH_LONG).show()
             return
@@ -1226,7 +1226,7 @@ class MainActivity : Activity() {
             val intent = Intent().setComponent(configure).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             runCatching { startActivityForResult(intent, 413) }
                 .onFailure {
-                    runCatching { runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) } }
+                    runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) }
                     activeWidgetId = -1
                     Toast.makeText(this, "This widget's setup screen could not be opened. Please try another widget.", Toast.LENGTH_LONG).show()
                 }
@@ -1531,7 +1531,7 @@ class MainActivity : Activity() {
         val order = orderedWidgetIds().apply { remove(appWidgetId.toString()) }
         prefs.edit().putStringSet("widget_ids", ids).putString("widget_order", order.joinToString("|")).apply()
         clearWidgetPreferences(appWidgetId.toString())
-        runCatching { runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) } }
+        runCatching { appWidgetHost.deleteAppWidgetId(appWidgetId) }
             .onFailure {
                 Toast.makeText(this, "Widget removed from the home screen, but Android could not release its ID.", Toast.LENGTH_LONG).show()
             }
