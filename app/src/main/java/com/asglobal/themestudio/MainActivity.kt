@@ -336,6 +336,8 @@ class MainActivity : Activity() {
         content.addView(gap(16))
         content.addView(section("Quick access"))
         content.addView(gap(10))
+        content.addView(card("▧  Discover wallpapers", "Browse wallpaper categories and apply an image") { showWallpaperGallery() })
+        content.addView(gap(8))
         content.addView(card("▦  All apps", "Open the app drawer and search installed apps") { showApps() })
         content.addView(gap(8))
         content.addView(card("🎨  Customize phone", "Change wallpaper, themes, icons, clock and layout") { showCustomize() })
