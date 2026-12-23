@@ -123,3 +123,4 @@ The app drawer and Home screen now show a clear recovery message if saved app en
 Folder screens now handle empty folders and folders containing shortcuts to uninstalled apps with clear recovery guidance. App labels are also guarded against package-manager lookup failures.
 Folder entries are de-duplicated, and users can clean shortcuts to apps that are no longer installed without deleting the folder itself.
 Widget order restoration now removes duplicate saved IDs, and changing widget alignment clears old manual offsets so the selected left/center/right alignment persists after reopening the launcher.
+Portable backups exclude Android widget host IDs and wallpaper document URIs. Restoring a backup keeps the target device's existing widget setup and wallpaper permission; wallpaper image files themselves are not embedded in the JSON backup.
