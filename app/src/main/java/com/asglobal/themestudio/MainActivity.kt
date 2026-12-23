@@ -66,6 +66,9 @@ class MainActivity : Activity() {
     private var activeWidgetId = -1
     private var chargingAnimator: ObjectAnimator? = null
     private var networkAnimator: ObjectAnimator? = null
+    private val galleryBitmapCache = object : android.util.LruCache<String, android.graphics.Bitmap>(12 * 1024) {
+        override fun sizeOf(key: String, value: android.graphics.Bitmap): Int = (value.byteCount / 1024).coerceAtLeast(1)
+    }
     private var loadedIconPackPackage: String? = null
     private var iconPackMap: Map<String, String> = emptyMap()
 
@@ -747,12 +750,14 @@ class MainActivity : Activity() {
     )
 
     private fun loadGalleryBitmap(imageUrl: String, maxWidth: Int = 900, maxHeight: Int = 1400): android.graphics.Bitmap? {
+        val cacheKey = "$imageUrl|$maxWidth|$maxHeight"
+        galleryBitmapCache.get(cacheKey)?.let { return it }
         val connection = (java.net.URL(imageUrl).openConnection() as java.net.HttpURLConnection).apply {
             connectTimeout = 12000
             readTimeout = 20000
             instanceFollowRedirects = true
         }
-        return try {
+        val bitmap = try {
             connection.connect()
             if (connection.responseCode !in 200..299) error("Wallpaper server returned HTTP " + connection.responseCode)
             val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -778,6 +783,8 @@ class MainActivity : Activity() {
         } finally {
             connection.disconnect()
         }
+        bitmap?.let { galleryBitmapCache.put(cacheKey, it) }
+        return bitmap
     }
 
     private fun showWallpaperGallery() {
