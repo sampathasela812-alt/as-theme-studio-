@@ -1231,8 +1231,9 @@ class MainActivity : Activity() {
         runCatching {
             val json = JSONObject()
             prefs.all.forEach { (key, value) ->
-                // Android widget IDs belong to this device and must not be copied into portable backups.
-                if (key.startsWith("widget_")) return@forEach
+                // Android widget IDs and document-provider wallpaper URIs are local to
+                // this installation and cannot be transferred reliably in a portable backup.
+                if (key.startsWith("widget_") || key == "wallpaper_uri") return@forEach
                 when (value) {
                     is String -> json.put(key, value)
                     is Int -> json.put(key, value)
@@ -1257,6 +1258,9 @@ class MainActivity : Activity() {
     private fun importBackup(uri: Uri) {
         runCatching {
             val previouslyHostedWidgetIds = widgetIds()
+            // Keep the target device's wallpaper document permission. A URI from another
+            // phone or provider account is not a portable copy of the actual image.
+            val localWallpaperUri = prefs.getString("wallpaper_uri", null)
             val raw = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                 ?: error("Unable to read backup file")
             val json = JSONObject(raw)
@@ -1329,6 +1333,7 @@ class MainActivity : Activity() {
                     is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
                 }
             }
+            if (localWallpaperUri != null) editor.putString("wallpaper_uri", localWallpaperUri)
             editor.apply()
             migrateWidgetHeightsToDp()
             val restoredWidgetIds = widgetIds()
@@ -1353,7 +1358,7 @@ class MainActivity : Activity() {
             }
             wallpaperUri = prefs.getString("wallpaper_uri", null)?.let { runCatching { Uri.parse(it) }.getOrNull() }
             showHome()
-            Toast.makeText(this, "Backup restored. Check saved widget IDs if widgets are missing.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Backup restored. Local wallpaper and widgets were kept on this device.", Toast.LENGTH_LONG).show()
         }.onFailure {
             Toast.makeText(this, "Restore failed: " + (it.message ?: "invalid backup"), Toast.LENGTH_LONG).show()
         }
