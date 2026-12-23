@@ -860,10 +860,35 @@ class MainActivity : Activity() {
                         val folder = getExternalFilesDir("wallpapers") ?: filesDir
                         if (!folder.exists()) folder.mkdirs()
                         val file = java.io.File(folder, "wallpaper_" + item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_") + ".jpg")
-                        java.net.URL(item.imageUrl).openStream().use { input -> file.outputStream().use { output -> input.copyTo(output) } }
-                        if (file.length() < 1024) error("Downloaded image is empty")
+                        val tempFile = java.io.File(folder, file.name + ".part")
+                        val connection = (java.net.URL(item.imageUrl).openConnection() as java.net.HttpURLConnection).apply {
+                            connectTimeout = 15000
+                            readTimeout = 30000
+                            instanceFollowRedirects = true
+                        }
+                        try {
+                            connection.connect()
+                            if (connection.responseCode !in 200..299) error("Wallpaper download failed (HTTP " + connection.responseCode + ")")
+                            connection.inputStream.use { input ->
+                                tempFile.outputStream().use { output -> input.copyTo(output) }
+                            }
+                        } finally {
+                            connection.disconnect()
+                        }
+                        if (tempFile.length() < 1024) {
+                            tempFile.delete()
+                            error("Downloaded image is empty")
+                        }
+                        if (file.exists() && !file.delete()) {
+                            tempFile.delete()
+                            error("Unable to replace the previous wallpaper file")
+                        }
+                        if (!tempFile.renameTo(file)) {
+                            tempFile.delete()
+                            error("Unable to save downloaded wallpaper")
+                        }
                         val uri = Uri.fromFile(file)
-                        contentResolver.openInputStream(uri)?.use { input ->
+                        file.inputStream().use { input ->
                             WallpaperManager.getInstance(this).setStream(input, null, true, WallpaperManager.FLAG_SYSTEM)
                         }
                         uri
