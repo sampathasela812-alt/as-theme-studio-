@@ -711,6 +711,40 @@ class MainActivity : Activity() {
         GalleryWallpaper("Clean Minimal Design", "Minimal", "https://images.unsplash.com/photo-1557683316-973673baf926?w=2160&auto=format&fit=crop&q=90")
     )
 
+    private fun loadGalleryBitmap(imageUrl: String, maxWidth: Int = 900, maxHeight: Int = 1400): android.graphics.Bitmap? {
+        val connection = (java.net.URL(imageUrl).openConnection() as java.net.HttpURLConnection).apply {
+            connectTimeout = 12000
+            readTimeout = 20000
+            instanceFollowRedirects = true
+        }
+        return try {
+            connection.connect()
+            if (connection.responseCode !in 200..299) error("Wallpaper server returned HTTP " + connection.responseCode)
+            val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            connection.inputStream.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) error("Invalid wallpaper image")
+            var sampleSize = 1
+            while (bounds.outWidth / (sampleSize * 2) >= maxWidth ||
+                bounds.outHeight / (sampleSize * 2) >= maxHeight
+            ) sampleSize *= 2
+            val options = android.graphics.BitmapFactory.Options().apply { inSampleSize = sampleSize }
+            val second = (java.net.URL(imageUrl).openConnection() as java.net.HttpURLConnection).apply {
+                connectTimeout = 12000
+                readTimeout = 20000
+                instanceFollowRedirects = true
+            }
+            try {
+                second.connect()
+                if (second.responseCode !in 200..299) error("Unable to load wallpaper preview")
+                second.inputStream.use { android.graphics.BitmapFactory.decodeStream(it, null, options) }
+            } finally {
+                second.disconnect()
+            }
+        } finally {
+            connection.disconnect()
+        }
+    }
+
     private fun showWallpaperGallery() {
         val root = pageRoot()
         root.addView(header("Wallpaper gallery"))
@@ -770,7 +804,7 @@ class MainActivity : Activity() {
                 list.addView(tile)
                 list.addView(gap(10))
                 Thread {
-                    runCatching { java.net.URL(item.imageUrl).openStream().use { android.graphics.BitmapFactory.decodeStream(it) } }
+                    runCatching { loadGalleryBitmap(item.imageUrl, 620, 900) }
                         .getOrNull()?.let { bitmap -> runOnUiThread { if (image.isAttachedToWindow) image.setImageBitmap(bitmap) } }
                 }.start()
             }
@@ -849,7 +883,7 @@ class MainActivity : Activity() {
         }
         dialog.show()
         Thread {
-            runCatching { java.net.URL(item.imageUrl).openStream().use { android.graphics.BitmapFactory.decodeStream(it) } }
+            runCatching { loadGalleryBitmap(item.imageUrl, 900, 1400) }
                 .getOrNull()?.let { bitmap -> runOnUiThread { if (dialog.isShowing) preview.setImageBitmap(bitmap) } }
         }.start()
     }
