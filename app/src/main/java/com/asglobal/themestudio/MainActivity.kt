@@ -1137,6 +1137,7 @@ class MainActivity : Activity() {
                 })
                 return
             }
+            var renderedCount = 0
             matchingApps.forEach { app ->
                 // An app can be uninstalled while the drawer is open. Skip stale entries
                 // instead of allowing an icon lookup to crash the whole launcher.
@@ -1176,6 +1177,17 @@ class MainActivity : Activity() {
                     width = 0
                     height = ViewGroup.LayoutParams.WRAP_CONTENT
                     columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                })
+                renderedCount++
+            }
+            if (renderedCount == 0) {
+                grid.addView(label("Apps could not be displayed. Refresh the app drawer or check whether the apps are still installed.", 13f, Color.LTGRAY).apply {
+                    gravity = Gravity.CENTER
+                    setPadding(dp(20), dp(28), dp(20), dp(28))
+                }, GridLayout.LayoutParams().apply {
+                    width = ViewGroup.LayoutParams.MATCH_PARENT
+                    height = ViewGroup.LayoutParams.WRAP_CONTENT
+                    columnSpec = GridLayout.spec(0, grid.columnCount)
                 })
             }
         }
@@ -2082,6 +2094,7 @@ class MainActivity : Activity() {
                 }
             }
         }
+        var renderedCount = 0
         favourites.forEach { packageName ->
             val info = runCatching { packageManager.getApplicationInfo(packageName, 0) }.getOrNull() ?: return@forEach
             val appName = runCatching { packageManager.getApplicationLabel(info).toString() }.getOrNull() ?: return@forEach
@@ -2149,8 +2162,15 @@ class MainActivity : Activity() {
                 height = ViewGroup.LayoutParams.WRAP_CONTENT
                 columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
             })
+            renderedCount++
         }
-        parent.addView(grid)
+        if (renderedCount == 0) {
+            parent.addView(label("Saved shortcuts are no longer available. Open All apps and add installed apps again.", 12f, Color.LTGRAY).apply {
+                setPadding(dp(8), dp(12), dp(8), dp(12))
+            })
+        } else {
+            parent.addView(grid)
+        }
     }
 
     private fun showDrawerSettings() {
