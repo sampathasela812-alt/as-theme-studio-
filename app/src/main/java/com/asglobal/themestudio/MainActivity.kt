@@ -346,7 +346,7 @@ class MainActivity : Activity() {
         content.addView(gap(8))
         content.addView(card("↩  Return to original Home", "Choose or open your phone's original launcher") { openHomeSettings() })
         content.addView(gap(20))
-        content.addView(label("AS Theme Studio  •  Version 1.2.0", 11f, Color.GRAY))
+        content.addView(label("AS Theme Studio  •  Version 1.3.0", 11f, Color.GRAY))
 
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -623,7 +623,7 @@ class MainActivity : Activity() {
         root.addView(header("Help & about"))
         root.addView(gap(14))
         root.addView(label("AS Theme Studio", 24f, Color.WHITE, true))
-        root.addView(label("Version 1.2.0  •  AS GLOBAL", 13f, theme.accent, true))
+        root.addView(label("Version 1.3.0  •  AS GLOBAL", 13f, theme.accent, true))
         root.addView(gap(18))
         root.addView(section("Getting started"))
         root.addView(gap(8))
