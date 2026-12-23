@@ -791,6 +791,10 @@ class MainActivity : Activity() {
             visibleApps.filter {
                 packageManager.getApplicationLabel(it).toString().contains(filter, true)
             }.forEach { app ->
+                // An app can be uninstalled while the drawer is open. Skip stale entries
+                // instead of allowing an icon lookup to crash the whole launcher.
+                val appIcon = runCatching { packageManager.getApplicationIcon(app) }.getOrNull()
+                    ?: return@forEach
                 val item = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER
@@ -805,7 +809,7 @@ class MainActivity : Activity() {
                     }
                 }
                 val icon = ImageView(this).apply {
-                    setImageDrawable(packageManager.getApplicationIcon(app))
+                    setImageDrawable(appIcon)
                     background = iconShapeBackground()
                     setPadding(dp(5), dp(5), dp(5), dp(5))
                     val iconSize = prefs.getInt("drawer_icon_size", 46).coerceIn(40, 64)
@@ -1688,6 +1692,7 @@ class MainActivity : Activity() {
         }
         favourites.forEach { packageName ->
             val info = runCatching { packageManager.getApplicationInfo(packageName, 0) }.getOrNull() ?: return@forEach
+            val appIcon = runCatching { packageManager.getApplicationIcon(info) }.getOrNull() ?: return@forEach
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
@@ -1710,7 +1715,7 @@ class MainActivity : Activity() {
                 }
             }
             val icon = ImageView(this).apply {
-                setImageDrawable(packageManager.getApplicationIcon(info))
+                setImageDrawable(appIcon)
                 background = iconShapeBackground()
                 setPadding(dp(5), dp(5), dp(5), dp(5))
                 val iconSize = prefs.getInt("home_icon_size", 48).coerceIn(40, 72)
