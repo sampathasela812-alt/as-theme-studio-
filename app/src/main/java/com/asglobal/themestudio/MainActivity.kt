@@ -237,10 +237,11 @@ class MainActivity : Activity() {
             }
         }
         var homeScroll: ScrollView? = null
-        var gestureStartedAtTop = false
+        var gestureStartedInDrawerArea = false
         val pageSwipeDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDown(event: MotionEvent): Boolean {
-                gestureStartedAtTop = (homeScroll?.scrollY ?: 0) <= dp(8)
+                val headerHeight = dp(if (wallpaperUri != null) 280 else 180)
+                gestureStartedInDrawerArea = (homeScroll?.scrollY ?: 0) <= dp(8) && event.y <= headerHeight
                 return true
             }
             override fun onFling(start: MotionEvent?, end: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
@@ -248,7 +249,7 @@ class MainActivity : Activity() {
                 val dx = end.x - start.x
                 val dy = end.y - start.y
                 if (kotlin.math.abs(dy) > dp(110) && kotlin.math.abs(dy) > kotlin.math.abs(dx) * 1.25f) {
-                    if (dy < 0 && gestureStartedAtTop) {
+                    if (dy < 0 && gestureStartedInDrawerArea) {
                         showApps()
                         return true
                     }
