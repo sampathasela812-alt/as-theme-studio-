@@ -88,16 +88,18 @@ Android home-screen customization launcher by AS GLOBAL.
 - Wallpaper decoding now uses a power-of-two sample size based on both image dimensions, reducing memory use for unusually large portrait or landscape photos before applying them as the launcher background.
 - Added an in-app Help & About screen with setup guidance and clear Android platform limitations.
 - Custom accent selection preserves the currently selected base theme instead of resetting the theme to Midnight Gold.
+- Enabled Android BuildConfig generation because the app reads BuildConfig.VERSION_NAME for its About screen and update checker.
 
 ## Remaining work and verification
 - Verify widget binding, provider configuration, resizing and rendering across Android versions and device manufacturers.
 - Improve drag-and-drop placement beyond the favourites grid.
 - Add free-position widget placement; verify widget width/height controls, page deletion and backup/restore on physical devices. Weather information needs a suitable data provider and permission-aware implementation.
 - Complete device-specific launcher, accessibility, lifecycle and permission testing.
+- Verify the new animated Starfield Live Wallpaper service on physical devices and check battery use while visible.
 - Verify widget provider binding/configuration and drag-and-drop ordering on physical devices.
 
 ## Build
-GitHub Actions builds a debug APK automatically when changes are pushed to the `main` branch, and can also be started manually with `workflow_dispatch`. Check the Actions run and its uploaded artifact before treating a build as verified.
+APK builds are manual only. The GitHub Actions workflow runs only when you press **Run workflow** (`workflow_dispatch`); normal commits and pushes to `main` do not start a build. Do not start a workflow during source maintenance. Run it once after source review and fixes are complete.
 
 ## Stable release signing and in-app updates
 
