@@ -67,6 +67,7 @@ class MainActivity : Activity() {
     private var activeWidgetId = -1
     private var chargingAnimator: ObjectAnimator? = null
     private var networkAnimator: ObjectAnimator? = null
+    @Volatile private var updateCheckInProgress = false
     private var deviceStatusPanelRef: java.lang.ref.WeakReference<View>? = null
     private val galleryBitmapCache = object : android.util.LruCache<String, android.graphics.Bitmap>(12 * 1024) {
         override fun sizeOf(key: String, value: android.graphics.Bitmap): Int = (value.byteCount / 1024).coerceAtLeast(1)
@@ -450,6 +451,11 @@ class MainActivity : Activity() {
     }
 
     private fun checkForUpdates() {
+        if (updateCheckInProgress) {
+            Toast.makeText(this, "An update check is already running.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        updateCheckInProgress = true
         Toast.makeText(this, "Checking for updates…", Toast.LENGTH_SHORT).show()
         Thread {
             var connection: java.net.HttpURLConnection? = null
@@ -538,6 +544,7 @@ class MainActivity : Activity() {
                 }
             } finally {
                 connection?.disconnect()
+                updateCheckInProgress = false
             }
         }.start()
     }
