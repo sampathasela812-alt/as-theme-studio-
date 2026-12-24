@@ -55,7 +55,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Remove shortcut controls on home-page favourite apps (removes the shortcut only; does not uninstall the app).
 - JSON backup and restore for saved app preferences, themes, folders and layout settings. Device-specific wallpaper document URIs and Android widget host IDs are intentionally excluded because they cannot be transferred reliably to another installation.
 - Backup import checks for recognizable AS Theme Studio data before clearing current preferences.
-- Backup restore validates key settings and home-page counts before applying imported preferences, reducing the chance that an unrelated or malformed JSON file replaces existing launcher settings. All top-level backup values and list entries are validated before existing preferences are cleared.
+- Backup restore validates key settings and home-page counts before applying imported preferences, reducing the chance that an unrelated or malformed JSON file replaces existing launcher settings. All top-level backup values and list entries are validated before existing preferences are cleared. Known preference keys are also checked for their expected value types and important numeric ranges, preventing malformed backups from storing a string where the app later expects a Boolean or number.
 - Draggable widget ordering within the hosted widget list. Up/down controls are also available for precise, accessible ordering.
 - Favourite-app and widget drag targets now validate the drag type before changing order, preventing a widget drag from being interpreted as an app shortcut reorder; dropping a favourite into empty grid space moves it to the end.
 - Widget width presets (100%, 85%, 70%) with saved per-widget settings.
