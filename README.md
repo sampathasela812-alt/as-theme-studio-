@@ -73,6 +73,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Home-page swipe detection now observes touch events dispatched through child views as well as the scroll container, improving horizontal page navigation when the gesture begins over home content.
 - Invalid or unrenderable widget IDs now also clear their saved height, width and alignment preferences; backup restore removes stale widget layout metadata and normalizes widget ordering. Backup restore also releases previously hosted widget IDs that are not retained by the restored backup.
 - Rebuilding the home screen now cancels any previous charging pulse before creating a new battery panel, preventing an old detached label from continuing to animate after a refresh.
+- Wallpaper preview and download completion callbacks now check that the Activity is still alive before changing its UI, preventing late background results from updating a closed screen.
 - Widget permission UI launch failures are handled without crashing the launcher; the allocated widget ID is cleaned up.
 - If a selected widget provider has no registered metadata or its required configuration screen cannot be opened, the allocated widget ID is released and a clear message is shown instead of silently adding a potentially unconfigured widget.
 - Widget picker launch failures clear the pending widget ID, and stale or unrenderable widget IDs are removed during home-screen restoration.
