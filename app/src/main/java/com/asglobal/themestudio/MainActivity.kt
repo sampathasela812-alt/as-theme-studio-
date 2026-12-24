@@ -1973,9 +1973,15 @@ class MainActivity : Activity() {
         params.width = widgetWidthPx(appWidgetId)
         val maxX = ((resources.displayMetrics.widthPixels - dp(40) - params.width).coerceAtLeast(0) /
             resources.displayMetrics.density).toInt()
+        val hasManualPosition = widgetPositionX(appWidgetId) > 0 || widgetPositionY(appWidgetId) > 0
         val safeX = widgetPositionX(appWidgetId).coerceAtMost(maxX)
         prefs.edit().putInt("widget_x_$appWidgetId", safeX).apply()
         params.marginStart = dp(safeX)
+        params.gravity = if (hasManualPosition) Gravity.START else when (widgetAlignment(appWidgetId)) {
+            0 -> Gravity.START
+            2 -> Gravity.END
+            else -> Gravity.CENTER_HORIZONTAL
+        }
         wrapper.layoutParams = params
     }
 
