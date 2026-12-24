@@ -4,6 +4,7 @@ Android home-screen customization launcher by AS GLOBAL.
 
 ## Implemented development features
 - Launcher-first Home screen: the introductory product headline and theme-preview labels have been removed; the live clock, device status, home-page shortcuts, folders and hosted widgets are presented as the phone Home experience.
+- Fixed bottom launcher dock keeps All apps, Wallpapers and Customize available without scrolling; default-launcher setup and switch-back controls are in Customize.
 - In-app update checker queries the latest GitHub Release, compares its tag with the installed version, and downloads an attached APK through Android Download Manager. Users open the completed-download notification to continue Android's normal update/install confirmation. Updating the same application ID preserves app data and settings.
 - Updates are distributed through GitHub Releases. Publish each new APK as a release asset (with a version tag such as v1.5.0) for the in-app checker to find it.
 - Wallpaper discovery gallery with curated Nature, Ocean, Space, Abstract, City, Cars, Bikes, Animals, Architecture, Anime, Cute, Fashion, Gaming, Sports, Flowers and Minimal categories, searchable titles/categories, full-image previews, saved favourites and download/apply flow. Gallery images are fetched over the internet; a device photo picker remains available as an offline alternative.
