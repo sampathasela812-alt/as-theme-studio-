@@ -242,13 +242,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.TRANSPARENT)
         }
 
-        content.addView(section("AS GLOBAL  •  THEME STUDIO"))
-        content.addView(gap(14))
-        content.addView(label("Make your phone\nyour own.", 31f, Color.WHITE, true))
-        content.addView(gap(7))
-        content.addView(label("A personal Android home experience", 14f, Color.LTGRAY))
-        content.addView(gap(22))
-
+        // Launcher-first layout: show the live clock and device status, not an app introduction.
         val preview = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -304,8 +298,6 @@ class MainActivity : Activity() {
         val decoration = prefs.getString("clock_decoration", "✦") ?: "✦"
         preview.addView(label(decoration, 34f, clockColor, true))
         preview.addView(gap(6))
-        preview.addView(label(theme.name.uppercase(), 17f, theme.accent, true))
-        preview.addView(label("Your selected home theme", 13f, Color.LTGRAY))
         content.addView(preview)
         content.addView(gap(10))
         content.addView(buildDeviceStatusPanel())
@@ -363,12 +355,76 @@ class MainActivity : Activity() {
         window.navigationBarColor = theme.background
     }
 
+    private fun checkForUpdates() {
+        Toast.makeText(this, "Checking for updates…", Toast.LENGTH_SHORT).show()
+        Thread {
+            try {
+                val connection = java.net.URL("https://api.github.com/repos/sampathasela812-alt/as-theme-studio-/releases/latest")
+                    .openConnection() as java.net.HttpURLConnection
+                connection.connectTimeout = 12000
+                connection.readTimeout = 15000
+                connection.setRequestProperty("Accept", "application/vnd.github+json")
+                connection.setRequestProperty("User-Agent", "AS-Theme-Studio-Android")
+                val response = connection.inputStream.bufferedReader().use { it.readText() }
+                connection.disconnect()
+                val release = JSONObject(response)
+                val latestTag = release.optString("tag_name").removePrefix("v").removePrefix("V")
+                val current = BuildConfig.VERSION_NAME
+                val assetList = release.optJSONArray("assets") ?: JSONArray()
+                var apkUrl: String? = null
+                var apkName = "AS-Theme-Studio-update.apk"
+                for (i in 0 until assetList.length()) {
+                    val asset = assetList.optJSONObject(i) ?: continue
+                    val name = asset.optString("name")
+                    if (name.endsWith(".apk", ignoreCase = true)) {
+                        apkUrl = asset.optString("browser_download_url")
+                        apkName = name
+                        break
+                    }
+                }
+                runOnUiThread {
+                    if (latestTag.isBlank() || latestTag == current) {
+                        Toast.makeText(this, "You are using the latest version ($current).", Toast.LENGTH_LONG).show()
+                    } else if (apkUrl.isNullOrBlank()) {
+                        Toast.makeText(this, "Version $latestTag is available, but its APK is not attached yet.", Toast.LENGTH_LONG).show()
+                    } else {
+                        AlertDialog.Builder(this)
+                            .setTitle("Update available")
+                            .setMessage("Version $latestTag is available. Your existing settings and themes will be kept. Download the update now?")
+                            .setNegativeButton("Later", null)
+                            .setPositiveButton("Download") { _, _ ->
+                                try {
+                                    val request = android.app.DownloadManager.Request(Uri.parse(apkUrl))
+                                        .setTitle("AS Theme Studio $latestTag")
+                                        .setDescription("Downloading app update")
+                                        .setMimeType("application/vnd.android.package-archive")
+                                        .setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                                        .setDestinationInExternalFilesDir(this, "updates", apkName)
+                                    val manager = getSystemService(DOWNLOAD_SERVICE) as android.app.DownloadManager
+                                    manager.enqueue(request)
+                                    Toast.makeText(this, "Update downloading. Open the download notification when complete to install.", Toast.LENGTH_LONG).show()
+                                } catch (error: Exception) {
+                                    Toast.makeText(this, "Could not start download: ${error.message}", Toast.LENGTH_LONG).show()
+                                }
+                            }.show()
+                    }
+                }
+            } catch (error: Exception) {
+                runOnUiThread {
+                    Toast.makeText(this, "Update check failed. Check your internet connection and try again.", Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
+    }
+
     private fun showCustomize() {
         val root = pageRoot()
         root.addView(header("Customize your phone"))
         root.addView(gap(12))
         root.addView(label("Personalize the Home screen, wallpaper, icons and visual style.", 13f, Color.LTGRAY))
         root.addView(gap(16))
+        root.addView(card("⬆  Check for updates", "Download and install new versions without uninstalling") { checkForUpdates() })
+        root.addView(gap(8))
         root.addView(card("🎨  Themes", "Choose a color style for your Home screen") { showThemes() })
         root.addView(gap(8))
         root.addView(card("▧  Wallpaper gallery", "Browse curated 4K-style wallpapers and choose a phone image") { showWallpaperGallery() })
