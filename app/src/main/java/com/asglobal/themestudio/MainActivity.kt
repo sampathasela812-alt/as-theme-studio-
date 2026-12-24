@@ -333,23 +333,34 @@ class MainActivity : Activity() {
         }
         content.addView(widgetContainer)
         restoreWidgets()
-        content.addView(gap(16))
-        content.addView(section("Quick access"))
-        content.addView(gap(10))
-        content.addView(card("▧  Discover wallpapers", "Browse wallpaper categories and apply an image") { showWallpaperGallery() })
-        content.addView(gap(8))
-        content.addView(card("▦  All apps", "Open the app drawer and search installed apps") { showApps() })
-        content.addView(gap(8))
-        content.addView(card("🎨  Customize phone", "Change wallpaper, themes, icons, clock and layout") { showCustomize() })
-        content.addView(gap(8))
-        content.addView(card("⚙  Set as default Home app", "Make AS Theme Studio your phone's Home screen") { openHomeSettings() })
-        content.addView(gap(8))
-        content.addView(card("↩  Return to original Home", "Choose or open your phone's original launcher") { openHomeSettings() })
-        content.addView(gap(20))
-        content.addView(label("AS Theme Studio  •  Version 1.4.0", 11f, Color.GRAY))
+        content.addView(gap(12))
+        content.addView(label("Long-press an app in All apps to add it to this Home screen.", 11f, Color.LTGRAY))
 
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        // Fixed launcher dock: essential actions stay reachable without scrolling.
+        val dock = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            background = rounded(theme.panel, 20)
+        }
+        fun dockAction(title: String, action: () -> Unit) = TextView(this).apply {
+            text = title
+            textSize = 12f
+            typeface = selectedTypeface(Typeface.BOLD)
+            setTextColor(theme.accent)
+            gravity = Gravity.CENTER
+            isClickable = true
+            isFocusable = true
+            setPadding(dp(5), dp(13), dp(5), dp(13))
+            setOnClickListener { action() }
+        }
+        dock.addView(dockAction("All apps", { showApps() }), LinearLayout.LayoutParams(0, -2, 1f))
+        dock.addView(dockAction("Wallpapers", { showWallpaperGallery() }), LinearLayout.LayoutParams(0, -2, 1f))
+        dock.addView(dockAction("Customize", { showCustomize() }), LinearLayout.LayoutParams(0, -2, 1f))
+        root.addView(dock)
         setContentView(root)
         window.statusBarColor = theme.background
         window.navigationBarColor = theme.background
