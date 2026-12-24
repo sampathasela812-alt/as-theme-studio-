@@ -461,6 +461,7 @@ class MainActivity : Activity() {
                     }
                 }
                 runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
                     if (latestTag.isBlank() || !isVersionNewer(latestTag, current)) {
                         Toast.makeText(this, "You are using the latest version ($current).", Toast.LENGTH_LONG).show()
                     } else if (apkUrl.isNullOrBlank()) {
@@ -504,6 +505,7 @@ class MainActivity : Activity() {
                 }
             } catch (error: Exception) {
                 runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
                     Toast.makeText(this, "Update check failed: ${error.message ?: "Check your internet connection and try again."}", Toast.LENGTH_LONG).show()
                 }
             } finally {
