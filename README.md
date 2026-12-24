@@ -48,7 +48,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Multiple home pages (up to eight) with independent favourite-app collections and saved current-page selection.
 - Custom names for each home page, retained when pages are shifted after deletion.
 - Horizontal fling/swipe navigation between home pages.
-- Swipe upward from the top of the launcher Home screen to open the searchable app drawer; when the Home screen is scrolled down to widgets or other content, upward gestures remain available for normal scrolling.
+- Swipe upward from the top clock/header area of the launcher Home screen to open the searchable app drawer; upward gestures that begin in the lower scrollable content remain available for normal scrolling.
 - User-created app folders, folder app counts, folder opening, removing apps from folders renaming and deleting folders without uninstalling apps.
 - App folder preference keys use URL-safe encoded names to avoid hash collisions; existing hash-key folders remain readable and are migrated on rename.
 - App drawer long-press actions to add/remove favourites, add apps to folders and open Android App info.
