@@ -24,6 +24,10 @@ android {
         versionName = "1.4.0"
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     signingConfigs {
         if (hasReleaseSigning) {
             create("release") {
