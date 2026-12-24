@@ -74,8 +74,9 @@ class MainActivity : Activity() {
     private val galleryExecutor = java.util.concurrent.ThreadPoolExecutor(
         2, 2, 0L, java.util.concurrent.TimeUnit.MILLISECONDS,
         java.util.concurrent.ArrayBlockingQueue(24),
-        java.util.concurrent.ThreadPoolExecutor.DiscardOldestPolicy()
+        java.util.concurrent.ThreadPoolExecutor.AbortPolicy()
     )
+    private val galleryLoadsInFlight = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
     private var loadedIconPackPackage: String? = null
     private var iconPackMap: Map<String, String> = emptyMap()
 
@@ -1011,16 +1012,25 @@ class MainActivity : Activity() {
                 tile.addView(actions)
                 list.addView(tile)
                 list.addView(gap(10))
-                runCatching {
-                    galleryExecutor.execute {
-                        runCatching { loadGalleryBitmap(item.imageUrl, 620, 900) }
-                            .getOrNull()?.let { bitmap ->
-                                runOnUiThread {
-                                    if (!isFinishing && !isDestroyed && image.isAttachedToWindow) {
-                                        image.setImageBitmap(bitmap)
+                if (galleryLoadsInFlight.add(item.imageUrl)) {
+                    try {
+                        galleryExecutor.execute {
+                            try {
+                                runCatching { loadGalleryBitmap(item.imageUrl, 620, 900) }
+                                    .getOrNull()?.let { bitmap ->
+                                        runOnUiThread {
+                                            if (!isFinishing && !isDestroyed && image.isAttachedToWindow) {
+                                                image.setImageBitmap(bitmap)
+                                            }
+                                        }
                                     }
-                                }
+                            } finally {
+                                galleryLoadsInFlight.remove(item.imageUrl)
                             }
+                        }
+                    } catch (_: java.util.concurrent.RejectedExecutionException) {
+                        // The bounded queue is full; allow a later gallery render to retry.
+                        galleryLoadsInFlight.remove(item.imageUrl)
                     }
                 }
             }
