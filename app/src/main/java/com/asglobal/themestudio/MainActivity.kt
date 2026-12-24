@@ -637,6 +637,15 @@ class MainActivity : Activity() {
             networkGroup.addView(label(" $connection", 11f, Color.WHITE, true))
             networkGroup.addView(buildSignalBars(capabilities != null))
             addView(networkGroup)
+            // Give the connected character a gentle pulse; keep it still while offline.
+            if (capabilities != null) {
+                networkAnimator = ObjectAnimator.ofFloat(networkFace, View.ALPHA, 0.65f, 1f).apply {
+                    duration = 900L
+                    repeatMode = ValueAnimator.REVERSE
+                    repeatCount = ValueAnimator.INFINITE
+                    start()
+                }
+            }
             val pulseEnabled = prefs.getBoolean("charging_pulse", true)
             if (charging && pulseEnabled) {
                 val animator = ObjectAnimator.ofFloat(batteryFace, View.SCALE_X, 1f, 1.13f).apply {
