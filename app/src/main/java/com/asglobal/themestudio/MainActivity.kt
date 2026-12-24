@@ -571,6 +571,10 @@ class MainActivity : Activity() {
             chargingState == BatteryManager.BATTERY_STATUS_FULL
         val connectivity = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
         val capabilities = connectivity.getNetworkCapabilities(connectivity.activeNetwork)
+            ?.takeIf {
+                it.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                    it.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            }
         val connection = when {
             capabilities == null -> "Offline"
             capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
