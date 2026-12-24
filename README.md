@@ -96,7 +96,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Improve drag-and-drop placement beyond the favourites grid.
 - Add free-position widget placement; verify widget width/height controls, page deletion and backup/restore on physical devices. Weather information needs a suitable data provider and permission-aware implementation.
 - Complete device-specific launcher, accessibility, lifecycle and permission testing.
-- Verify the new animated Starfield Live Wallpaper service on physical devices and check battery use while visible.
+- The animated Starfield Live Wallpaper caches its background gradient shader and releases it with the wallpaper surface/engine to avoid recreating the gradient on every animation frame. Verify rendering and battery use on physical devices.
 - Verify battery/network status refresh behavior after returning to the launcher and add live updates if needed.
 - Verify widget provider binding/configuration and drag-and-drop ordering on physical devices.
 
