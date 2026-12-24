@@ -1504,13 +1504,13 @@ class MainActivity : Activity() {
             // Validate the types of known preferences as well as the generic JSON shape.
             // SharedPreferences getters throw when a backup stores a value under the wrong type.
             val stringKeys = setOf("theme", "favourites_order", "folder_names", "selected_icon_pack",
-                "clock_style", "clock_decoration", "icon_shape", "icon_style", "text_font_style",
+                "clock_style", "clock_decoration", "clock_color", "icon_shape", "icon_style", "text_font_style",
                 "status_panel_style", "status_character_style", "signal_bar_style")
             val booleanKeys = setOf("has_custom_accent", "charging_pulse", "drawer_sort_descending",
                 "show_drawer_app_labels", "show_home_app_labels", "widget_height_dp_migrated")
             val integerKeys = setOf("custom_accent", "current_home_page", "home_page_count",
                 "drawer_columns", "drawer_icon_size", "drawer_label_size", "home_columns",
-                "home_icon_size", "home_label_size", "clock_color", "wallpaper_opacity")
+                "home_icon_size", "home_label_size", "wallpaper_opacity")
             val stringSetKeys = setOf("favourites", "wallpaper_favorites")
             val typedKeys = json.keys()
             while (typedKeys.hasNext()) {
@@ -1535,7 +1535,7 @@ class MainActivity : Activity() {
             if (json.has("current_home_page") && json.optInt("current_home_page", -1) !in 0..7) {
                 error("Current home page must be between 1 and 8")
             }
-            if (json.has("wallpaper_opacity") && json.optInt("wallpaper_opacity", -1) !in 30..100) {
+            if (json.has("wallpaper_opacity") && json.optInt("wallpaper_opacity", -1) !in 25..100) {
                 error("Invalid wallpaper opacity in backup")
             }
             if (json.has("home_columns") && json.optInt("home_columns", -1) !in 3..6) {
