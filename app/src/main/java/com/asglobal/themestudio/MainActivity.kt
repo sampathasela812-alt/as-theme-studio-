@@ -127,7 +127,27 @@ class MainActivity : Activity() {
         Theme("Rose Promise", Color.rgb(48, 25, 37), Color.rgb(80, 44, 61), Color.rgb(232, 157, 183), "gold", "Couple Roses", "Couple"),
         Theme("Golden Love", Color.rgb(51, 36, 23), Color.rgb(83, 59, 37), Color.rgb(246, 194, 119), "gold", "Couple Golden", "Couple"),
         Theme("Moonlight Pair", Color.rgb(23, 28, 48), Color.rgb(43, 49, 75), Color.rgb(180, 190, 235), "glass", "Couple Moon", "Couple"),
-        Theme("Pink Promise", Color.rgb(49, 29, 43), Color.rgb(82, 50, 70), Color.rgb(255, 183, 211), "soft", "Couple Pink", "Couple")
+        Theme("Pink Promise", Color.rgb(49, 29, 43), Color.rgb(82, 50, 70), Color.rgb(255, 183, 211), "soft", "Couple Pink", "Couple"),
+        Theme("Turbo Red", Color.rgb(48, 17, 25), Color.rgb(82, 30, 40), Color.rgb(255, 105, 105), "neon", "Red Sports Car", "Car"),
+        Theme("Midnight Drive", Color.rgb(18, 25, 40), Color.rgb(35, 47, 66), Color.rgb(112, 177, 255), "glass", "City Lights", "Car"),
+        Theme("Racing Gold", Color.rgb(43, 33, 20), Color.rgb(75, 56, 32), Color.rgb(244, 190, 87), "gold", "Mountain Road", "Car"),
+        Theme("Electric Garage", Color.rgb(20, 28, 37), Color.rgb(38, 51, 65), Color.rgb(87, 222, 211), "neon", "Gaming Setup", "Car"),
+        Theme("Carbon Black", Color.rgb(22, 25, 30), Color.rgb(43, 48, 56), Color.rgb(185, 197, 210), "soft", "Modern Architecture", "Car"),
+        Theme("Street Rider", Color.rgb(23, 30, 43), Color.rgb(42, 54, 72), Color.rgb(113, 177, 245), "neon", "Motorcycle Ride", "Bike"),
+        Theme("Road Legend", Color.rgb(39, 28, 22), Color.rgb(68, 49, 36), Color.rgb(226, 159, 91), "gold", "Mountain Road", "Bike"),
+        Theme("Neon Rider", Color.rgb(20, 27, 40), Color.rgb(38, 47, 68), Color.rgb(111, 220, 229), "neon", "City Lights", "Bike"),
+        Theme("Silver Engine", Color.rgb(31, 35, 43), Color.rgb(55, 61, 72), Color.rgb(200, 211, 224), "glass", "Modern Architecture", "Bike"),
+        Theme("Trail Explorer", Color.rgb(24, 39, 30), Color.rgb(43, 64, 47), Color.rgb(165, 205, 130), "soft", "Forest Path", "Bike"),
+        Theme("Rose Garden", Color.rgb(49, 25, 39), Color.rgb(82, 44, 64), Color.rgb(255, 160, 197), "soft", "Pink Flowers", "Flower"),
+        Theme("Sunflower Glow", Color.rgb(50, 39, 20), Color.rgb(83, 65, 32), Color.rgb(255, 207, 95), "gold", "Golden Dunes", "Flower"),
+        Theme("Lavender Field", Color.rgb(36, 27, 53), Color.rgb(63, 49, 84), Color.rgb(199, 173, 245), "glass", "Cute Pastel Clouds", "Flower"),
+        Theme("Cherry Blossom", Color.rgb(49, 29, 41), Color.rgb(83, 51, 69), Color.rgb(255, 184, 208), "soft", "Pink Flowers", "Flower"),
+        Theme("Wild Bloom", Color.rgb(26, 43, 32), Color.rgb(46, 70, 50), Color.rgb(167, 218, 151), "glass", "Forest Path", "Flower"),
+        Theme("Pure Minimal", Color.rgb(29, 34, 43), Color.rgb(52, 59, 71), Color.rgb(211, 220, 232), "glass", "Clean Minimal Design", "Minimal"),
+        Theme("Mono Lines", Color.rgb(24, 28, 35), Color.rgb(44, 50, 60), Color.rgb(173, 190, 207), "soft", "Minimal Shapes", "Minimal"),
+        Theme("Soft Geometry", Color.rgb(39, 35, 49), Color.rgb(67, 60, 81), Color.rgb(203, 184, 239), "glass", "Minimal Shapes", "Minimal"),
+        Theme("White Space", Color.rgb(45, 48, 54), Color.rgb(76, 81, 90), Color.rgb(232, 235, 240), "soft", "Clean Minimal Design", "Minimal"),
+        Theme("Minimal Blue", Color.rgb(18, 33, 52), Color.rgb(36, 56, 80), Color.rgb(132, 185, 237), "neon", "Blue Ocean", "Minimal")
     )
     private var theme = themes[0]
     private var wallpaperUri: Uri? = null
@@ -960,10 +980,14 @@ class MainActivity : Activity() {
         root.addView(gap(14))
         root.addView(label("Choose one complete color style. The matching app-icon frame is applied automatically; your installed apps stay in place.", 13f, Color.LTGRAY))
         root.addView(gap(16))
-        listOf("Mixed", "Alone", "Couple").forEach { category ->
+        listOf("Mixed", "Alone", "Couple", "Car", "Bike", "Flower", "Minimal").forEach { category ->
             root.addView(section(when (category) {
                 "Alone" -> "ALONE / SINGLE THEMES"
                 "Couple" -> "COUPLE THEMES"
+                "Car" -> "CAR THEMES"
+                "Bike" -> "BIKE THEMES"
+                "Flower" -> "FLOWER THEMES"
+                "Minimal" -> "MINIMAL THEMES"
                 else -> "EVERYDAY THEMES"
             }))
             root.addView(gap(8))
