@@ -775,7 +775,7 @@ class MainActivity : Activity() {
         root.addView(header("Help & about"))
         root.addView(gap(14))
         root.addView(label("AS Theme Studio", 24f, Color.WHITE, true))
-        root.addView(label("Version 1.3.0  •  AS GLOBAL", 13f, theme.accent, true))
+        root.addView(label("Version ${BuildConfig.VERSION_NAME}  •  AS GLOBAL", 13f, theme.accent, true))
         root.addView(gap(18))
         root.addView(section("Getting started"))
         root.addView(gap(8))
