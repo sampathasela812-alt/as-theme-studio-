@@ -70,6 +70,7 @@ Android home-screen customization launcher by AS GLOBAL.
 ## Source fixes
 - Root screens account for Android system-bar insets on edge-to-edge devices to reduce content overlap with status and navigation bars.
 - The optional charging pulse animation is cancelled when the launcher activity pauses, avoiding an unnecessary repeating animation while the app is not visible.
+- The connected network character now has a gentle pulse while validated internet is available; it remains still while offline, and its animation is cancelled with the other panel animations when the launcher pauses or refreshes.
 - Home-page swipe detection now observes touch events dispatched through child views as well as the scroll container, improving horizontal page navigation when the gesture begins over home content.
 - Invalid or unrenderable widget IDs now also clear their saved height, width and alignment preferences; backup restore removes stale widget layout metadata and normalizes widget ordering. Backup restore also releases previously hosted widget IDs that are not retained by the restored backup.
 - Rebuilding the home screen now cancels any previous charging pulse before creating a new battery panel, preventing an old detached label from continuing to animate after a refresh.
