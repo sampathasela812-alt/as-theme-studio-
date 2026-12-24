@@ -384,15 +384,22 @@ class MainActivity : Activity() {
     private fun checkForUpdates() {
         Toast.makeText(this, "Checking for updates…", Toast.LENGTH_SHORT).show()
         Thread {
+            var connection: java.net.HttpURLConnection? = null
             try {
-                val connection = java.net.URL("https://api.github.com/repos/sampathasela812-alt/as-theme-studio-/releases/latest")
-                    .openConnection() as java.net.HttpURLConnection
-                connection.connectTimeout = 12000
-                connection.readTimeout = 15000
-                connection.setRequestProperty("Accept", "application/vnd.github+json")
-                connection.setRequestProperty("User-Agent", "AS-Theme-Studio-Android")
-                val response = connection.inputStream.bufferedReader().use { it.readText() }
-                connection.disconnect()
+                connection = (java.net.URL("https://api.github.com/repos/sampathasela812-alt/as-theme-studio-/releases/latest")
+                    .openConnection() as java.net.HttpURLConnection).apply {
+                    connectTimeout = 12000
+                    readTimeout = 15000
+                    instanceFollowRedirects = true
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                    setRequestProperty("User-Agent", "AS-Theme-Studio-Android")
+                }
+                val status = connection.responseCode
+                val responseStream = if (status in 200..299) connection.inputStream else connection.errorStream
+                val response = responseStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (status !in 200..299) {
+                    throw IllegalStateException("GitHub returned HTTP $status")
+                }
                 val release = JSONObject(response)
                 val latestTag = release.optString("tag_name").removePrefix("v").removePrefix("V")
                 val current = BuildConfig.VERSION_NAME
@@ -402,8 +409,13 @@ class MainActivity : Activity() {
                 for (i in 0 until assetList.length()) {
                     val asset = assetList.optJSONObject(i) ?: continue
                     val name = asset.optString("name")
-                    if (name.endsWith(".apk", ignoreCase = true)) {
-                        apkUrl = asset.optString("browser_download_url")
+                    val candidateUrl = asset.optString("browser_download_url")
+                    val parsedUrl = runCatching { Uri.parse(candidateUrl) }.getOrNull()
+                    if (name.endsWith(".apk", ignoreCase = true) &&
+                        parsedUrl?.scheme == "https" &&
+                        parsedUrl.host?.endsWith("github.com", ignoreCase = true) == true
+                    ) {
+                        apkUrl = candidateUrl
                         apkName = name
                         break
                     }
@@ -412,7 +424,7 @@ class MainActivity : Activity() {
                     if (latestTag.isBlank() || !isVersionNewer(latestTag, current)) {
                         Toast.makeText(this, "You are using the latest version ($current).", Toast.LENGTH_LONG).show()
                     } else if (apkUrl.isNullOrBlank()) {
-                        Toast.makeText(this, "Version $latestTag is available, but its APK is not attached yet.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "Version $latestTag is available, but its valid GitHub APK is not attached yet.", Toast.LENGTH_LONG).show()
                     } else {
                         val downloadUrl = apkUrl ?: return@runOnUiThread
                         AlertDialog.Builder(this)
@@ -421,21 +433,14 @@ class MainActivity : Activity() {
                             .setNegativeButton("Later", null)
                             .setPositiveButton("Download") { _, _ ->
                                 try {
-                                    if (android.os.Build.VERSION.SDK_INT >= 26 &&
-                                        !packageManager.canRequestPackageInstalls()
-                                    ) {
+                                    if (android.os.Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
                                         AlertDialog.Builder(this)
                                             .setTitle("Allow app updates")
                                             .setMessage("Android needs permission to install updates downloaded by AS Theme Studio. Enable Allow from this source, then return and check for updates again.")
                                             .setNegativeButton("Cancel", null)
                                             .setPositiveButton("Open settings") { _, _ ->
                                                 runCatching {
-                                                    startActivity(
-                                                        Intent(
-                                                            android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                                            Uri.parse("package:$packageName")
-                                                        )
-                                                    )
+                                                    startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
                                                 }.onFailure {
                                                     Toast.makeText(this, "Open Android Settings and allow installs for AS Theme Studio.", Toast.LENGTH_LONG).show()
                                                 }
@@ -459,12 +464,13 @@ class MainActivity : Activity() {
                 }
             } catch (error: Exception) {
                 runOnUiThread {
-                    Toast.makeText(this, "Update check failed. Check your internet connection and try again.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Update check failed: ${error.message ?: "Check your internet connection and try again."}", Toast.LENGTH_LONG).show()
                 }
+            } finally {
+                connection?.disconnect()
             }
         }.start()
     }
-
     private fun showCustomize() {
         val root = pageRoot()
         root.addView(header("Customize your phone"))
