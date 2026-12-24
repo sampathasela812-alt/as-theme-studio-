@@ -331,8 +331,9 @@ class MainActivity : Activity() {
         preview.addView(gap(6))
         content.addView(preview)
         content.addView(gap(10))
-        deviceStatusPanel = buildDeviceStatusPanel()
-        content.addView(deviceStatusPanel)
+        val statusPanel = buildDeviceStatusPanel()
+        deviceStatusPanel = statusPanel
+        content.addView(statusPanel)
         content.addView(gap(18))
         content.addView(section("Home screen"))
         content.addView(gap(8))
