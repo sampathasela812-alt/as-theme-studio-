@@ -1133,6 +1133,7 @@ class MainActivity : Activity() {
                         uri
                     }
                     runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
                         result.onSuccess { uri ->
                             wallpaperUri = uri
                             prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
@@ -1152,6 +1153,7 @@ class MainActivity : Activity() {
         Thread {
             val loaded = runCatching { loadGalleryBitmap(item.imageUrl, 900, 1400) }
             runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 if (dialog.isShowing) {
                     loaded.getOrNull()?.let { preview.setImageBitmap(it) }
                         ?: preview.setImageDrawable(null).also {
