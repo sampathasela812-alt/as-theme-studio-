@@ -30,6 +30,17 @@ jobs:
           packages: platform-tools
       - name: Install Android platform
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Validate release signing secrets
+        shell: bash
+        run: |
+          count=0
+          for value in "$ANDROID_KEYSTORE_BASE64" "$ANDROID_KEYSTORE_PASSWORD" "$ANDROID_KEY_ALIAS" "$ANDROID_KEY_PASSWORD"; do
+            if [ -n "$value" ]; then count=$((count + 1)); fi
+          done
+          if [ "$count" -ne 0 ] && [ "$count" -ne 4 ]; then
+            echo "Configure all four Android release signing secrets, or leave all four empty."
+            exit 1
+          fi
       - name: Build debug APK
         run: gradle assembleDebug
       - name: Prepare release signing key
