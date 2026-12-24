@@ -1117,13 +1117,18 @@ class MainActivity : Activity() {
                         tempFile.inputStream().use { input ->
                             WallpaperManager.getInstance(this).setStream(input, null, true, WallpaperManager.FLAG_SYSTEM)
                         }
-                        if (file.exists() && !file.delete()) {
+                        try {
+                            java.nio.file.Files.move(
+                                tempFile.toPath(),
+                                file.toPath(),
+                                java.nio.file.StandardCopyOption.REPLACE_EXISTING
+                            )
+                        } catch (saveError: Exception) {
                             tempFile.delete()
-                            error("Wallpaper was applied, but the previous saved image could not be replaced")
-                        }
-                        if (!tempFile.renameTo(file)) {
-                            tempFile.delete()
-                            error("Wallpaper was applied, but the downloaded image could not be saved")
+                            throw IllegalStateException(
+                                "Wallpaper was applied, but the downloaded image could not be saved",
+                                saveError
+                            )
                         }
                         uri
                     }
