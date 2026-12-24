@@ -20,6 +20,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.os.Build
 import android.os.BatteryManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -182,11 +183,26 @@ class MainActivity : Activity() {
         val bottom = dp(14)
         setPadding(horizontal, top, horizontal, bottom)
         setOnApplyWindowInsetsListener { view, insets ->
+            // Android 15+ enforces edge-to-edge for targetSdk 35. Read modern
+            // system-bar and display-cutout insets where the API is available,
+            // while keeping the legacy path for Android 8–10.
+            val safeInsets = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                insets.getInsets(
+                    android.view.WindowInsets.Type.systemBars() or
+                        android.view.WindowInsets.Type.displayCutout()
+                )
+            } else {
+                null
+            }
+            val leftInset = safeInsets?.left ?: insets.systemWindowInsetLeft
+            val topInset = safeInsets?.top ?: insets.systemWindowInsetTop
+            val rightInset = safeInsets?.right ?: insets.systemWindowInsetRight
+            val bottomInset = safeInsets?.bottom ?: insets.systemWindowInsetBottom
             view.setPadding(
-                horizontal,
-                top + insets.systemWindowInsetTop,
-                horizontal,
-                bottom + insets.systemWindowInsetBottom
+                horizontal + leftInset,
+                top + topInset,
+                horizontal + rightInset,
+                bottom + bottomInset
             )
             insets
         }
