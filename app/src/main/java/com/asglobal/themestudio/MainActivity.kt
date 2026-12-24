@@ -1139,6 +1139,9 @@ class MainActivity : Activity() {
                             showHome()
                             Toast.makeText(this, "Wallpaper applied to Home screen", Toast.LENGTH_LONG).show()
                         }.onFailure { error ->
+                            val folder = getExternalFilesDir("wallpapers") ?: filesDir
+                            val tempName = "wallpaper_" + item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_") + ".jpg.part"
+                            runCatching { java.io.File(folder, tempName).delete() }
                             Toast.makeText(this, "Could not apply wallpaper: " + (error.message ?: "download failed"), Toast.LENGTH_LONG).show()
                         }
                     }
