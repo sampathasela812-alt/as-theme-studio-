@@ -1415,7 +1415,7 @@ class MainActivity : Activity() {
 
     private fun exportBackup(uri: Uri) {
         runCatching {
-            val json = JSONObject()
+            val json = JSONObject().put("_as_theme_studio_backup_version", 1)
             prefs.all.forEach { (key, value) ->
                 // Android widget IDs and document-provider wallpaper URIs are local to
                 // this installation and cannot be transferred reliably in a portable backup.
@@ -1465,11 +1465,15 @@ class MainActivity : Activity() {
             val knownBackupKeys = setOf(
                 "theme", "has_custom_accent", "custom_accent", "wallpaper_uri",
                 "home_page_count", "current_home_page", "favourites", "favourites_order",
-                "folder_names", "widget_ids", "widget_order", "home_page_apps_0"
+                "folder_names", "widget_ids", "widget_order", "home_page_apps_0",
+                "_as_theme_studio_backup_version"
             )
             val hasKnownKey = knownBackupKeys.any { json.has(it) } ||
                 (0 until 8).any { json.has("home_page_apps_$it") }
             if (!hasKnownKey) error("This is not an AS Theme Studio backup file")
+            if (json.has("_as_theme_studio_backup_version") && json.optInt("_as_theme_studio_backup_version", -1) != 1) {
+                error("Unsupported AS Theme Studio backup version")
+            }
             if (json.has("theme") && json.get("theme") !is String) error("Invalid theme value in backup")
             if (json.has("home_page_count")) {
                 val count = json.optInt("home_page_count", -1)
