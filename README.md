@@ -139,7 +139,14 @@ Application ID: `com.asglobal.themestudio`
 - [ ] Test on a second Android version/device where possible and fix any device-specific issues.
 - [ ] Confirm the final version name, release notes and APK distribution page before public release.
 
-Current source version: 1.4.0. This version label does not indicate that an APK has been built or tested.
+Current source version: 1.5.0 (versionCode 5). This version label does not indicate that an APK has been built or tested.
+
+## In-place Android updates
+- Keep the application ID `com.asglobal.themestudio` unchanged and increase `versionCode` for every update.
+- Release APKs must always be signed with the same persistent keystore and key alias used for the installed app. Do not generate a replacement key for an update.
+- Configure all four GitHub Actions repository secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`.
+- The manual Android workflow builds the debug APK and, when all four signing secrets are present, builds and publishes the signed release APK to a GitHub Release. The in-app updater checks the latest GitHub Release and downloads its APK.
+- If signing secrets are absent, the workflow produces only a debug APK; that APK is not suitable for updating an existing release installation.
 
 ### Missing or stale app shortcuts
 The app drawer and Home screen now show a clear recovery message if saved app entries become unavailable (for example, after an app is uninstalled or its icon cannot be loaded), instead of leaving an empty grid.
