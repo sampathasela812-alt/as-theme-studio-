@@ -82,6 +82,10 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Keep in-progress widget picker/binding/configuration IDs if Android recreates
+        // this Activity while an external widget screen is in the foreground.
+        pendingWidgetId = savedInstanceState?.getInt("pending_widget_id", -1) ?: -1
+        activeWidgetId = savedInstanceState?.getInt("active_widget_id", -1) ?: -1
         val savedTheme = prefs.getString("theme", themes[0].name)
         theme = themes.firstOrNull { it.name == savedTheme } ?: themes[0]
         if (prefs.getBoolean("has_custom_accent", false)) {
@@ -95,6 +99,12 @@ class MainActivity : Activity() {
         migrateWidgetHeightsToDp()
         appWidgetHost = AppWidgetHost(this, widgetHostId)
         showHome()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt("pending_widget_id", pendingWidgetId)
+        outState.putInt("active_widget_id", activeWidgetId)
+        super.onSaveInstanceState(outState)
     }
 
     override fun onResume() {
