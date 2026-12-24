@@ -413,7 +413,7 @@ class MainActivity : Activity() {
                     val parsedUrl = runCatching { Uri.parse(candidateUrl) }.getOrNull()
                     if (name.endsWith(".apk", ignoreCase = true) &&
                         parsedUrl?.scheme == "https" &&
-                        parsedUrl.host?.endsWith("github.com", ignoreCase = true) == true
+                        parsedUrl.host.equals("github.com", ignoreCase = true)
                     ) {
                         apkUrl = candidateUrl
                         apkName = name
