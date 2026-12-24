@@ -366,6 +366,21 @@ class MainActivity : Activity() {
         window.navigationBarColor = theme.background
     }
 
+    private fun isVersionNewer(latest: String, installed: String): Boolean {
+        fun parts(value: String): List<Int> = value
+            .substringBefore('-')
+            .split('.')
+            .map { it.toIntOrNull() ?: 0 }
+        val a = parts(latest)
+        val b = parts(installed)
+        for (index in 0 until maxOf(a.size, b.size)) {
+            val left = a.getOrElse(index) { 0 }
+            val right = b.getOrElse(index) { 0 }
+            if (left != right) return left > right
+        }
+        return false
+    }
+
     private fun checkForUpdates() {
         Toast.makeText(this, "Checking for updates…", Toast.LENGTH_SHORT).show()
         Thread {
@@ -394,7 +409,7 @@ class MainActivity : Activity() {
                     }
                 }
                 runOnUiThread {
-                    if (latestTag.isBlank() || latestTag == current) {
+                    if (latestTag.isBlank() || !isVersionNewer(latestTag, current)) {
                         Toast.makeText(this, "You are using the latest version ($current).", Toast.LENGTH_LONG).show()
                     } else if (apkUrl.isNullOrBlank()) {
                         Toast.makeText(this, "Version $latestTag is available, but its APK is not attached yet.", Toast.LENGTH_LONG).show()
