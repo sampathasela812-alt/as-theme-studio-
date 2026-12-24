@@ -51,7 +51,8 @@ class MainActivity : Activity() {
         val panel: Int,
         val accent: Int,
         val iconStyle: String = "soft",
-        val wallpaperTitle: String
+        val wallpaperTitle: String,
+        val category: String = "Mixed"
     )
 
     // Each preset coordinates the launcher colors with a matching app-icon frame.
@@ -106,7 +107,27 @@ class MainActivity : Activity() {
         Theme("Pearl Pink", Color.rgb(48, 32, 40), Color.rgb(80, 56, 68), Color.rgb(242, 190, 205), "glass", "Pink Flowers"),
         Theme("Blue Horizon", Color.rgb(11, 31, 56), Color.rgb(25, 55, 88), Color.rgb(111, 179, 255), "neon", "Ocean Horizon"),
         Theme("Mocha Velvet", Color.rgb(42, 30, 29), Color.rgb(72, 52, 48), Color.rgb(211, 170, 145), "soft", "Golden Dunes"),
-        Theme("Spring Meadow", Color.rgb(24, 43, 34), Color.rgb(43, 72, 52), Color.rgb(180, 224, 145), "soft", "Forest Path")
+        Theme("Spring Meadow", Color.rgb(24, 43, 34), Color.rgb(43, 72, 52), Color.rgb(180, 224, 145), "soft", "Forest Path"),
+        Theme("Quiet Horizon", Color.rgb(17, 25, 42), Color.rgb(33, 46, 68), Color.rgb(140, 178, 220), "glass", "Solo Mountain", "Alone"),
+        Theme("Silent Sunset", Color.rgb(45, 25, 35), Color.rgb(75, 43, 52), Color.rgb(239, 153, 139), "soft", "Solo Sunset", "Alone"),
+        Theme("Lone Wanderer", Color.rgb(18, 35, 48), Color.rgb(33, 57, 72), Color.rgb(132, 191, 213), "neon", "Solo Forest", "Alone"),
+        Theme("Peaceful Mind", Color.rgb(35, 38, 48), Color.rgb(58, 63, 76), Color.rgb(190, 199, 215), "glass", "Solo Sea", "Alone"),
+        Theme("Midnight Thoughts", Color.rgb(17, 19, 38), Color.rgb(35, 37, 65), Color.rgb(144, 151, 205), "neon", "Solo Night", "Alone"),
+        Theme("Free Spirit", Color.rgb(36, 42, 28), Color.rgb(61, 69, 43), Color.rgb(189, 203, 130), "soft", "Solo Road", "Alone"),
+        Theme("Blue Solitude", Color.rgb(15, 32, 55), Color.rgb(29, 52, 79), Color.rgb(119, 169, 222), "glass", "Solo Blue", "Alone"),
+        Theme("Golden Silence", Color.rgb(49, 35, 23), Color.rgb(79, 58, 37), Color.rgb(226, 183, 115), "gold", "Solo Dunes", "Alone"),
+        Theme("Rainy Window", Color.rgb(29, 37, 48), Color.rgb(51, 63, 78), Color.rgb(155, 179, 205), "glass", "Solo Rain", "Alone"),
+        Theme("One Step", Color.rgb(29, 34, 42), Color.rgb(53, 61, 73), Color.rgb(184, 198, 215), "soft", "Solo Path", "Alone"),
+        Theme("Forever Together", Color.rgb(49, 25, 38), Color.rgb(81, 43, 61), Color.rgb(255, 166, 190), "soft", "Couple Sunset", "Couple"),
+        Theme("Two Hearts", Color.rgb(48, 22, 35), Color.rgb(82, 39, 57), Color.rgb(255, 143, 176), "glass", "Couple Silhouette", "Couple"),
+        Theme("Love Story", Color.rgb(48, 28, 35), Color.rgb(79, 48, 57), Color.rgb(245, 173, 164), "soft", "Couple Beach", "Couple"),
+        Theme("Our Moment", Color.rgb(31, 28, 52), Color.rgb(56, 48, 82), Color.rgb(208, 169, 235), "glass", "Couple Night", "Couple"),
+        Theme("Sweet Memories", Color.rgb(52, 31, 40), Color.rgb(85, 51, 65), Color.rgb(245, 177, 193), "soft", "Couple Walk", "Couple"),
+        Theme("Together Always", Color.rgb(24, 38, 49), Color.rgb(43, 62, 76), Color.rgb(155, 204, 225), "neon", "Couple Ocean", "Couple"),
+        Theme("Rose Promise", Color.rgb(48, 25, 37), Color.rgb(80, 44, 61), Color.rgb(232, 157, 183), "gold", "Couple Roses", "Couple"),
+        Theme("Golden Love", Color.rgb(51, 36, 23), Color.rgb(83, 59, 37), Color.rgb(246, 194, 119), "gold", "Couple Golden", "Couple"),
+        Theme("Moonlight Pair", Color.rgb(23, 28, 48), Color.rgb(43, 49, 75), Color.rgb(180, 190, 235), "glass", "Couple Moon", "Couple"),
+        Theme("Pink Promise", Color.rgb(49, 29, 43), Color.rgb(82, 50, 70), Color.rgb(255, 183, 211), "soft", "Couple Pink", "Couple")
     )
     private var theme = themes[0]
     private var wallpaperUri: Uri? = null
@@ -939,7 +960,14 @@ class MainActivity : Activity() {
         root.addView(gap(14))
         root.addView(label("Choose one complete color style. The matching app-icon frame is applied automatically; your installed apps stay in place.", 13f, Color.LTGRAY))
         root.addView(gap(16))
-        themes.forEach { item ->
+        listOf("Mixed", "Alone", "Couple").forEach { category ->
+            root.addView(section(when (category) {
+                "Alone" -> "ALONE / SINGLE THEMES"
+                "Couple" -> "COUPLE THEMES"
+                else -> "EVERYDAY THEMES"
+            }))
+            root.addView(gap(8))
+            themes.filter { it.category == category }.forEach { item ->
             val sample = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -974,6 +1002,7 @@ class MainActivity : Activity() {
             sample.addView(label(if (theme.name == item.name) "✓ Selected" else "Apply  →", 12f, item.accent, true))
             root.addView(sample)
             root.addView(gap(10))
+            }
         }
         setContentView(root)
     }
@@ -1013,8 +1042,27 @@ class MainActivity : Activity() {
         GalleryWallpaper("Gaming Setup", "Gaming", "https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=2160&auto=format&fit=crop&q=90"),
         GalleryWallpaper("Football Stadium", "Sports", "https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=2160&auto=format&fit=crop&q=90"),
         GalleryWallpaper("Anime Inspired Sky", "Anime", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Clean Minimal Design", "Minimal", "https://images.unsplash.com/photo-1557683316-973673baf926?w=2160&auto=format&fit=crop&q=90")
-    )
+        GalleryWallpaper("Clean Minimal Design", "Minimal", "https://images.unsplash.com/photo-1557683316-973673baf926?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Solo Mountain", "Alone", "https://images.unsplash.com/photo-1506752275558-8c81f7a4e62f?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Solo Sunset", "Alone", "https://images.unsplash.com/photo-1613713569041-60a40cf006d0?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Solo Forest", "Alone", "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Solo Sea", "Alone", "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Solo Night", "Alone", "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Solo Road", "Alone", "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Solo Blue", "Alone", "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Solo Dunes", "Alone", "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Solo Rain", "Alone", "https://images.unsplash.com/photo-1519692933481-e162a57d6721?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Solo Path", "Alone", "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Couple Sunset", "Couple", "https://images.unsplash.com/photo-1475503519167-aea5484afc93?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Couple Silhouette", "Couple", "https://images.unsplash.com/photo-1621311616825-1f49870825b8?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Couple Beach", "Couple", "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Couple Night", "Couple", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Couple Walk", "Couple", "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Couple Ocean", "Couple", "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Couple Roses", "Couple", "https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Couple Golden", "Couple", "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Couple Moon", "Couple", "https://images.unsplash.com/photo-1500534623283-312aade485b7?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Couple Pink", "Couple", "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=2160&auto=format&fit=crop&q=90")    )
 
     private fun loadGalleryBitmap(imageUrl: String, maxWidth: Int = 900, maxHeight: Int = 1400): android.graphics.Bitmap? {
         val cacheKey = "$imageUrl|$maxWidth|$maxHeight"
