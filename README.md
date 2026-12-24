@@ -97,7 +97,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Verify widget provider binding/configuration and drag-and-drop ordering on physical devices.
 
 ## Build
-GitHub Actions is manual (`workflow_dispatch`) to avoid repeated APK builds during development. Run it after feature work and checks are complete.
+GitHub Actions builds a debug APK automatically when changes are pushed to the `main` branch, and can also be started manually with `workflow_dispatch`. Check the Actions run and its uploaded artifact before treating a build as verified.
 
 ## Stable release signing and in-app updates
 
@@ -126,7 +126,7 @@ Application ID: `com.asglobal.themestudio`
 
 ## Release readiness checklist
 - [ ] Complete static source review and resolve identified issues, including remaining widget drag-and-drop and physical-device checks.
-- [ ] Run the manual GitHub Actions APK build only after development is complete and approval is given.
+- [ ] Confirm the latest GitHub Actions run completed successfully and download its debug APK artifact.
 - [ ] Install the APK on a physical Android device and verify first launch, default Home selection, app drawer, widgets, wallpaper picker, backup/restore and normal-launcher switching.
 - [ ] Test on a second Android version/device where possible and fix any device-specific issues.
 - [ ] Confirm the final version name, release notes and APK distribution page before public release.
