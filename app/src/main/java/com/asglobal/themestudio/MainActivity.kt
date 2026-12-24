@@ -388,13 +388,14 @@ class MainActivity : Activity() {
                     } else if (apkUrl.isNullOrBlank()) {
                         Toast.makeText(this, "Version $latestTag is available, but its APK is not attached yet.", Toast.LENGTH_LONG).show()
                     } else {
+                        val downloadUrl = apkUrl ?: return@runOnUiThread
                         AlertDialog.Builder(this)
                             .setTitle("Update available")
                             .setMessage("Version $latestTag is available. Your existing settings and themes will be kept. Download the update now?")
                             .setNegativeButton("Later", null)
                             .setPositiveButton("Download") { _, _ ->
                                 try {
-                                    val request = android.app.DownloadManager.Request(Uri.parse(apkUrl))
+                                    val request = android.app.DownloadManager.Request(Uri.parse(downloadUrl))
                                         .setTitle("AS Theme Studio $latestTag")
                                         .setDescription("Downloading app update")
                                         .setMimeType("application/vnd.android.package-archive")
