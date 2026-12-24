@@ -99,7 +99,8 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         runCatching { appWidgetHost.startListening() }
-        refreshDeviceStatusPanel()
+        // Run after the decor view is attached again so the Home panel can be refreshed safely.
+        window.decorView.post { refreshDeviceStatusPanel() }
     }
 
     // Refresh only when the Home screen is still the visible content. Returning from
