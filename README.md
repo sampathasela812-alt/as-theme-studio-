@@ -10,6 +10,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Wallpaper discovery gallery with curated Nature, Ocean, Space, Abstract, City, Cars, Bikes, Animals, Architecture, Anime, Cute, Fashion, Gaming, Sports, Flowers and Minimal categories, searchable titles/categories, full-image previews, saved favourites and download/apply flow. Gallery images are fetched over the internet; a device photo picker remains available as an offline alternative.
 - Wallpaper gallery preview bitmaps are kept in a bounded 12 MB in-memory cache to reduce repeated downloads and decoding when users change categories, search, or revisit previews. Gallery category/search results now show an empty-state message when no wallpapers match, and failed preview loads display a clear connection/error message. Downloaded files are checked for valid image dimensions before applying; Android wallpaper application is attempted from the temporary download before replacing the previously saved image.
 - Seven preset themes: Midnight Gold, Ocean Blue, Emerald Night, Blossom Pink, Lavender Dream, Rose Gold and Sakura.
+- Custom AS Theme Studio navy-and-gold launcher icon.
 - Expanded custom accent palette with pastel pink, lavender, peach and baby-blue options.
 - Custom accent color selection and saved theme preferences.
 - Searchable app drawer for installed launchable apps.
@@ -29,7 +30,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Android network-state permission is declared for reading the active connection type in the status panel; no location or phone-state permission is requested for that indicator.
 - Android INTERNET permission is declared for loading the wallpaper gallery; Android SET_WALLPAPER permission is declared so a chosen image can be applied as the actual Home-screen system wallpaper.
 - Home-settings navigation falls back to the general Android Settings screen and displays a message if neither settings entry point can be opened.
-- Optional pulsing battery label while charging, plus selectable classic-bar, dot and wave-style decorative network indicators. These indicators show connection presence/type, not measured cellular signal strength.
+- Optional pulsing battery character while charging, controlled by the charging-pulse setting, plus selectable classic-bar, dot and wave-style decorative network indicators. These indicators show connection presence/type, not measured cellular signal strength.
 - Android AppWidgetHost integration: pick widgets from installed apps, request binding, launch provider configuration when supplied, host selected widgets on the home page and restore saved widget IDs.
 - Basic widget height controls, Android widget size-option updates and remove action.
 - Widget action controls are placed in a horizontal scroller so resize, reorder, position, reset and remove actions remain reachable on narrow phone screens.
@@ -96,6 +97,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Add free-position widget placement; verify widget width/height controls, page deletion and backup/restore on physical devices. Weather information needs a suitable data provider and permission-aware implementation.
 - Complete device-specific launcher, accessibility, lifecycle and permission testing.
 - Verify the new animated Starfield Live Wallpaper service on physical devices and check battery use while visible.
+- Verify battery/network status refresh behavior after returning to the launcher and add live updates if needed.
 - Verify widget provider binding/configuration and drag-and-drop ordering on physical devices.
 
 ## Build
