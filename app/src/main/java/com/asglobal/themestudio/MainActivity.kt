@@ -235,14 +235,19 @@ class MainActivity : Activity() {
                 Toast.makeText(this, "Saved wallpaper is no longer available. Please select another image.", Toast.LENGTH_LONG).show()
             }
         }
+        var homeScroll: ScrollView? = null
+        var gestureStartedAtTop = false
         val pageSwipeDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onDown(event: MotionEvent) = true
+            override fun onDown(event: MotionEvent): Boolean {
+                gestureStartedAtTop = (homeScroll?.scrollY ?: 0) <= dp(8)
+                return true
+            }
             override fun onFling(start: MotionEvent?, end: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
                 if (start == null) return false
                 val dx = end.x - start.x
                 val dy = end.y - start.y
                 if (kotlin.math.abs(dy) > dp(110) && kotlin.math.abs(dy) > kotlin.math.abs(dx) * 1.25f) {
-                    if (dy < 0) {
+                    if (dy < 0 && gestureStartedAtTop) {
                         showApps()
                         return true
                     }
@@ -267,6 +272,7 @@ class MainActivity : Activity() {
                 return super.dispatchTouchEvent(event)
             }
         }
+        homeScroll = scroll
         scroll.setBackgroundColor(Color.TRANSPARENT)
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
