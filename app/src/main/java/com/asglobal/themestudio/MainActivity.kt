@@ -421,6 +421,27 @@ class MainActivity : Activity() {
                             .setNegativeButton("Later", null)
                             .setPositiveButton("Download") { _, _ ->
                                 try {
+                                    if (android.os.Build.VERSION.SDK_INT >= 26 &&
+                                        !packageManager.canRequestPackageInstalls()
+                                    ) {
+                                        AlertDialog.Builder(this)
+                                            .setTitle("Allow app updates")
+                                            .setMessage("Android needs permission to install updates downloaded by AS Theme Studio. Enable Allow from this source, then return and check for updates again.")
+                                            .setNegativeButton("Cancel", null)
+                                            .setPositiveButton("Open settings") { _, _ ->
+                                                runCatching {
+                                                    startActivity(
+                                                        Intent(
+                                                            android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                                            Uri.parse("package:$packageName")
+                                                        )
+                                                    )
+                                                }.onFailure {
+                                                    Toast.makeText(this, "Open Android Settings and allow installs for AS Theme Studio.", Toast.LENGTH_LONG).show()
+                                                }
+                                            }.show()
+                                        return@setPositiveButton
+                                    }
                                     val request = android.app.DownloadManager.Request(Uri.parse(downloadUrl))
                                         .setTitle("AS Theme Studio $latestTag")
                                         .setDescription("Downloading app update")
