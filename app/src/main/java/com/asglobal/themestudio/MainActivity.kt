@@ -66,7 +66,7 @@ class MainActivity : Activity() {
     private var activeWidgetId = -1
     private var chargingAnimator: ObjectAnimator? = null
     private var networkAnimator: ObjectAnimator? = null
-    private var deviceStatusPanel: View? = null
+    private var deviceStatusPanelRef: java.lang.ref.WeakReference<View>? = null
     private val galleryBitmapCache = object : android.util.LruCache<String, android.graphics.Bitmap>(12 * 1024) {
         override fun sizeOf(key: String, value: android.graphics.Bitmap): Int = (value.byteCount / 1024).coerceAtLeast(1)
     }
@@ -105,7 +105,7 @@ class MainActivity : Activity() {
     // Refresh only when the Home screen is still the visible content. Returning from
     // Android Settings or a picker must not unexpectedly navigate away from that page.
     private fun refreshDeviceStatusPanel() {
-        val oldPanel = deviceStatusPanel ?: return
+        val oldPanel = deviceStatusPanelRef?.get() ?: return
         if (!oldPanel.isAttachedToWindow) return
         val parent = oldPanel.parent as? ViewGroup ?: return
         val index = parent.indexOfChild(oldPanel)
@@ -117,7 +117,7 @@ class MainActivity : Activity() {
         val refreshedPanel = buildDeviceStatusPanel()
         parent.removeViewAt(index)
         parent.addView(refreshedPanel, index)
-        deviceStatusPanel = refreshedPanel
+        deviceStatusPanelRef = java.lang.ref.WeakReference(refreshedPanel)
     }
 
     override fun onDestroy() {
@@ -332,7 +332,7 @@ class MainActivity : Activity() {
         content.addView(preview)
         content.addView(gap(10))
         val statusPanel = buildDeviceStatusPanel()
-        deviceStatusPanel = statusPanel
+        deviceStatusPanelRef = java.lang.ref.WeakReference(statusPanel)
         content.addView(statusPanel)
         content.addView(gap(18))
         content.addView(section("Home screen"))
