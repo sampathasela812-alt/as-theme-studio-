@@ -68,7 +68,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - A switch-to-normal-launcher option that opens Android Home settings, plus a shortcut to launch the currently selected phone Home app.
 
 ## Source fixes
-- Root screens account for Android system-bar insets on edge-to-edge devices to reduce content overlap with status and navigation bars.
+- Root screens use Android 11+ system-bar and display-cutout insets, with a legacy inset fallback for Android 8–10, so content is padded around status/navigation bars and camera cutouts on edge-to-edge devices.
 - The optional charging pulse animation is cancelled when the launcher activity pauses, avoiding an unnecessary repeating animation while the app is not visible.
 - The connected network character now has a gentle pulse while validated internet is available; it remains still while offline, and its animation is cancelled with the other panel animations when the launcher pauses or refreshes.
 - Home-page swipe detection now observes touch events dispatched through child views as well as the scroll container, improving horizontal page navigation when the gesture begins over home content.
