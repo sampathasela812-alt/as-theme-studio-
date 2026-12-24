@@ -1307,7 +1307,7 @@ class MainActivity : Activity() {
             grid.removeAllViews()
             val matchingApps = visibleApps.filter { app ->
                 runCatching { packageManager.getApplicationLabel(app).toString().contains(filter, true) }
-                    .getOrDefault(false)
+                    .getOrElse { app.packageName.contains(filter, true) }
             }
             if (matchingApps.isEmpty()) {
                 grid.addView(label(
