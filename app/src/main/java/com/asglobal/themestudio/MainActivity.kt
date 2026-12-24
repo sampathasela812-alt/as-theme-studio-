@@ -66,6 +66,7 @@ class MainActivity : Activity() {
     private var activeWidgetId = -1
     private var chargingAnimator: ObjectAnimator? = null
     private var networkAnimator: ObjectAnimator? = null
+    private var deviceStatusPanel: View? = null
     private val galleryBitmapCache = object : android.util.LruCache<String, android.graphics.Bitmap>(12 * 1024) {
         override fun sizeOf(key: String, value: android.graphics.Bitmap): Int = (value.byteCount / 1024).coerceAtLeast(1)
     }
@@ -98,6 +99,25 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         runCatching { appWidgetHost.startListening() }
+        refreshDeviceStatusPanel()
+    }
+
+    // Refresh only when the Home screen is still the visible content. Returning from
+    // Android Settings or a picker must not unexpectedly navigate away from that page.
+    private fun refreshDeviceStatusPanel() {
+        val oldPanel = deviceStatusPanel ?: return
+        if (!oldPanel.isAttachedToWindow) return
+        val parent = oldPanel.parent as? ViewGroup ?: return
+        val index = parent.indexOfChild(oldPanel)
+        if (index < 0) return
+        chargingAnimator?.cancel()
+        chargingAnimator = null
+        networkAnimator?.cancel()
+        networkAnimator = null
+        val refreshedPanel = buildDeviceStatusPanel()
+        parent.removeViewAt(index)
+        parent.addView(refreshedPanel, index)
+        deviceStatusPanel = refreshedPanel
     }
 
     override fun onDestroy() {
@@ -311,7 +331,8 @@ class MainActivity : Activity() {
         preview.addView(gap(6))
         content.addView(preview)
         content.addView(gap(10))
-        content.addView(buildDeviceStatusPanel())
+        deviceStatusPanel = buildDeviceStatusPanel()
+        content.addView(deviceStatusPanel)
         content.addView(gap(18))
         content.addView(section("Home screen"))
         content.addView(gap(8))
