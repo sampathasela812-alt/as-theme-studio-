@@ -87,6 +87,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Replacing a selected wallpaper releases the previous persisted image permission where possible, and failed selections clean up any newly granted read permission.
 - If a previously saved wallpaper becomes inaccessible or cannot be decoded (for example after restoring a backup on another device), the launcher clears that stale selection and prompts the user to choose another image.
 - Wallpaper decoding now uses a power-of-two sample size based on both image dimensions, reducing memory use for unusually large portrait or landscape photos before applying them as the launcher background.
+- Downloaded gallery wallpapers are validated and applied from a temporary file before the saved copy is replaced; replacement now uses a same-directory replace operation instead of deleting the previous image first, reducing the chance of losing the saved wallpaper if the final save step fails.
 - Added an in-app Help & About screen with setup guidance and clear Android platform limitations.
 - Custom accent selection preserves the currently selected base theme instead of resetting the theme to Midnight Gold.
 - Enabled Android BuildConfig generation because the app reads BuildConfig.VERSION_NAME for its About screen and update checker.
