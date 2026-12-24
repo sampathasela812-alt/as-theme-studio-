@@ -99,6 +99,18 @@ Android home-screen customization launcher by AS GLOBAL.
 ## Build
 GitHub Actions is manual (`workflow_dispatch`) to avoid repeated APK builds during development. Run it after feature work and checks are complete.
 
+## Stable release signing and in-app updates
+
+The workflow always creates a debug APK for testing. A release APK is created only when all four GitHub Actions repository secrets below are configured:
+- `ANDROID_KEYSTORE_BASE64`: the release keystore file encoded as Base64.
+- `ANDROID_KEYSTORE_PASSWORD`: keystore password.
+- `ANDROID_KEY_ALIAS`: key alias.
+- `ANDROID_KEY_PASSWORD`: key password.
+
+Create the release keystore once, keep a secure offline backup, and never commit the keystore or passwords to this repository. Do not replace the keystore for later releases: Android requires the same signing certificate to install an update over an existing installation. Add the four values under GitHub repository Settings → Secrets and variables → Actions. The workflow uploads `AS-Theme-Studio-release` only when signing secrets are available.
+
+For in-app update checks, publish the signed release APK as an asset on a GitHub Release whose tag is a higher version than the installed app (for example, `v1.5.0`). Debug APKs are for testing and are not suitable as stable public update packages.
+
 ## Android platform limitations
 Third-party launchers cannot freely replace every system surface. Lock-screen styling and system-wide fonts depend on Android version and manufacturer permissions. Selected images are applied to the Android Home-screen system wallpaper and also shown as the AS Theme Studio launcher background when Android permits the wallpaper operation. The live wallpaper entry opens Android's chooser; it does not provide a live wallpaper itself.
 
