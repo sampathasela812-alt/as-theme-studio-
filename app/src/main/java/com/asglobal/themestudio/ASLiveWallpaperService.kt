@@ -17,6 +17,9 @@ class ASLiveWallpaperService : WallpaperService() {
     private inner class StarfieldEngine : Engine() {
         private val handler = Handler(Looper.getMainLooper())
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private var backgroundShader: Shader? = null
+        private var shaderWidth = 0f
+        private var shaderHeight = 0f
         private var visible = false
         private var surfaceReady = false
         private val startedAt = SystemClock.uptimeMillis()
@@ -48,12 +51,16 @@ class ASLiveWallpaperService : WallpaperService() {
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
             super.onSurfaceChanged(holder, format, width, height)
             surfaceReady = width > 0 && height > 0
+            backgroundShader = null
+            shaderWidth = 0f
+            shaderHeight = 0f
             handler.removeCallbacks(drawFrame)
             if (visible && surfaceReady) handler.post(drawFrame)
         }
 
         override fun onSurfaceDestroyed(holder: SurfaceHolder) {
             surfaceReady = false
+            backgroundShader = null
             handler.removeCallbacks(drawFrame)
             super.onSurfaceDestroyed(holder)
         }
@@ -73,11 +80,16 @@ class ASLiveWallpaperService : WallpaperService() {
                 if (canvas != null) {
                     val width = canvas.width.toFloat()
                     val height = canvas.height.toFloat()
-                    paint.shader = LinearGradient(
-                        0f, 0f, width, height,
-                        intArrayOf(0xFF07152E.toInt(), 0xFF14264A.toInt(), 0xFF080F20.toInt()),
-                        null, Shader.TileMode.CLAMP
-                    )
+                    if (backgroundShader == null || shaderWidth != width || shaderHeight != height) {
+                        backgroundShader = LinearGradient(
+                            0f, 0f, width, height,
+                            intArrayOf(0xFF07152E.toInt(), 0xFF14264A.toInt(), 0xFF080F20.toInt()),
+                            null, Shader.TileMode.CLAMP
+                        )
+                        shaderWidth = width
+                        shaderHeight = height
+                    }
+                    paint.shader = backgroundShader
                     paint.alpha = 255
                     canvas.drawRect(0f, 0f, width, height, paint)
                     paint.shader = null
