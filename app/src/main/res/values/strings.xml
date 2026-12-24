@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AS Theme Studio</string>
+    <string name="live_wallpaper_description">A calm animated midnight-blue starfield with softly glowing golden stars.</string>
 </resources>
