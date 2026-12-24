@@ -577,16 +577,17 @@ class MainActivity : Activity() {
             networkFace.contentDescription = "Network connection character"
             networkGroup.addView(networkFace)
             networkGroup.addView(label(" $connection", 11f, Color.WHITE, true))
+            networkGroup.addView(buildSignalBars(capabilities != null))
             addView(networkGroup)
-            if (charging || capabilities != null) {
-                val target = if (charging) batteryFace else networkFace
-                val animator = ObjectAnimator.ofFloat(target, View.SCALE_X, 1f, 1.13f).apply {
-                    duration = if (charging) 650L else 1050L
+            val pulseEnabled = prefs.getBoolean("charging_pulse", true)
+            if (charging && pulseEnabled) {
+                val animator = ObjectAnimator.ofFloat(batteryFace, View.SCALE_X, 1f, 1.13f).apply {
+                    duration = 650L
                     repeatMode = ValueAnimator.REVERSE
                     repeatCount = ValueAnimator.INFINITE
                     start()
                 }
-                if (charging) chargingAnimator = animator else networkAnimator = animator
+                chargingAnimator = animator
             }
         }
     }
