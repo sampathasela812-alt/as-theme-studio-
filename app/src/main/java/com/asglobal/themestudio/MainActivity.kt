@@ -45,16 +45,24 @@ import android.widget.TextClock
 import android.widget.Toast
 
 class MainActivity : Activity() {
-    data class Theme(val name: String, val background: Int, val panel: Int, val accent: Int)
+    data class Theme(
+        val name: String,
+        val background: Int,
+        val panel: Int,
+        val accent: Int,
+        val iconStyle: String = "soft"
+    )
 
+    // Each preset coordinates the launcher colors with a matching app-icon frame.
+    // The installed app's original icon artwork is preserved inside the frame.
     private val themes = listOf(
-        Theme("Midnight Gold", Color.rgb(7, 14, 30), Color.rgb(20, 34, 59), Color.rgb(220, 184, 96)),
-        Theme("Ocean Blue", Color.rgb(5, 22, 43), Color.rgb(15, 48, 78), Color.rgb(75, 190, 230)),
-        Theme("Emerald Night", Color.rgb(5, 27, 25), Color.rgb(15, 52, 46), Color.rgb(105, 210, 157)),
-        Theme("Blossom Pink", Color.rgb(40, 18, 35), Color.rgb(78, 38, 57), Color.rgb(255, 164, 196)),
-        Theme("Lavender Dream", Color.rgb(25, 19, 43), Color.rgb(52, 41, 76), Color.rgb(198, 170, 255)),
-        Theme("Rose Gold", Color.rgb(39, 24, 29), Color.rgb(70, 43, 49), Color.rgb(232, 174, 158)),
-        Theme("Sakura", Color.rgb(43, 27, 39), Color.rgb(77, 48, 68), Color.rgb(255, 190, 211))
+        Theme("Midnight Gold", Color.rgb(7, 14, 30), Color.rgb(20, 34, 59), Color.rgb(220, 184, 96), "gold"),
+        Theme("Ocean Blue", Color.rgb(5, 22, 43), Color.rgb(15, 48, 78), Color.rgb(75, 190, 230), "neon"),
+        Theme("Emerald Night", Color.rgb(5, 27, 25), Color.rgb(15, 52, 46), Color.rgb(105, 210, 157), "soft"),
+        Theme("Blossom Pink", Color.rgb(40, 18, 35), Color.rgb(78, 38, 57), Color.rgb(255, 164, 196), "soft"),
+        Theme("Lavender Dream", Color.rgb(25, 19, 43), Color.rgb(52, 41, 76), Color.rgb(198, 170, 255), "glass"),
+        Theme("Rose Gold", Color.rgb(39, 24, 29), Color.rgb(70, 43, 49), Color.rgb(232, 174, 158), "soft"),
+        Theme("Sakura", Color.rgb(43, 27, 39), Color.rgb(77, 48, 68), Color.rgb(255, 190, 211), "glass")
     )
     private var theme = themes[0]
     private var wallpaperUri: Uri? = null
@@ -885,7 +893,7 @@ class MainActivity : Activity() {
         val header = header("Choose a theme")
         root.addView(header)
         root.addView(gap(14))
-        root.addView(label("Select a style. Your choice is saved automatically.", 13f, Color.LTGRAY))
+        root.addView(label("Choose one complete color style. The matching app-icon frame is applied automatically; your installed apps stay in place.", 13f, Color.LTGRAY))
         root.addView(gap(16))
         themes.forEach { item ->
             val sample = LinearLayout(this).apply {
@@ -897,9 +905,16 @@ class MainActivity : Activity() {
                 isFocusable = true
                 setOnClickListener {
                     theme = item
-                    prefs.edit().putString("theme", item.name).putBoolean("has_custom_accent", false).apply()
+                    prefs.edit()
+                        .putString("theme", item.name)
+                        .putBoolean("has_custom_accent", false)
+                        .putString("icon_style", item.iconStyle)
+                        .putString("icon_shape", "rounded")
+                        .apply()
+                    loadedIconPackPackage = null
+                    iconPackMap = emptyMap()
                     showHome()
-                    Toast.makeText(this@MainActivity, "${item.name} applied", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@MainActivity, "${item.name} theme and matching app-icon frames applied", Toast.LENGTH_SHORT).show()
                 }
             }
             val dot = View(this).apply {
