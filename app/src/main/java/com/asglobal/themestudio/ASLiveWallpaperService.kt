@@ -68,6 +68,7 @@ class ASLiveWallpaperService : WallpaperService() {
         override fun onDestroy() {
             visible = false
             surfaceReady = false
+            backgroundShader = null
             handler.removeCallbacks(drawFrame)
             super.onDestroy()
         }
