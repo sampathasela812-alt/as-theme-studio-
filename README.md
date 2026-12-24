@@ -79,6 +79,7 @@ Android home-screen customization launcher by AS GLOBAL.
 - Widget picker launch failures clear the pending widget ID, and stale or unrenderable widget IDs are removed during home-screen restoration.
 - Widget IDs are released through guarded cleanup on picker cancellation and widget setup launch failures, so Android cleanup exceptions do not crash the launcher flow.
 - Widget picker, permission-screen and provider-configuration cancellation paths track and release the active allocated widget ID, including cancellation results that omit the ID extra.
+- In-progress widget picker, permission and provider-configuration IDs are retained across Android Activity recreation, reducing leaked widget allocations or lost setup results if the system recreates the launcher while an external widget screen is open.
 - Dropping a widget into unused space in the widget area moves it to the end of the widget order; dropping onto another widget reorders it relative to that widget.
 - Widget controls use a horizontal scroll area to prevent their action buttons from being clipped on narrow displays.
 - Duplicate Help & About entry removed from the home screen.
