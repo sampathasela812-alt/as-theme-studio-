@@ -1110,6 +1110,22 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
+    private fun showWallpaperTargetDialog(onSelected: (Int) -> Unit) {
+        val choices = arrayOf("Home screen", "Lock screen", "Both screens")
+        AlertDialog.Builder(this)
+            .setTitle("Where do you want the wallpaper?")
+            .setItems(choices) { _, which ->
+                val flags = when (which) {
+                    0 -> WallpaperManager.FLAG_SYSTEM
+                    1 -> WallpaperManager.FLAG_LOCK
+                    else -> WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
+                }
+                onSelected(flags)
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
     private fun previewGalleryWallpaper(item: GalleryWallpaper) {
         val preview = ImageView(this).apply {
             layoutParams = LinearLayout.LayoutParams(-1, dp(390))
@@ -1120,79 +1136,67 @@ class MainActivity : Activity() {
         val dialog = AlertDialog.Builder(this)
             .setTitle(item.title)
             .setView(preview)
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Download & apply", null)
+            .setNegativeButton("Close", null)
+            .setPositiveButton("Set as wallpaper", null)
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                dialog.dismiss()
-                Toast.makeText(this, "Downloading wallpaper…", Toast.LENGTH_SHORT).show()
-                Thread {
-                    val result = runCatching {
-                        val folder = getExternalFilesDir("wallpapers") ?: filesDir
-                        if (!folder.exists()) folder.mkdirs()
-                        val file = java.io.File(folder, "wallpaper_" + item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_") + ".jpg")
-                        val tempFile = java.io.File(folder, file.name + ".part")
-                        val connection = (java.net.URL(item.imageUrl).openConnection() as java.net.HttpURLConnection).apply {
-                            connectTimeout = 15000
-                            readTimeout = 30000
-                            instanceFollowRedirects = true
-                        }
-                        try {
-                            connection.connect()
-                            if (connection.responseCode !in 200..299) error("Wallpaper download failed (HTTP " + connection.responseCode + ")")
-                            connection.inputStream.use { input ->
-                                tempFile.outputStream().use { output -> input.copyTo(output) }
-                            }
-                        } finally {
-                            connection.disconnect()
-                        }
-                        if (tempFile.length() < 1024) {
-                            tempFile.delete()
-                            error("Downloaded image is empty")
-                        }
-                        val imageBounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                        tempFile.inputStream().use { android.graphics.BitmapFactory.decodeStream(it, null, imageBounds) }
-                        if (imageBounds.outWidth <= 0 || imageBounds.outHeight <= 0) {
-                            tempFile.delete()
-                            error("Downloaded file is not a valid image")
-                        }
-                        val uri = Uri.fromFile(file)
-                        // Apply from the validated temporary file first; keep the previous saved file
-                        // intact if Android rejects the wallpaper operation.
-                        tempFile.inputStream().use { input ->
-                            WallpaperManager.getInstance(this).setStream(input, null, true, WallpaperManager.FLAG_SYSTEM)
-                        }
-                        try {
-                            java.nio.file.Files.move(
-                                tempFile.toPath(),
-                                file.toPath(),
-                                java.nio.file.StandardCopyOption.REPLACE_EXISTING
-                            )
-                        } catch (saveError: Exception) {
-                            tempFile.delete()
-                            throw IllegalStateException(
-                                "Wallpaper was applied, but the downloaded image could not be saved",
-                                saveError
-                            )
-                        }
-                        uri
-                    }
-                    runOnUiThread {
-                        if (isFinishing || isDestroyed) return@runOnUiThread
-                        result.onSuccess { uri ->
-                            wallpaperUri = uri
-                            prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
-                            showHome()
-                            Toast.makeText(this, "Wallpaper applied to Home screen", Toast.LENGTH_LONG).show()
-                        }.onFailure { error ->
+                showWallpaperTargetDialog { wallpaperFlags ->
+                    dialog.dismiss()
+                    Toast.makeText(this, "Downloading wallpaper…", Toast.LENGTH_SHORT).show()
+                    Thread {
+                        val result = runCatching {
                             val folder = getExternalFilesDir("wallpapers") ?: filesDir
-                            val tempName = "wallpaper_" + item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_") + ".jpg.part"
-                            runCatching { java.io.File(folder, tempName).delete() }
-                            Toast.makeText(this, "Could not apply wallpaper: " + (error.message ?: "download failed"), Toast.LENGTH_LONG).show()
+                            if (!folder.exists()) folder.mkdirs()
+                            val file = java.io.File(folder, "wallpaper_" + item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_") + ".jpg")
+                            val tempFile = java.io.File(folder, file.name + ".part")
+                            val connection = (java.net.URL(item.imageUrl).openConnection() as java.net.HttpURLConnection).apply {
+                                connectTimeout = 15000
+                                readTimeout = 30000
+                                instanceFollowRedirects = true
+                            }
+                            try {
+                                connection.connect()
+                                if (connection.responseCode !in 200..299) error("Wallpaper download failed (HTTP " + connection.responseCode + ")")
+                                connection.inputStream.use { input ->
+                                    tempFile.outputStream().use { output -> input.copyTo(output) }
+                                }
+                            } finally {
+                                connection.disconnect()
+                            }
+                            if (tempFile.length() < 1024) error("Downloaded image is empty")
+                            val imageBounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                            tempFile.inputStream().use { android.graphics.BitmapFactory.decodeStream(it, null, imageBounds) }
+                            if (imageBounds.outWidth <= 0 || imageBounds.outHeight <= 0) error("Downloaded file is not a valid image")
+                            tempFile.inputStream().use { input ->
+                                WallpaperManager.getInstance(this).setStream(input, null, true, wallpaperFlags)
+                            }
+                            java.nio.file.Files.move(tempFile.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                            Uri.fromFile(file)
                         }
-                    }
-                }.start()
+                        runOnUiThread {
+                            if (isFinishing || isDestroyed) return@runOnUiThread
+                            result.onSuccess { uri ->
+                                if ((wallpaperFlags and WallpaperManager.FLAG_SYSTEM) != 0) {
+                                    wallpaperUri = uri
+                                    prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
+                                    showHome()
+                                }
+                                val targetName = when (wallpaperFlags) {
+                                    WallpaperManager.FLAG_SYSTEM -> "Home screen"
+                                    WallpaperManager.FLAG_LOCK -> "Lock screen"
+                                    else -> "Home and Lock screens"
+                                }
+                                Toast.makeText(this, "$targetName wallpaper applied", Toast.LENGTH_LONG).show()
+                            }.onFailure { error ->
+                                val folder = getExternalFilesDir("wallpapers") ?: filesDir
+                                val tempName = "wallpaper_" + item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_") + ".jpg.part"
+                                runCatching { java.io.File(folder, tempName).delete() }
+                                Toast.makeText(this, "Could not apply wallpaper: " + (error.message ?: "download failed"), Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }.start()
+                }
             }
         }
         dialog.show()
@@ -1202,9 +1206,7 @@ class MainActivity : Activity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 if (dialog.isShowing) {
                     loaded.getOrNull()?.let { preview.setImageBitmap(it) }
-                        ?: preview.setImageDrawable(null).also {
-                            Toast.makeText(this, "Wallpaper preview could not be loaded. Check your internet connection.", Toast.LENGTH_LONG).show()
-                        }
+                        ?: run { Toast.makeText(this, "Wallpaper preview could not be loaded. Check your internet connection.", Toast.LENGTH_LONG).show() }
                 }
             }
         }.start()
@@ -1276,27 +1278,33 @@ class MainActivity : Activity() {
                         wallpaperUri?.takeIf { it != uri }?.let { previousUri ->
                             runCatching { contentResolver.releasePersistableUriPermission(previousUri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
                         }
-                        // Apply the selected image to Android's real Home-screen wallpaper,
-                        // not only to the launcher preview. Keep the launcher background in sync.
-                        val appliedToPhone = runCatching {
-                            contentResolver.openInputStream(uri)?.use { input ->
-                                WallpaperManager.getInstance(this).setStream(
-                                    input,
-                                    null,
-                                    true,
-                                    WallpaperManager.FLAG_SYSTEM
-                                )
-                            } ?: error("Selected image could not be opened")
-                            true
-                        }.getOrDefault(false)
-                        wallpaperUri = uri
-                        prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
-                        showHome()
-                        Toast.makeText(
-                            this,
-                            if (appliedToPhone) "Phone Home wallpaper applied" else "Saved in AS Theme Studio, but Android could not apply the system wallpaper",
-                            Toast.LENGTH_LONG
-                        ).show()
+                        showWallpaperTargetDialog { wallpaperFlags ->
+                            Thread {
+                                val applied = runCatching {
+                                    contentResolver.openInputStream(uri)?.use { input ->
+                                        WallpaperManager.getInstance(this).setStream(input, null, true, wallpaperFlags)
+                                    } ?: error("Selected image could not be opened")
+                                }
+                                runOnUiThread {
+                                    if (isFinishing || isDestroyed) return@runOnUiThread
+                                    applied.onSuccess {
+                                        if ((wallpaperFlags and WallpaperManager.FLAG_SYSTEM) != 0) {
+                                            wallpaperUri = uri
+                                            prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
+                                            showHome()
+                                        }
+                                        val targetName = when (wallpaperFlags) {
+                                            WallpaperManager.FLAG_SYSTEM -> "Home screen"
+                                            WallpaperManager.FLAG_LOCK -> "Lock screen"
+                                            else -> "Home and Lock screens"
+                                        }
+                                        Toast.makeText(this, "$targetName wallpaper applied", Toast.LENGTH_LONG).show()
+                                    }.onFailure { error ->
+                                        Toast.makeText(this, "Could not apply wallpaper: " + (error.message ?: "Android rejected the image"), Toast.LENGTH_LONG).show()
+                                    }
+                                }
+                            }.start()
+                        }
                     } else {
                         runCatching { contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
                         Toast.makeText(this, "Could not keep access to this image. Please choose it again from a supported file picker.", Toast.LENGTH_LONG).show()
