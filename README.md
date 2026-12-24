@@ -3,7 +3,9 @@
 Android home-screen customization launcher by AS GLOBAL.
 
 ## Implemented development features
-- Main launcher screen now prioritizes the clock/status preview, home-page favourites, folders and hosted widgets; customization controls are grouped on a separate Customize your phone screen instead of filling the launcher home with settings cards.
+- Launcher-first Home screen: the introductory product headline and theme-preview labels have been removed; the live clock, device status, home-page shortcuts, folders and hosted widgets are presented as the phone Home experience.
+- In-app update checker queries the latest GitHub Release, compares its tag with the installed version, and downloads an attached APK through Android Download Manager. Users open the completed-download notification to continue Android's normal update/install confirmation. Updating the same application ID preserves app data and settings.
+- Updates are distributed through GitHub Releases. Publish each new APK as a release asset (with a version tag such as v1.5.0) for the in-app checker to find it.
 - Wallpaper discovery gallery with curated Nature, Ocean, Space, Abstract, City, Cars, Bikes, Animals, Architecture, Anime, Cute, Fashion, Gaming, Sports, Flowers and Minimal categories, searchable titles/categories, full-image previews, saved favourites and download/apply flow. Gallery images are fetched over the internet; a device photo picker remains available as an offline alternative.
 - Wallpaper gallery preview bitmaps are kept in a bounded 12 MB in-memory cache to reduce repeated downloads and decoding when users change categories, search, or revisit previews. Gallery category/search results now show an empty-state message when no wallpapers match, and failed preview loads display a clear connection/error message. Downloaded files are checked for valid image dimensions before applying; Android wallpaper application is attempted from the temporary download before replacing the previously saved image.
 - Seven preset themes: Midnight Gold, Ocean Blue, Emerald Night, Blossom Pink, Lavender Dream, Rose Gold and Sakura.
@@ -116,7 +118,7 @@ Application ID: `com.asglobal.themestudio`
 - [ ] Test on a second Android version/device where possible and fix any device-specific issues.
 - [ ] Confirm the final version name, release notes and APK distribution page before public release.
 
-Current source version: 1.3.0. This version label does not indicate that an APK has been built or tested.
+Current source version: 1.4.0. This version label does not indicate that an APK has been built or tested.
 
 ### Missing or stale app shortcuts
 The app drawer and Home screen now show a clear recovery message if saved app entries become unavailable (for example, after an app is uninstalled or its icon cannot be loaded), instead of leaving an empty grid.
