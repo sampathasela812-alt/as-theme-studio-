@@ -69,6 +69,12 @@ class MainActivity : Activity() {
     private val galleryBitmapCache = object : android.util.LruCache<String, android.graphics.Bitmap>(12 * 1024) {
         override fun sizeOf(key: String, value: android.graphics.Bitmap): Int = (value.byteCount / 1024).coerceAtLeast(1)
     }
+    // Keep wallpaper downloads bounded so rapid category/search changes cannot spawn unlimited threads.
+    private val galleryExecutor = java.util.concurrent.ThreadPoolExecutor(
+        2, 2, 0L, java.util.concurrent.TimeUnit.MILLISECONDS,
+        java.util.concurrent.ArrayBlockingQueue(24),
+        java.util.concurrent.ThreadPoolExecutor.DiscardOldestPolicy()
+    )
     private var loadedIconPackPackage: String? = null
     private var iconPackMap: Map<String, String> = emptyMap()
 
@@ -92,6 +98,11 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         runCatching { appWidgetHost.startListening() }
+    }
+
+    override fun onDestroy() {
+        galleryExecutor.shutdownNow()
+        super.onDestroy()
     }
 
     override fun onPause() {
@@ -968,10 +979,18 @@ class MainActivity : Activity() {
                 tile.addView(actions)
                 list.addView(tile)
                 list.addView(gap(10))
-                Thread {
-                    runCatching { loadGalleryBitmap(item.imageUrl, 620, 900) }
-                        .getOrNull()?.let { bitmap -> runOnUiThread { if (image.isAttachedToWindow) image.setImageBitmap(bitmap) } }
-                }.start()
+                runCatching {
+                    galleryExecutor.execute {
+                        runCatching { loadGalleryBitmap(item.imageUrl, 620, 900) }
+                            .getOrNull()?.let { bitmap ->
+                                runOnUiThread {
+                                    if (!isFinishing && !isDestroyed && image.isAttachedToWindow) {
+                                        image.setImageBitmap(bitmap)
+                                    }
+                                }
+                            }
+                    }
+                }
             }
         }
         val categoryRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
