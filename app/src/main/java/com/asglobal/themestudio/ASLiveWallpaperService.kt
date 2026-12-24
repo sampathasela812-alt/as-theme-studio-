@@ -94,8 +94,9 @@ class ASLiveWallpaperService : WallpaperService() {
             } catch (_: RuntimeException) {
                 // Android may revoke the wallpaper surface while switching screens.
             } finally {
-                if (canvas != null) {
-                    runCatching { holder.unlockCanvasAndPost(canvas) }
+                val lockedCanvas = canvas
+                if (lockedCanvas != null) {
+                    runCatching { holder.unlockCanvasAndPost(lockedCanvas) }
                 }
             }
         }
