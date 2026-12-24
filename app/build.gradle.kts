@@ -20,8 +20,8 @@ android {
         applicationId = "com.asglobal.themestudio"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.4.0"
+        versionCode = 5
+        versionName = "1.5.0"
     }
 
     buildFeatures {
