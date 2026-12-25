@@ -2777,15 +2777,17 @@ class MainActivity : Activity() {
         }
         // Uninstalled apps can remain in saved favourites. Offer a safe cleanup
         // without silently changing the user's home-screen layout.
-        if (renderedCount != favourites.size) {
+        val unavailablePackages = favourites.filter { packageName ->
+            runCatching { packageManager.getApplicationInfo(packageName, 0) }.isFailure
+        }
+        if (unavailablePackages.isNotEmpty()) {
             parent.addView(gap(6))
             parent.addView(card(
                 "Clean unavailable shortcuts",
-                "Remove ${favourites.size - renderedCount} app shortcut(s) that are no longer available"
+                "Remove ${unavailablePackages.size} app shortcut(s) that are no longer installed"
             ) {
                 val available = favouritePackages().filter { packageName ->
-                    runCatching { packageManager.getApplicationInfo(packageName, 0) }.isSuccess &&
-                        runCatching { iconForPackage(packageName) }.isSuccess
+                    runCatching { packageManager.getApplicationInfo(packageName, 0) }.isSuccess
                 }
                 savePageFavourites(available)
                 if (currentHomePage == 0) {
