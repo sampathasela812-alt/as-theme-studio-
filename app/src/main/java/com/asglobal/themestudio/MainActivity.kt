@@ -2104,7 +2104,7 @@ class MainActivity : Activity() {
                     showHome()
                 }.show()
         })
-        setContentView(root)
+        setScrollablePage(root)
     }
 
     private fun showAppActions(packageName: String) {
