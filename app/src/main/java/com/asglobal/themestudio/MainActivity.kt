@@ -951,26 +951,22 @@ class MainActivity : Activity() {
                 }
             }
         }
-        categories.forEach { category ->
-            categoryRow.addView(Button(this).apply {
-                text = category
-                setTextColor(if (selectedCategory == category) Color.WHITE else Color.LTGRAY)
-                background = rounded(if (selectedCategory == category) Color.rgb(103, 64, 177) else theme.panel, 18)
-                setOnClickListener {
-                    selectedCategory = category
-                    categoryRow.removeAllViews()
-                    categories.forEach { value ->
-                        categoryRow.addView(Button(this@MainActivity).apply {
-                            text = value
-                            setTextColor(if (selectedCategory == value) Color.WHITE else Color.LTGRAY)
-                            background = rounded(if (selectedCategory == value) Color.rgb(103, 64, 177) else theme.panel, 18)
-                            setOnClickListener { selectedCategory = value; render(); showThemes() }
-                        })
+        fun renderCategoryButtons() {
+            categoryRow.removeAllViews()
+            categories.forEach { value ->
+                categoryRow.addView(Button(this).apply {
+                    text = value
+                    setTextColor(if (selectedCategory == value) Color.WHITE else Color.LTGRAY)
+                    background = rounded(if (selectedCategory == value) Color.rgb(103, 64, 177) else theme.panel, 18)
+                    setOnClickListener {
+                        selectedCategory = value
+                        renderCategoryButtons()
+                        render()
                     }
-                    render()
-                }
-            })
+                })
+            }
         }
+        renderCategoryButtons()
         search.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
