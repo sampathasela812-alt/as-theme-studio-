@@ -1491,9 +1491,9 @@ class MainActivity : Activity() {
                         true
                     }.getOrDefault(false)
                     if (persisted) {
-                        wallpaperUri?.takeIf { it != uri }?.let { previousUri ->
-                            runCatching { contentResolver.releasePersistableUriPermission(previousUri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-                        }
+                        // Keep the currently applied wallpaper permission until the new
+                        // image is successfully applied. Cancelling the target dialog or
+                        // a failed wallpaper write must not break the existing home screen.
                         showWallpaperTargetDialog { wallpaperFlags ->
                             Thread {
                                 val applied = runCatching {
@@ -1505,6 +1505,9 @@ class MainActivity : Activity() {
                                     if (isFinishing || isDestroyed) return@runOnUiThread
                                     applied.onSuccess {
                                         if ((wallpaperFlags and WallpaperManager.FLAG_SYSTEM) != 0) {
+                                            wallpaperUri?.takeIf { it != uri }?.let { previousUri ->
+                                                runCatching { contentResolver.releasePersistableUriPermission(previousUri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+                                            }
                                             wallpaperUri = uri
                                             prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
                                             showHome()
