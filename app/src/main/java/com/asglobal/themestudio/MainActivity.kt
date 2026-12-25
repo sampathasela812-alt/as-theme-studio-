@@ -2943,35 +2943,72 @@ class MainActivity : Activity() {
 
     private fun showIconPackSettings() {
         val root = pageRoot()
-        root.addView(header("Icon packs"))
-        root.addView(gap(10))
-        root.addView(label("Apply compatible icon packs installed on your phone. Packs using the Nova Launcher appfilter.xml format are supported; apps without a matching icon keep their original icon.", 13f, Color.LTGRAY))
+        root.addView(header("Icon styles"))
+        root.addView(gap(6))
+        root.addView(label("Give your app icons a fresh new look.", 13f, Color.LTGRAY))
         root.addView(gap(14))
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(18))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(117, 48, 142), Color.rgb(36, 35, 91))).apply { cornerRadius = dp(22).toFloat() }
+        }
+        hero.addView(label("◈  ✦  ◉  ▣", 28f, Color.WHITE, true))
+        hero.addView(gap(8))
+        hero.addView(label("Icon packs made for your style", 20f, Color.WHITE, true))
+        hero.addView(label("Compatible icon packs installed on your device are listed below.", 12f, Color.rgb(231, 221, 245)))
+        root.addView(hero); root.addView(gap(16))
         val selected = prefs.getString("selected_icon_pack", "").orEmpty()
-        root.addView(card("System app icons", if (selected.isBlank()) "✓ Currently selected" else "Use original icons") {
-            prefs.edit().remove("selected_icon_pack").apply()
-            loadedIconPackPackage = null
-            iconPackMap = emptyMap()
-            showHome()
-        })
-        root.addView(gap(8))
+        root.addView(section("YOUR ICON PACKS")); root.addView(gap(8))
         val packs = iconPackCandidates()
+        val original = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(14), dp(14), dp(14)); background = rounded(theme.panel, 17)
+            isClickable = true; isFocusable = true
+            setOnClickListener {
+                prefs.edit().remove("selected_icon_pack").apply()
+                loadedIconPackPackage = null; iconPackMap = emptyMap()
+                Toast.makeText(this@MainActivity, "Original icon style selected", Toast.LENGTH_SHORT).show()
+                showIconPackSettings()
+            }
+        }
+        original.addView(label("◉", 27f, Color.rgb(205, 177, 255), true))
+        val originalText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0) }
+        originalText.addView(label("Original app icons", 15f, Color.WHITE, true))
+        originalText.addView(label(if (selected.isBlank()) "Currently selected" else "Use the phone’s original icons", 11f, Color.LTGRAY))
+        original.addView(originalText, LinearLayout.LayoutParams(0, -2, 1f))
+        original.addView(label(if (selected.isBlank()) "✓" else "Select", 12f, Color.rgb(255, 207, 122), true))
+        root.addView(original); root.addView(gap(8))
         if (packs.isEmpty()) {
-            root.addView(label("No compatible icon packs were found. Install an icon pack that supports Nova Launcher, then return here.", 13f, Color.LTGRAY))
+            root.addView(card("No compatible icon packs found", "Install an icon pack that supports Nova Launcher or ADW, then return here. Icon packs require a compatible launcher to change the icons on your Home screen.") {})
         } else {
             packs.forEach { (packageName, title) ->
-                root.addView(card(title, if (selected == packageName) "✓ Selected" else "Apply this icon pack") {
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(12), dp(12), dp(12), dp(12)); background = rounded(theme.panel, 16)
+                }
+                val icon = ImageView(this).apply {
+                    setImageDrawable(runCatching { packageManager.getApplicationIcon(packageName) }.getOrNull())
+                    background = rounded(Color.rgb(48, 43, 80), 14)
+                    layoutParams = LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(12) }
+                }
+                row.addView(icon)
+                val textBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                textBox.addView(label(title, 14f, Color.WHITE, true))
+                textBox.addView(label(packageName, 10f, Color.LTGRAY))
+                row.addView(textBox, LinearLayout.LayoutParams(0, -2, 1f))
+                row.addView(label(if (selected == packageName) "✓ Selected" else "Available", 11f, Color.rgb(205, 177, 255), true))
+                row.setOnClickListener {
                     prefs.edit().putString("selected_icon_pack", packageName).apply()
-                    loadedIconPackPackage = null
-                    iconPackMap = emptyMap()
-                    showHome()
-                    Toast.makeText(this, "Icon pack applied where matching icons are available", Toast.LENGTH_LONG).show()
-                })
-                root.addView(gap(8))
+                    loadedIconPackPackage = null; iconPackMap = emptyMap()
+                    Toast.makeText(this, "Icon pack saved. A compatible launcher is needed to display it on your Home screen.", Toast.LENGTH_LONG).show()
+                    showIconPackSettings()
+                }
+                row.isClickable = true; row.isFocusable = true
+                root.addView(row); root.addView(gap(8))
             }
         }
         root.addView(gap(10))
-        root.addView(card("Back to home", "Return to AS Theme Studio") { showHome() })
+        root.addView(card("Back to discover", "Return to AS Theme Studio") { showCustomize() })
         setContentView(root)
     }
 
