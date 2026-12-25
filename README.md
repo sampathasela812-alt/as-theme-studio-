@@ -1,10 +1,16 @@
 # AS Theme Studio
 
-Android home-screen customization launcher by AS GLOBAL.
+A premium Android personalization discovery app by AS GLOBAL. Explore curated themes, wallpapers, widgets and compatible icon packs in one place. AS Theme Studio is a companion customization catalogue, not a replacement Android Home launcher.
 
-## Implemented development features
-- Launcher-first Home screen: the introductory product headline and theme-preview labels have been removed; the live clock, device status, home-page shortcuts, folders and hosted widgets are presented as the phone Home experience.
-- Fixed bottom launcher dock keeps All apps, Wallpapers and Customize available without scrolling; default-launcher setup and switch-back controls are in Customize.
+## Current app experience
+- Premium discovery home with a featured wallpaper, theme and wallpaper collections, widget discovery and icon-pack catalogue.
+- Bottom navigation for Home, Themes, Wallpapers, Widgets and Icons.
+- Theme catalogue with 90 coordinated presets, category filters, search and paired wallpaper previews.
+- Wallpaper gallery with visual two-column cards, category filters, search, favourites, full-image preview and wallpaper apply flow.
+- Widget catalogue discovers providers installed on the device and explains that adding widgets requires a compatible phone launcher.
+- Icon-pack catalogue discovers supported Nova / ADW format packs and explains launcher compatibility; original icons remain available.
+
+## Additional implemented capabilities
 - In-app update checker queries the latest GitHub Release, compares its tag with the installed version, and downloads an attached APK through Android Download Manager. Repeated taps while a check is already running are ignored with a clear message, preventing duplicate concurrent release requests. Before downloading, Android 8+ devices are guided to enable the per-app install permission if it is not already granted. Users open the completed-download notification to continue Android's normal update/install confirmation. Updating the same application ID with the same signing certificate preserves app data and settings.
 - Updates are distributed through GitHub Releases. Publish each new APK as a release asset (with a version tag such as v1.5.0) for the in-app checker to find it.
 - Wallpaper discovery gallery with curated Nature, Ocean, Space, Abstract, City, Cars, Bikes, Animals, Architecture, Anime, Cute, Fashion, Gaming, Sports, Flowers and Minimal categories, searchable titles/categories, full-image previews, saved favourites and download/apply flow. Gallery images are fetched over the internet; a device photo picker remains available as an offline alternative.
