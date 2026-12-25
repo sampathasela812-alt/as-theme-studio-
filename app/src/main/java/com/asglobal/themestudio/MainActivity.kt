@@ -2425,10 +2425,25 @@ class MainActivity : Activity() {
                         else -> Gravity.CENTER_HORIZONTAL
                     }
                 })
-            }.onFailure {
-                savedIds.remove(rawId)
-                clearWidgetPreferences(rawId)
-                runCatching { appWidgetHost.deleteAppWidgetId(id) }
+            }.onFailure { error ->
+                // A provider can temporarily fail while creating its RemoteViews.
+                // Keep the valid host ID and layout preferences so a transient error
+                // does not permanently remove the user's widget from the launcher.
+                val fallback = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(14), dp(12), dp(14), dp(12))
+                    background = rounded(theme.panel)
+                    addView(label(info.loadLabel(packageManager).toString(), 13f, theme.accent, true))
+                    addView(gap(6))
+                    addView(label("This widget is temporarily unavailable. Your widget settings are saved.", 12f, Color.LTGRAY))
+                    addView(Button(this@MainActivity).apply {
+                        text = "Try again"
+                        setOnClickListener { showHome() }
+                    })
+                }
+                widgetContainer.addView(fallback, LinearLayout.LayoutParams(
+                    widgetWidthPx(id), ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(10) })
             }
         }
         if (savedIds != widgetIds()) {
