@@ -643,48 +643,116 @@ class MainActivity : Activity() {
     }
     private fun showCustomize() {
         val root = pageRoot()
-        root.addView(header("Customize your phone"))
-        root.addView(gap(12))
-        root.addView(label("Personalize the Home screen, wallpaper, icons and visual style.", 13f, Color.LTGRAY))
-        root.addView(gap(16))
-        root.addView(card("⬆  Check for updates", "Download and install new versions without uninstalling") { checkForUpdates() })
-        root.addView(gap(8))
-        root.addView(card("🎨  Themes", "Choose a color style for your Home screen") { showThemes() })
-        root.addView(gap(8))
-        root.addView(card("▧  Wallpaper gallery", "Browse curated 4K-style wallpapers and choose a phone image") { showWallpaperGallery() })
-        root.addView(gap(8))
-        root.addView(card("▧  Choose from device", "Apply an image already saved on your phone") { chooseWallpaper() })
-        root.addView(gap(8))
-        root.addView(card("☼  Wallpaper visibility", "Adjust the launcher wallpaper brightness") { showWallpaperSettings() })
-        root.addView(gap(8))
-        root.addView(card("🕒  Clock & decorations", "Choose clock style, color and decorations") { showClockSettings() })
-        root.addView(gap(8))
-        root.addView(card("Aa  Text appearance", "Choose modern, rounded, serif or condensed text") { showTextStyleSettings() })
-        root.addView(gap(8))
-        root.addView(card("🔋  Battery & connection panel", "Change the status panel appearance") { showDeviceStatusSettings() })
-        root.addView(gap(8))
-        root.addView(card("🎭  Icon packs", "Apply compatible icon packs installed on your phone") { showIconPackSettings() })
-        root.addView(gap(8))
-        root.addView(card("✧  Icon shape and frame", "Choose icon shapes and visual frames") { showIconShapes() })
-        root.addView(gap(8))
-        root.addView(card("▦  Home layout", "Adjust app grid columns, icon size and labels") { showLayoutSettings() })
-        root.addView(gap(8))
-        root.addView(card("▤  App drawer layout", "Choose columns, icon sizes and app sorting") { showDrawerSettings() })
-        root.addView(gap(8))
-        root.addView(card("✦  Custom colors", "Create your own accent color") { showCustomColors() })
-        root.addView(gap(8))
-        root.addView(card("🌌  Live wallpaper", "Open Android's live wallpaper chooser") { openLiveWallpaperChooser() })
-        root.addView(gap(8))
-        root.addView(card("⚙  Set as default Home app", "Choose AS Theme Studio as your phone launcher") { openHomeSettings() })
-        root.addView(gap(8))
-        root.addView(card("↩  Switch to original Home app", "Open Android Home settings to choose another launcher") { openHomeSettings() })
-        root.addView(gap(8))
-        root.addView(card("💾  Backup & restore", "Save or restore your theme and layout settings") { showBackupOptions() })
-        root.addView(gap(8))
-        root.addView(card("ⓘ  Help & about", "Learn about launcher setup and Android limitations") { showAbout() })
-        root.addView(gap(12))
-        root.addView(card("Back to Home screen", "Return to your customized phone Home") { showHome() })
+        root.addView(header("Discover & customize"))
+        root.addView(gap(10))
+
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            clipToPadding = false
+        }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(4), 0, dp(18))
+        }
+
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(22), dp(20), dp(22))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(45, 20, 88), Color.rgb(20, 45, 100), theme.panel)
+            ).apply { cornerRadius = dp(24).toFloat() }
+        }
+        hero.addView(label("MAKE YOUR PHONE YOURS", 11f, Color.rgb(211, 184, 255), true))
+        hero.addView(gap(8))
+        hero.addView(label("Your style. Your screen.", 25f, Color.WHITE, true))
+        hero.addView(gap(5))
+        hero.addView(label("Explore themes, wallpapers, widgets and icons in one place.", 13f, Color.LTGRAY))
+        hero.addView(gap(14))
+        val exploreButton = Button(this).apply {
+            text = "Explore themes  →"
+            setTextColor(Color.WHITE)
+            background = rounded(Color.rgb(119, 73, 220), 18)
+            setOnClickListener { showThemes() }
+        }
+        hero.addView(exploreButton, LinearLayout.LayoutParams(-1, dp(48)))
+        content.addView(hero)
+        content.addView(gap(20))
+
+        content.addView(section("DISCOVER"))
+        content.addView(gap(10))
+        fun featureTile(symbol: String, title: String, subtitle: String, action: () -> Unit): View =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(15), dp(15), dp(12), dp(15))
+                minimumHeight = dp(116)
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(Color.rgb(37, 35, 83), theme.panel)
+                ).apply {
+                    cornerRadius = dp(20).toFloat()
+                    setStroke(dp(1), Color.rgb(83, 71, 145))
+                }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { action() }
+                addView(label(symbol, 27f, Color.rgb(202, 170, 255), true))
+                addView(gap(7))
+                addView(label(title, 15f, Color.WHITE, true))
+                addView(gap(3))
+                addView(label(subtitle, 11f, Color.LTGRAY))
+            }
+
+        fun featureRow(left: View, right: View) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.TOP
+            }
+            row.addView(left, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(7) })
+            row.addView(right, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(7) })
+            content.addView(row)
+            content.addView(gap(12))
+        }
+
+        featureRow(
+            featureTile("✦", "Themes", "Colorful styles", { showThemes() }),
+            featureTile("▧", "Wallpapers", "HD backgrounds", { showWallpaperGallery() })
+        )
+        featureRow(
+            featureTile("▦", "Widgets", "Clock & more", { showHome() }),
+            featureTile("◈", "Icons", "Icon packs & shapes", { showIconPackSettings() })
+        )
+
+        content.addView(gap(8))
+        content.addView(section("QUICK PERSONALIZATION"))
+        content.addView(gap(10))
+        content.addView(card("🖼  Choose your own wallpaper", "Use a photo saved on your phone") { chooseWallpaper() })
+        content.addView(gap(8))
+        content.addView(card("🕒  Clock & widgets", "Personalize your home screen clock and add widgets") { showClockSettings() })
+        content.addView(gap(8))
+        content.addView(card("✧  Icon shape and frame", "Choose rounded, soft and neon-style icon frames") { showIconShapes() })
+        content.addView(gap(8))
+        content.addView(card("🎨  Colors & appearance", "Adjust accent colors, text and wallpaper visibility") { showCustomColors() })
+        content.addView(gap(20))
+
+        content.addView(section("APP & SETTINGS"))
+        content.addView(gap(10))
+        content.addView(card("⬆  Check for updates", "Get the latest AS Theme Studio version") { checkForUpdates() })
+        content.addView(gap(8))
+        content.addView(card("⚙  Set as default Home app", "Use AS Theme Studio as your phone launcher") { openHomeSettings() })
+        content.addView(gap(8))
+        content.addView(card("💾  Backup & restore", "Save or restore your theme and layout settings") { showBackupOptions() })
+        content.addView(gap(8))
+        content.addView(card("ⓘ  Help & about", "Learn about launcher setup and app features") { showAbout() })
+        content.addView(gap(12))
+        content.addView(card("Back to Home screen", "Return to your customized phone Home") { showHome() })
+
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
+        window.statusBarColor = theme.background
+        window.navigationBarColor = theme.background
     }
 
     private fun buildDeviceStatusPanel(): View {
