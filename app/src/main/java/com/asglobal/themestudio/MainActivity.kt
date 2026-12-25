@@ -581,22 +581,51 @@ class MainActivity : Activity() {
 
     private fun showWidgetsCatalog() {
         val root = pageRoot()
-        root.addView(header("Widget collection")); root.addView(gap(8))
-        root.addView(label("Discover clock, calendar, weather and battery widgets available from apps installed on your phone.", 13f, Color.LTGRAY))
+        root.addView(header("Widgets"))
+        root.addView(gap(6))
+        root.addView(label("Small details that make your screen feel special.", 13f, Color.LTGRAY))
         root.addView(gap(14))
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(18))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(27, 101, 119), Color.rgb(16, 37, 76))).apply { cornerRadius = dp(22).toFloat() }
+        }
+        hero.addView(label("▦", 34f, Color.WHITE, true))
+        hero.addView(gap(8))
+        hero.addView(label("Your widgets, your way", 21f, Color.WHITE, true))
+        hero.addView(label("Browse widgets supplied by apps already installed on your phone.", 12f, Color.rgb(220, 231, 245)))
+        root.addView(hero); root.addView(gap(16))
+        root.addView(section("AVAILABLE ON THIS DEVICE")); root.addView(gap(8))
         val providers = runCatching { AppWidgetManager.getInstance(this).installedProviders }.getOrDefault(emptyList())
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         if (providers.isEmpty()) {
-            list.addView(card("No widgets found", "Install apps that provide Android home-screen widgets, then check again.") {})
+            list.addView(card("No widgets found yet", "Apps that provide Android widgets will appear here after installation.") {})
         } else {
             providers.sortedBy { runCatching { it.loadLabel(packageManager).toString().lowercase() }.getOrDefault("") }.forEach { provider ->
                 val title = runCatching { provider.loadLabel(packageManager).toString() }.getOrDefault(provider.provider.packageName)
-                list.addView(card(title, "Provided by ${provider.provider.packageName}. Add it using a compatible phone launcher.") {})
-                list.addView(gap(8))
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(12), dp(12), dp(12), dp(12)); background = rounded(theme.panel, 16)
+                }
+                val appIcon = runCatching { packageManager.getApplicationIcon(provider.provider.packageName) }.getOrNull()
+                val icon = ImageView(this).apply {
+                    appIcon?.let { setImageDrawable(it) }
+                    background = rounded(Color.rgb(47, 52, 83), 14)
+                    layoutParams = LinearLayout.LayoutParams(dp(46), dp(46)).apply { marginEnd = dp(12) }
+                }
+                row.addView(icon)
+                val textBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                textBox.addView(label(title, 14f, Color.WHITE, true))
+                textBox.addView(label(provider.provider.packageName, 10f, Color.LTGRAY))
+                row.addView(textBox, LinearLayout.LayoutParams(0, -2, 1f))
+                row.addView(label("✓", 18f, Color.rgb(120, 220, 175), true))
+                list.addView(row); list.addView(gap(8))
             }
         }
         val scroll = ScrollView(this); scroll.addView(list)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(card("How to add a widget", "Use your phone launcher’s widget picker. This app helps you discover compatible widget providers.") {})
+        root.addView(gap(8))
         root.addView(card("Back to discover", "Return to AS Theme Studio") { showCustomize() })
         setContentView(root)
     }
