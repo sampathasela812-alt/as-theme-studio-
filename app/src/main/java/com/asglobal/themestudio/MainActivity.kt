@@ -270,6 +270,15 @@ class MainActivity : Activity() {
         layoutParams = LinearLayout.LayoutParams(1, dp(height))
     }
 
+    private fun setScrollablePage(content: LinearLayout) {
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            clipToPadding = false
+            addView(content)
+        }
+        setContentView(scroll)
+    }
+
     private fun pageRoot(): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         val horizontal = dp(20)
@@ -943,7 +952,7 @@ class MainActivity : Activity() {
         })
         root.addView(gap(10))
         root.addView(card("Apply and return", "Show your selected battery and network panel") { showHome() })
-        setContentView(root)
+        setScrollablePage(root)
     }
 
     private fun showTextStyleSettings() {
@@ -966,7 +975,7 @@ class MainActivity : Activity() {
         }
         root.addView(gap(10))
         root.addView(card("Apply and return", "Refresh labels and clock with the selected font") { showHome() })
-        setContentView(root)
+        setScrollablePage(root)
     }
 
     private fun showClockSettings() {
@@ -1014,7 +1023,7 @@ class MainActivity : Activity() {
         }
         root.addView(gap(10))
         root.addView(card("Apply and return", "Show your selected clock design on the home screen") { showHome() })
-        setContentView(root)
+        setScrollablePage(root)
     }
 
     private fun showWallpaperSettings() {
@@ -1041,7 +1050,7 @@ class MainActivity : Activity() {
         }
         root.addView(gap(8))
         root.addView(card("Apply and return", "Refresh the home screen with this wallpaper setting") { showHome() })
-        setContentView(root)
+        setScrollablePage(root)
     }
 
     private fun showAbout() {
@@ -2886,7 +2895,7 @@ class MainActivity : Activity() {
         })
         root.addView(gap(12))
         root.addView(card("Apply and return", "Save the app drawer layout") { showHome() })
-        setContentView(root)
+        setScrollablePage(root)
     }
 
     private fun showLayoutSettings() {
@@ -2934,7 +2943,7 @@ class MainActivity : Activity() {
         }
         root.addView(gap(6))
         root.addView(card("Apply and return", "Save layout preferences and refresh the home screen") { showHome() })
-        setContentView(root)
+        setScrollablePage(root)
     }
 
     // Supports icon packs that publish the common Nova Launcher appfilter.xml format.
@@ -3093,7 +3102,7 @@ class MainActivity : Activity() {
         }
         root.addView(gap(10))
         root.addView(card("Apply and return", "Use the selected icon style on home and All apps") { showHome() })
-        setContentView(root)
+        setScrollablePage(root)
     }
 
     private fun showCustomColors() {
@@ -3126,7 +3135,7 @@ class MainActivity : Activity() {
             })
             root.addView(gap(8))
         }
-        setContentView(root)
+        setScrollablePage(root)
     }
 
     private fun openLiveWallpaperChooser() {
