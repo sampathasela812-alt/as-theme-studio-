@@ -1331,7 +1331,7 @@ class MainActivity : Activity() {
         onSelected: (Int) -> Unit
     ) {
         val choices = arrayOf("Home screen", "Lock screen", "Both screens")
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setTitle("Where do you want the wallpaper?")
             .setItems(choices) { _, which ->
                 val flags = when (which) {
@@ -1341,8 +1341,18 @@ class MainActivity : Activity() {
                 }
                 onSelected(flags)
             }
-            .setNegativeButton("Cancel") { _, _ -> onCancelled?.invoke() }
-            .show()
+            .setNegativeButton("Cancel", null)
+            .create()
+        // Handle both the Cancel button and Back/outside dismissal so a temporary
+        // document permission is not left behind when the user abandons selection.
+        dialog.setOnCancelListener { onCancelled?.invoke() }
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener {
+                dialog.dismiss()
+                onCancelled?.invoke()
+            }
+        }
+        dialog.show()
     }
 
     private fun previewGalleryWallpaper(item: GalleryWallpaper) {
