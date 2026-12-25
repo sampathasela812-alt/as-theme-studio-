@@ -1130,119 +1130,116 @@ class MainActivity : Activity() {
 
     private fun showWallpaperGallery() {
         val root = pageRoot()
-        root.addView(header("Wallpaper gallery"))
-        root.addView(gap(8))
-        root.addView(label("Explore curated wallpapers. Select an image to preview and apply it to your phone.", 13f, Color.LTGRAY))
-        root.addView(gap(14))
-        root.addView(card("＋  Choose a photo from your phone", "Use an image saved on this device") { chooseWallpaper() })
-        root.addView(gap(16))
-        root.addView(section("Explore categories"))
-        root.addView(gap(8))
-        val categories = listOf("All", "Favorites", "Nature", "Ocean", "Space", "Abstract", "City", "Cars", "Bikes", "Animals", "Architecture", "Anime", "Cute", "Fashion", "Gaming", "Sports", "Flowers", "Minimal")
-        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        var selectedCategory = "All"
-        var searchText = ""
-        fun render() {
-            list.removeAllViews()
-            val savedFavorites = prefs.getStringSet("wallpaper_favorites", emptySet())?.toSet() ?: emptySet()
-            val filteredWallpapers = galleryWallpapers.filter { item ->
-                (selectedCategory == "All" ||
-                    (selectedCategory == "Favorites" && savedFavorites.contains(item.title)) ||
-                    item.category == selectedCategory) &&
-                    (searchText.isBlank() || item.title.contains(searchText, true) || item.category.contains(searchText, true))
-            }
-            if (filteredWallpapers.isEmpty()) {
-                list.addView(label(
-                    if (selectedCategory == "Favorites") "No saved wallpapers yet" else "No wallpapers found",
-                    13f, Color.LTGRAY
-                ).apply { gravity = Gravity.CENTER; setPadding(dp(16), dp(28), dp(16), dp(28)) })
-                return
-            }
-            filteredWallpapers.forEach { item ->
-                val tile = LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    setPadding(dp(10), dp(10), dp(10), dp(10))
-                    background = rounded(theme.panel, 18)
-                }
-                val image = ImageView(this).apply {
-                    layoutParams = LinearLayout.LayoutParams(-1, dp(190))
-                    scaleType = ImageView.ScaleType.CENTER_CROP
-                    setBackgroundColor(Color.rgb(35, 42, 55))
-                    contentDescription = item.title
-                }
-                tile.addView(image)
-                tile.addView(gap(7))
-                tile.addView(label(item.title, 15f, Color.WHITE, true))
-                tile.addView(label(item.category, 11f, theme.accent))
-                val actions = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                }
-                actions.addView(Button(this).apply {
-                    text = "Preview"
-                    setOnClickListener { previewGalleryWallpaper(item) }
-                }, LinearLayout.LayoutParams(0, -2, 1f))
-                actions.addView(Button(this).apply {
-                    text = if (savedFavorites.contains(item.title)) "♥ Saved" else "♡ Save"
-                    setOnClickListener {
-                        val updated = prefs.getStringSet("wallpaper_favorites", emptySet())?.toMutableSet() ?: mutableSetOf()
-                        if (!updated.add(item.title)) updated.remove(item.title)
-                        prefs.edit().putStringSet("wallpaper_favorites", updated).apply()
-                        render()
-                    }
-                })
-                tile.addView(actions)
-                list.addView(tile)
-                list.addView(gap(10))
-                if (galleryLoadsInFlight.add(item.imageUrl)) {
-                    try {
-                        galleryExecutor.execute {
-                            try {
-                                runCatching { loadGalleryBitmap(item.imageUrl, 620, 900) }
-                                    .getOrNull()?.let { bitmap ->
-                                        runOnUiThread {
-                                            if (!isFinishing && !isDestroyed && image.isAttachedToWindow) {
-                                                image.setImageBitmap(bitmap)
-                                            }
-                                        }
-                                    }
-                            } finally {
-                                galleryLoadsInFlight.remove(item.imageUrl)
-                            }
-                        }
-                    } catch (_: java.util.concurrent.RejectedExecutionException) {
-                        // The bounded queue is full; allow a later gallery render to retry.
-                        galleryLoadsInFlight.remove(item.imageUrl)
-                    }
-                }
-            }
-        }
-        val categoryRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        categories.forEach { category ->
-            categoryRow.addView(Button(this).apply {
-                text = category
-                setOnClickListener { selectedCategory = category; render() }
-            })
-        }
+        root.addView(header("Wallpapers"))
+        root.addView(gap(6))
+        root.addView(label("Beautiful backgrounds to match every mood.", 13f, Color.LTGRAY))
+        root.addView(gap(12))
+        root.addView(card("＋  Choose from your phone", "Use one of your own photos as wallpaper") { chooseWallpaper() })
+        root.addView(gap(12))
+
         val search = EditText(this).apply {
             hint = "Search wallpapers"
             setSingleLine(true)
             setTextColor(Color.WHITE)
             setHintTextColor(Color.LTGRAY)
-            setOnEditorActionListener { _, _, _ -> searchText = text.toString().trim(); render(); false }
-            addTextChangedListener(object : android.text.TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { searchText = s?.toString()?.trim().orEmpty(); render() }
-                override fun afterTextChanged(s: android.text.Editable?) = Unit
-            })
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = rounded(theme.panel, 16)
         }
-        root.addView(search)
-        val horizontal = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(categoryRow) }
-        root.addView(horizontal)
+        root.addView(search, LinearLayout.LayoutParams(-1, dp(48)))
         root.addView(gap(10))
-        root.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
-        render()
-        root.addView(card("Back to Customize", "Return to phone personalization settings") { showCustomize() })
+        val categories = listOf("All", "Favorites", "Nature", "Ocean", "Space", "Abstract", "City", "Cars", "Bikes", "Animals", "Architecture", "Anime", "Cute", "Fashion", "Gaming", "Sports", "Flowers", "Minimal")
+        var selectedCategory = "All"
+        var searchText = ""
+        val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val chipScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) }
+        root.addView(chipScroll); root.addView(gap(10))
+        val grid = GridLayout(this).apply { columnCount = 2; useDefaultMargins = false }
+        fun renderChips() {
+            chips.removeAllViews()
+            categories.forEach { category ->
+                chips.addView(Button(this).apply {
+                    text = category
+                    textSize = 11f
+                    setTextColor(Color.WHITE)
+                    background = rounded(if (selectedCategory == category) Color.rgb(112, 65, 188) else theme.panel, 18)
+                    setOnClickListener { selectedCategory = category; renderChips(); renderGrid() }
+                })
+            }
+        }
+        fun renderGrid() {
+            grid.removeAllViews()
+            val favorites = prefs.getStringSet("wallpaper_favorites", emptySet())?.toSet() ?: emptySet()
+            val filtered = galleryWallpapers.filter { item ->
+                (selectedCategory == "All" ||
+                    (selectedCategory == "Favorites" && favorites.contains(item.title)) ||
+                    item.category == selectedCategory) &&
+                    (searchText.isBlank() || item.title.contains(searchText, true) || item.category.contains(searchText, true))
+            }
+            if (filtered.isEmpty()) {
+                grid.addView(label(if (selectedCategory == "Favorites") "No saved wallpapers yet" else "No wallpapers found", 13f, Color.LTGRAY).apply {
+                    gravity = Gravity.CENTER; setPadding(dp(16), dp(28), dp(16), dp(28))
+                }, GridLayout.LayoutParams().apply { width = ViewGroup.LayoutParams.MATCH_PARENT; height = -2; columnSpec = GridLayout.spec(0, 2) })
+                return
+            }
+            filtered.forEach { item ->
+                val tile = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(7), dp(7), dp(7), dp(9))
+                    background = rounded(theme.panel, 17)
+                    isClickable = true; isFocusable = true
+                    setOnClickListener { previewGalleryWallpaper(item) }
+                }
+                val image = ImageView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(-1, dp(166))
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    setBackgroundColor(Color.rgb(35, 42, 55))
+                    contentDescription = item.title
+                }
+                tile.addView(image); tile.addView(gap(7))
+                tile.addView(label(item.title, 13f, Color.WHITE, true))
+                tile.addView(label(item.category, 10f, Color.rgb(190, 166, 240)))
+                tile.addView(Button(this).apply {
+                    text = if (favorites.contains(item.title)) "♥ Saved" else "♡ Save"
+                    textSize = 11f
+                    setOnClickListener {
+                        val updated = prefs.getStringSet("wallpaper_favorites", emptySet())?.toMutableSet() ?: mutableSetOf()
+                        if (!updated.add(item.title)) updated.remove(item.title)
+                        prefs.edit().putStringSet("wallpaper_favorites", updated).apply()
+                        renderGrid()
+                    }
+                }, LinearLayout.LayoutParams(-1, dp(38)))
+                grid.addView(tile, GridLayout.LayoutParams().apply {
+                    width = 0; height = ViewGroup.LayoutParams.WRAP_CONTENT
+                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                    setMargins(dp(4), dp(4), dp(4), dp(8))
+                })
+                if (galleryLoadsInFlight.add(item.imageUrl)) {
+                    try {
+                        galleryExecutor.execute {
+                            try {
+                                val bitmap = runCatching { loadGalleryBitmap(item.imageUrl, 500, 700) }.getOrNull()
+                                if (bitmap != null) runOnUiThread {
+                                    if (!isFinishing && !isDestroyed && image.isAttachedToWindow) image.setImageBitmap(bitmap)
+                                }
+                            } finally { galleryLoadsInFlight.remove(item.imageUrl) }
+                        }
+                    } catch (_: java.util.concurrent.RejectedExecutionException) {
+                        galleryLoadsInFlight.remove(item.imageUrl)
+                    }
+                }
+            }
+        }
+        search.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                searchText = s?.toString()?.trim().orEmpty(); renderGrid()
+            }
+            override fun afterTextChanged(s: android.text.Editable?) = Unit
+        })
+        renderChips(); renderGrid()
+        val scroll = ScrollView(this).apply { addView(grid) }
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(card("Back to discover", "Return to AS Theme Studio") { showCustomize() })
         setContentView(root)
     }
 
