@@ -847,66 +847,143 @@ class MainActivity : Activity() {
 
     private fun showThemes() {
         val root = pageRoot()
-        val header = header("Choose a theme")
-        root.addView(header)
-        root.addView(gap(14))
-        root.addView(label("Choose one complete color style. The matching app-icon frame is applied automatically; your installed apps stay in place.", 13f, Color.LTGRAY))
-        root.addView(gap(16))
-        listOf("Mixed", "Alone", "Couple", "Car", "Bike", "Flower", "Minimal").forEach { category ->
-            root.addView(section(when (category) {
-                "Alone" -> "ALONE / SINGLE THEMES"
-                "Couple" -> "COUPLE THEMES"
-                "Car" -> "CAR THEMES"
-                "Bike" -> "BIKE THEMES"
-                "Flower" -> "FLOWER THEMES"
-                "Minimal" -> "MINIMAL THEMES"
-                else -> "EVERYDAY THEMES"
-            }))
-            root.addView(gap(8))
-            themes.filter { it.category == category }.forEach { item ->
-            val sample = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(15), dp(18), dp(15), dp(18))
-                background = rounded(item.panel)
-                isClickable = true
-                isFocusable = true
-                setOnClickListener {
-                    theme = item
-                    prefs.edit()
-                        .putString("theme", item.name)
-                        .putBoolean("has_custom_accent", false)
-                        .putString("icon_style", item.iconStyle)
-                        .putString("icon_shape", "rounded")
-                        .apply()
-                    loadedIconPackPackage = null
-                    iconPackMap = emptyMap()
-                    showHome()
-                    Toast.makeText(this@MainActivity, "${item.name} colors and matching app icons applied. Choose where to set its wallpaper.", Toast.LENGTH_SHORT).show()
-                    galleryWallpapers.firstOrNull { it.title == item.wallpaperTitle }?.let { matchingWallpaper ->
-                        previewGalleryWallpaper(matchingWallpaper)
+        root.addView(header("Explore themes"))
+        root.addView(gap(6))
+        root.addView(label("Find a look that feels like you. Preview a style before applying it.", 13f, Color.LTGRAY))
+        root.addView(gap(12))
+
+        val search = EditText(this).apply {
+            hint = "Search themes"
+            setSingleLine(true)
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.LTGRAY)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = rounded(theme.panel, 16)
+        }
+        root.addView(search, LinearLayout.LayoutParams(-1, dp(48)))
+        root.addView(gap(10))
+
+        val categories = listOf("All", "Mixed", "Alone", "Couple", "Car", "Bike", "Flower", "Minimal")
+        var selectedCategory = "All"
+        var searchText = ""
+        val categoryRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val categoryScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(categoryRow)
+        }
+        root.addView(categoryScroll)
+        root.addView(gap(10))
+
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun applyTheme(item: Theme) {
+            theme = item
+            prefs.edit().putString("theme", item.name)
+                .putBoolean("has_custom_accent", false)
+                .putString("icon_style", item.iconStyle)
+                .putString("icon_shape", "rounded").apply()
+            loadedIconPackPackage = null
+            iconPackMap = emptyMap()
+            Toast.makeText(this@MainActivity, "${item.name} theme applied", Toast.LENGTH_SHORT).show()
+            galleryWallpapers.firstOrNull { it.title == item.wallpaperTitle }?.let { previewGalleryWallpaper(it) }
+        }
+        fun render() {
+            list.removeAllViews()
+            val filtered = themes.filter { item ->
+                (selectedCategory == "All" || item.category == selectedCategory) &&
+                    (searchText.isBlank() || item.name.contains(searchText, true) || item.category.contains(searchText, true))
+            }
+            if (filtered.isEmpty()) {
+                list.addView(label("No themes found. Try another search.", 13f, Color.LTGRAY).apply {
+                    gravity = Gravity.CENTER; setPadding(dp(12), dp(28), dp(12), dp(28))
+                })
+                return
+            }
+            filtered.forEach { item ->
+                val wallpaper = galleryWallpapers.firstOrNull { it.title == item.wallpaperTitle }
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(10), dp(10), dp(10), dp(12))
+                    background = rounded(theme.panel, 20)
+                }
+                val preview = ImageView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(-1, dp(168))
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    setBackgroundColor(item.background)
+                    contentDescription = "${item.name} theme preview"
+                }
+                card.addView(preview)
+                card.addView(gap(10))
+                val info = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+                val nameBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                nameBox.addView(label(item.name, 16f, Color.WHITE, true))
+                nameBox.addView(label(item.category, 11f, Color.LTGRAY))
+                info.addView(nameBox, LinearLayout.LayoutParams(0, -2, 1f))
+                info.addView(View(this).apply {
+                    background = rounded(item.accent, 30)
+                    layoutParams = LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginEnd = dp(8) }
+                })
+                info.addView(label(if (theme.name == item.name) "✓ Applied" else "Preview  ›", 12f, item.accent, true))
+                card.addView(info)
+                card.setOnClickListener { applyTheme(item) }
+                card.isClickable = true
+                card.isFocusable = true
+                list.addView(card)
+                list.addView(gap(12))
+
+                if (wallpaper != null && galleryLoadsInFlight.add(wallpaper.imageUrl)) {
+                    try {
+                        galleryExecutor.execute {
+                            try {
+                                val bitmap = runCatching { loadGalleryBitmap(wallpaper.imageUrl, 620, 420) }.getOrNull()
+                                if (bitmap != null) runOnUiThread {
+                                    if (!isFinishing && !isDestroyed && preview.isAttachedToWindow) preview.setImageBitmap(bitmap)
+                                }
+                            } finally {
+                                galleryLoadsInFlight.remove(wallpaper.imageUrl)
+                            }
+                        }
+                    } catch (_: java.util.concurrent.RejectedExecutionException) {
+                        galleryLoadsInFlight.remove(wallpaper.imageUrl)
                     }
                 }
             }
-            val dot = View(this).apply {
-                background = rounded(item.accent, 30)
-                layoutParams = LinearLayout.LayoutParams(dp(34), dp(34))
-            }
-            sample.addView(dot)
-            val name = label("  ${item.name}", 16f, Color.WHITE, true)
-            sample.addView(name, LinearLayout.LayoutParams(0, -2, 1f))
-            sample.addView(label(if (theme.name == item.name) "✓ Selected" else "Apply  →", 12f, item.accent, true))
-            root.addView(sample)
-            root.addView(gap(10))
-            }
         }
-        // The theme catalogue contains 90 entries; keep the entire catalogue
-        // reachable on smaller phones instead of clipping items below the screen.
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-            addView(root)
+        categories.forEach { category ->
+            categoryRow.addView(Button(this).apply {
+                text = category
+                setTextColor(if (selectedCategory == category) Color.WHITE else Color.LTGRAY)
+                background = rounded(if (selectedCategory == category) Color.rgb(103, 64, 177) else theme.panel, 18)
+                setOnClickListener {
+                    selectedCategory = category
+                    categoryRow.removeAllViews()
+                    categories.forEach { value ->
+                        categoryRow.addView(Button(this@MainActivity).apply {
+                            text = value
+                            setTextColor(if (selectedCategory == value) Color.WHITE else Color.LTGRAY)
+                            background = rounded(if (selectedCategory == value) Color.rgb(103, 64, 177) else theme.panel, 18)
+                            setOnClickListener { selectedCategory = value; render(); showThemes() }
+                        })
+                    }
+                    render()
+                }
+            })
         }
-        setContentView(scroll)
+        search.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                searchText = s?.toString()?.trim().orEmpty()
+                render()
+            }
+            override fun afterTextChanged(s: android.text.Editable?) = Unit
+        })
+        val listScroll = ScrollView(this).apply { addView(list) }
+        root.addView(listScroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(card("Back to discover", "Return to AS Theme Studio") { showCustomize() })
+        render()
+        setContentView(root)
     }
 
     private fun header(title: String): View = LinearLayout(this).apply {
