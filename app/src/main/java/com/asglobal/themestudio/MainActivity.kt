@@ -485,7 +485,49 @@ class MainActivity : Activity() {
             text = "Explore themes   →"; textSize = 14f; setTextColor(Color.WHITE)
             background = rounded(Color.rgb(132, 76, 224), 18); setOnClickListener { showThemes() }
         }, LinearLayout.LayoutParams(-1, dp(48)))
-        content.addView(hero); content.addView(gap(20)); content.addView(section("DISCOVER YOUR STYLE")); content.addView(gap(10))
+        content.addView(hero)
+        content.addView(gap(14))
+        val featuredWallpaper = galleryWallpapers.firstOrNull { it.title == "Ocean Horizon" }
+        if (featuredWallpaper != null) {
+            val featured = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(10), dp(10), dp(10), dp(12))
+                background = rounded(theme.panel, 20)
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { previewGalleryWallpaper(featuredWallpaper) }
+            }
+            val featuredImage = ImageView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(-1, dp(154))
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                setBackgroundColor(Color.rgb(25, 55, 88))
+                contentDescription = "Featured Ocean Horizon wallpaper"
+            }
+            featured.addView(featuredImage)
+            featured.addView(gap(8))
+            featured.addView(label("FEATURED WALLPAPER", 10f, Color.rgb(205, 177, 255), true))
+            featured.addView(label("Ocean Horizon   ·   Tap to preview", 14f, Color.WHITE, true))
+            content.addView(featured)
+            if (galleryLoadsInFlight.add(featuredWallpaper.imageUrl)) {
+                try {
+                    galleryExecutor.execute {
+                        try {
+                            val bitmap = runCatching { loadGalleryBitmap(featuredWallpaper.imageUrl, 720, 420) }.getOrNull()
+                            if (bitmap != null) runOnUiThread {
+                                if (!isFinishing && !isDestroyed && featuredImage.isAttachedToWindow) featuredImage.setImageBitmap(bitmap)
+                            }
+                        } finally {
+                            galleryLoadsInFlight.remove(featuredWallpaper.imageUrl)
+                        }
+                    }
+                } catch (_: java.util.concurrent.RejectedExecutionException) {
+                    galleryLoadsInFlight.remove(featuredWallpaper.imageUrl)
+                }
+            }
+        }
+        content.addView(gap(20))
+        content.addView(section("DISCOVER YOUR STYLE"))
+        content.addView(gap(10))
 
         fun tile(emoji: String, title: String, subtitle: String, colors: IntArray, action: () -> Unit): View =
             LinearLayout(this).apply {
