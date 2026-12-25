@@ -1385,16 +1385,34 @@ class MainActivity : Activity() {
                             if (!folder.exists()) folder.mkdirs()
                             val file = java.io.File(folder, "wallpaper_" + item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_") + ".jpg")
                             val tempFile = java.io.File(folder, file.name + ".part")
-                            val connection = (java.net.URL(item.imageUrl).openConnection() as java.net.HttpURLConnection).apply {
+                            val imageUrl = java.net.URL(item.imageUrl)
+                            if (imageUrl.protocol != "https" || imageUrl.host != "images.unsplash.com") {
+                                error("Wallpaper source is not trusted")
+                            }
+                            val connection = (imageUrl.openConnection() as java.net.HttpURLConnection).apply {
                                 connectTimeout = 15000
                                 readTimeout = 30000
-                                instanceFollowRedirects = true
+                                instanceFollowRedirects = false
                             }
                             try {
                                 connection.connect()
                                 if (connection.responseCode !in 200..299) error("Wallpaper download failed (HTTP " + connection.responseCode + ")")
+                                val declaredLength = connection.contentLengthLong
+                                if (declaredLength > 20L * 1024 * 1024) error("Wallpaper image is too large (maximum 20 MB)")
                                 connection.inputStream.use { input ->
-                                    tempFile.outputStream().use { output -> input.copyTo(output) }
+                                    tempFile.outputStream().use { output ->
+                                        val buffer = ByteArray(8192)
+                                        var totalBytes = 0L
+                                        while (true) {
+                                            val count = input.read(buffer)
+                                            if (count < 0) break
+                                            totalBytes += count
+                                            if (totalBytes > 20L * 1024 * 1024) {
+                                                error("Wallpaper image is too large (maximum 20 MB)")
+                                            }
+                                            output.write(buffer, 0, count)
+                                        }
+                                    }
                                 }
                             } finally {
                                 connection.disconnect()
