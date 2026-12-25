@@ -1110,7 +1110,13 @@ class MainActivity : Activity() {
             root.addView(gap(10))
             }
         }
-        setContentView(root)
+        // The theme catalogue contains 90 entries; keep the entire catalogue
+        // reachable on smaller phones instead of clipping items below the screen.
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            addView(root)
+        }
+        setContentView(scroll)
     }
 
     private fun header(title: String): View = LinearLayout(this).apply {
