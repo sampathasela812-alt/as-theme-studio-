@@ -720,7 +720,7 @@ class MainActivity : Activity() {
             featureTile("▧", "Wallpapers", "HD backgrounds", { showWallpaperGallery() })
         )
         featureRow(
-            featureTile("▦", "Widgets", "Clock & more", { showHome() }),
+            featureTile("▦", "Widgets", "Clock & more", { pickWidget() }),
             featureTile("◈", "Icons", "Icon packs & shapes", { showIconPackSettings() })
         )
 
