@@ -1616,6 +1616,10 @@ class MainActivity : Activity() {
             showApps()
         })
         root.addView(gap(8))
+        root.addView(card("↻  Refresh app list", "Reload installed apps after installing or uninstalling an app") {
+            showApps()
+        })
+        root.addView(gap(8))
         val scroll = ScrollView(this)
         val grid = GridLayout(this).apply { columnCount = prefs.getInt("drawer_columns", 4).coerceIn(3, 6) }
         val visibleApps = apps.toMutableList()
