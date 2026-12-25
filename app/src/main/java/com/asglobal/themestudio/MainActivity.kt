@@ -2769,11 +2769,34 @@ class MainActivity : Activity() {
             renderedCount++
         }
         if (renderedCount == 0) {
-            parent.addView(label("Saved shortcuts are no longer available. Open All apps and add installed apps again.", 12f, Color.LTGRAY).apply {
+            parent.addView(label("Saved shortcuts are no longer available. Clean them up or open All apps and add installed apps again.", 12f, Color.LTGRAY).apply {
                 setPadding(dp(8), dp(12), dp(8), dp(12))
             })
         } else {
             parent.addView(grid)
+        }
+        // Uninstalled apps can remain in saved favourites. Offer a safe cleanup
+        // without silently changing the user's home-screen layout.
+        if (renderedCount != favourites.size) {
+            parent.addView(gap(6))
+            parent.addView(card(
+                "Clean unavailable shortcuts",
+                "Remove ${favourites.size - renderedCount} app shortcut(s) that are no longer available"
+            ) {
+                val available = favouritePackages().filter { packageName ->
+                    runCatching { packageManager.getApplicationInfo(packageName, 0) }.isSuccess &&
+                        runCatching { iconForPackage(packageName) }.isSuccess
+                }
+                savePageFavourites(available)
+                if (currentHomePage == 0) {
+                    prefs.edit()
+                        .putString("favourites_order", available.joinToString("|"))
+                        .putStringSet("favourites", available.toSet())
+                        .apply()
+                }
+                showHome()
+                Toast.makeText(this, "Unavailable shortcuts removed", Toast.LENGTH_SHORT).show()
+            })
         }
     }
 
