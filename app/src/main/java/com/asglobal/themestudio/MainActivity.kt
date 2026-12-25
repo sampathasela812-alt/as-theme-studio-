@@ -1179,37 +1179,46 @@ class MainActivity : Activity() {
     private fun loadGalleryBitmap(imageUrl: String, maxWidth: Int = 900, maxHeight: Int = 1400): android.graphics.Bitmap? {
         val cacheKey = "$imageUrl|$maxWidth|$maxHeight"
         galleryBitmapCache.get(cacheKey)?.let { return it }
-        val connection = (java.net.URL(imageUrl).openConnection() as java.net.HttpURLConnection).apply {
+        val url = java.net.URL(imageUrl)
+        if (url.protocol != "https" || url.host != "images.unsplash.com") {
+            error("Wallpaper source is not trusted")
+        }
+        val connection = (url.openConnection() as java.net.HttpURLConnection).apply {
             connectTimeout = 12000
             readTimeout = 20000
-            instanceFollowRedirects = true
+            instanceFollowRedirects = false
         }
-        val bitmap = try {
+        val imageBytes = try {
             connection.connect()
             if (connection.responseCode !in 200..299) error("Wallpaper server returned HTTP " + connection.responseCode)
-            val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            connection.inputStream.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
-            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) error("Invalid wallpaper image")
-            var sampleSize = 1
-            while (bounds.outWidth / (sampleSize * 2) >= maxWidth ||
-                bounds.outHeight / (sampleSize * 2) >= maxHeight
-            ) sampleSize *= 2
-            val options = android.graphics.BitmapFactory.Options().apply { inSampleSize = sampleSize }
-            val second = (java.net.URL(imageUrl).openConnection() as java.net.HttpURLConnection).apply {
-                connectTimeout = 12000
-                readTimeout = 20000
-                instanceFollowRedirects = true
+            if (connection.contentLengthLong > 20L * 1024 * 1024) {
+                error("Wallpaper image is too large (maximum 20 MB)")
             }
-            try {
-                second.connect()
-                if (second.responseCode !in 200..299) error("Unable to load wallpaper preview")
-                second.inputStream.use { android.graphics.BitmapFactory.decodeStream(it, null, options) }
-            } finally {
-                second.disconnect()
+            connection.inputStream.use { input ->
+                val output = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(8192)
+                var total = 0
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    total += count
+                    if (total > 20 * 1024 * 1024) error("Wallpaper image is too large (maximum 20 MB)")
+                    output.write(buffer, 0, count)
+                }
+                output.toByteArray()
             }
         } finally {
             connection.disconnect()
         }
+        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) error("Invalid wallpaper image")
+        var sampleSize = 1
+        while (bounds.outWidth / (sampleSize * 2) >= maxWidth ||
+            bounds.outHeight / (sampleSize * 2) >= maxHeight
+        ) sampleSize *= 2
+        val options = android.graphics.BitmapFactory.Options().apply { inSampleSize = sampleSize }
+        val bitmap = android.graphics.BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size, options)
         bitmap?.let { galleryBitmapCache.put(cacheKey, it) }
         return bitmap
     }
