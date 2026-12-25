@@ -1183,18 +1183,6 @@ class MainActivity : Activity() {
         val chipScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) }
         root.addView(chipScroll); root.addView(gap(10))
         val grid = GridLayout(this).apply { columnCount = 2; useDefaultMargins = false }
-        fun renderChips() {
-            chips.removeAllViews()
-            categories.forEach { category ->
-                chips.addView(Button(this).apply {
-                    text = category
-                    textSize = 11f
-                    setTextColor(Color.WHITE)
-                    background = rounded(if (selectedCategory == category) Color.rgb(112, 65, 188) else theme.panel, 18)
-                    setOnClickListener { selectedCategory = category; renderChips(); renderGrid() }
-                })
-            }
-        }
         fun renderGrid() {
             grid.removeAllViews()
             val favorites = prefs.getStringSet("wallpaper_favorites", emptySet())?.toSet() ?: emptySet()
@@ -1256,6 +1244,18 @@ class MainActivity : Activity() {
                         galleryLoadsInFlight.remove(item.imageUrl)
                     }
                 }
+            }
+        }
+        fun renderChips() {
+            chips.removeAllViews()
+            categories.forEach { category ->
+                chips.addView(Button(this).apply {
+                    text = category
+                    textSize = 11f
+                    setTextColor(Color.WHITE)
+                    background = rounded(if (selectedCategory == category) Color.rgb(112, 65, 188) else theme.panel, 18)
+                    setOnClickListener { selectedCategory = category; renderChips(); renderGrid() }
+                })
             }
         }
         search.addTextChangedListener(object : android.text.TextWatcher {
