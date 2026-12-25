@@ -331,210 +331,8 @@ class MainActivity : Activity() {
     private fun section(text: String) = label(text.uppercase(), 12f, theme.accent, true)
 
     private fun showHome() {
-        chargingAnimator?.cancel()
-        chargingAnimator = null
-        networkAnimator?.cancel()
-        networkAnimator = null
-        val root = pageRoot()
-        wallpaperUri?.let { uri ->
-            runCatching {
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-                    error("Selected image dimensions could not be read")
-                }
-                // Decode at a bounded size even when only one image dimension is very large.
-                var sampleSize = 1
-                while (bounds.outWidth / (sampleSize * 2) >= 900 ||
-                    bounds.outHeight / (sampleSize * 2) >= 1400
-                ) {
-                    sampleSize *= 2
-                }
-                val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-                val bitmap = contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
-                if (bitmap != null) {
-                    root.background = BitmapDrawable(resources, bitmap).apply {
-                        gravity = Gravity.FILL
-                        alpha = prefs.getInt("wallpaper_opacity", 100).coerceIn(25, 100) * 255 / 100
-                    }
-                } else {
-                    error("Selected image could not be decoded")
-                }
-            }.onFailure {
-                wallpaperUri = null
-                prefs.edit().remove("wallpaper_uri").apply()
-                Toast.makeText(this, "Saved wallpaper is no longer available. Please select another image.", Toast.LENGTH_LONG).show()
-            }
-        }
-        var homeScroll: ScrollView? = null
-        var gestureStartedInDrawerArea = false
-        val pageSwipeDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onDown(event: MotionEvent): Boolean {
-                val headerHeight = dp(if (wallpaperUri != null) 280 else 180)
-                gestureStartedInDrawerArea = (homeScroll?.scrollY ?: 0) <= dp(8) && event.y <= headerHeight
-                return true
-            }
-            override fun onFling(start: MotionEvent?, end: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
-                if (start == null) return false
-                val dx = end.x - start.x
-                val dy = end.y - start.y
-                if (kotlin.math.abs(dy) > dp(110) && kotlin.math.abs(dy) > kotlin.math.abs(dx) * 1.25f) {
-                    if (dy < 0 && gestureStartedInDrawerArea) {
-                        showApps()
-                        return true
-                    }
-                    return false
-                }
-                if (kotlin.math.abs(dx) > dp(90) && kotlin.math.abs(dx) > kotlin.math.abs(dy) * 1.3f) {
-                    if (dx < 0 && currentHomePage < pageCount() - 1) {
-                        currentHomePage++
-                    } else if (dx > 0 && currentHomePage > 0) {
-                        currentHomePage--
-                    } else return false
-                    prefs.edit().putInt("current_home_page", currentHomePage).apply()
-                    showHome()
-                    return true
-                }
-                return false
-            }
-        })
-        val scroll = object : ScrollView(this) {
-            override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-                pageSwipeDetector.onTouchEvent(event)
-                return super.dispatchTouchEvent(event)
-            }
-        }
-        homeScroll = scroll
-        scroll.setBackgroundColor(Color.TRANSPARENT)
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.TRANSPARENT)
-        }
-
-        // Launcher-first layout: show the live clock and device status, not an app introduction.
-        val preview = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(18), dp(22), dp(18), dp(22))
-            background = rounded(theme.panel, 24)
-        }
-        val wallpaperPreview = ImageView(this).apply {
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            layoutParams = LinearLayout.LayoutParams(-1, dp(105))
-            wallpaperUri?.let { runCatching { setImageURI(it) } }
-        }
-        if (wallpaperUri != null) preview.addView(wallpaperPreview)
-        val clockStyle = prefs.getString("clock_style", "classic")
-        val clockColor = when (prefs.getString("clock_color", "theme")) {
-            "pink" -> Color.rgb(255, 174, 205)
-            "lavender" -> Color.rgb(205, 184, 255)
-            "blue" -> Color.rgb(145, 205, 255)
-            "white" -> Color.WHITE
-            else -> theme.accent
-        }
-        val clock = TextClock(this).apply {
-            format12Hour = when (clockStyle) {
-                "minimal" -> "h:mm"
-                "seconds" -> "HH:mm:ss"
-                "soft" -> "hh:mm a"
-                else -> "HH:mm"
-            }
-            format24Hour = when (clockStyle) {
-                "minimal" -> "h:mm"
-                "seconds" -> "HH:mm:ss"
-                "soft" -> "hh:mm a"
-                else -> "HH:mm"
-            }
-            textSize = when (clockStyle) {
-                "minimal" -> 32f
-                "soft" -> 35f
-                "seconds" -> 30f
-                else -> 40f
-            }
-            setTextColor(clockColor)
-            gravity = Gravity.CENTER
-            typeface = selectedTypeface(if (clockStyle == "soft") Typeface.NORMAL else Typeface.BOLD)
-        }
-        preview.addView(clock)
-        val dateClock = TextClock(this).apply {
-            format12Hour = "EEEE, dd MMMM"
-            format24Hour = "EEEE, dd MMMM"
-            textSize = 13f
-            setTextColor(Color.LTGRAY)
-            gravity = Gravity.CENTER
-        }
-        preview.addView(dateClock)
-        val decoration = prefs.getString("clock_decoration", "✦") ?: "✦"
-        preview.addView(label(decoration, 34f, clockColor, true))
-        preview.addView(gap(6))
-        content.addView(preview)
-        content.addView(gap(10))
-        val statusPanel = buildDeviceStatusPanel()
-        deviceStatusPanelRef = java.lang.ref.WeakReference(statusPanel)
-        content.addView(statusPanel)
-        content.addView(gap(18))
-        content.addView(section("Home screen"))
-        content.addView(gap(8))
-        addHomePageControls(content)
-        addFavouriteApps(content)
-        content.addView(gap(10))
-        content.addView(card("＋  Create app folder", "Group apps such as Games, Social and Tools") { createFolderDialog() })
-        content.addView(gap(8))
-        addFolderCards(content)
-        content.addView(gap(18))
-        content.addView(section("Widgets"))
-        content.addView(gap(8))
-        content.addView(card("＋  Add home widget", "Add a clock, weather, calendar or other app widget") { pickWidget() })
-        widgetContainer = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(8), 0, dp(8))
-            setOnDragListener { _, event ->
-                when (event.action) {
-                    android.view.DragEvent.ACTION_DRAG_STARTED -> event.clipDescription?.label == "widget_id"
-                    android.view.DragEvent.ACTION_DROP -> {
-                        if (event.clipDescription?.label == "widget_id") {
-                            val from = (event.localState as? String)?.toIntOrNull()
-                            if (from != null) moveWidgetToEnd(from)
-                        }
-                        true
-                    }
-                    else -> true
-                }
-            }
-        }
-        content.addView(widgetContainer)
-        restoreWidgets()
-        content.addView(gap(12))
-        content.addView(label("Long-press an app in All apps to add it to this Home screen.", 11f, Color.LTGRAY))
-
-        scroll.addView(content)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-
-        // Fixed launcher dock: essential actions stay reachable without scrolling.
-        val dock = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(dp(8), dp(8), dp(8), dp(8))
-            background = rounded(theme.panel, 20)
-        }
-        fun dockAction(title: String, action: () -> Unit) = TextView(this).apply {
-            text = title
-            textSize = 12f
-            typeface = selectedTypeface(Typeface.BOLD)
-            setTextColor(theme.accent)
-            gravity = Gravity.CENTER
-            isClickable = true
-            isFocusable = true
-            setPadding(dp(5), dp(13), dp(5), dp(13))
-            setOnClickListener { action() }
-        }
-        dock.addView(dockAction("All apps", { showApps() }), LinearLayout.LayoutParams(0, -2, 1f))
-        dock.addView(dockAction("Wallpapers", { showWallpaperGallery() }), LinearLayout.LayoutParams(0, -2, 1f))
-        dock.addView(dockAction("Customize", { showCustomize() }), LinearLayout.LayoutParams(0, -2, 1f))
-        root.addView(dock)
-        setContentView(root)
-        window.statusBarColor = theme.background
-        window.navigationBarColor = theme.background
+        // AS Theme Studio is a customization store, not a replacement phone launcher.
+        showCustomize()
     }
 
     private fun isVersionNewer(latest: String, installed: String): Boolean {
@@ -660,130 +458,105 @@ class MainActivity : Activity() {
     }
     private fun showCustomize() {
         val root = pageRoot()
-        root.addView(header("Discover & customize"))
-        root.addView(gap(10))
+        root.setPadding(dp(16), dp(10), dp(16), dp(12))
+        val scroll = ScrollView(this).apply { isFillViewport = true; clipToPadding = false }
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, dp(18)) }
 
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-            clipToPadding = false
-        }
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(4), 0, dp(18))
-        }
+        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        brand.addView(label("AS THEME STUDIO", 12f, Color.rgb(205, 177, 255), true))
+        brand.addView(label("Make it yours.", 25f, Color.WHITE, true))
+        top.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
+        top.addView(label("✦  PREMIUM", 11f, Color.rgb(255, 211, 120), true))
+        content.addView(top); content.addView(gap(16))
 
         val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(22), dp(20), dp(22))
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(45, 20, 88), Color.rgb(20, 45, 100), theme.panel)
-            ).apply { cornerRadius = dp(24).toFloat() }
+            orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(22), dp(20), dp(20))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(87, 35, 150), Color.rgb(28, 48, 112), Color.rgb(8, 20, 43))).apply {
+                cornerRadius = dp(26).toFloat(); setStroke(dp(1), Color.rgb(123, 91, 194))
+            }
         }
-        hero.addView(label("MAKE YOUR PHONE YOURS", 11f, Color.rgb(211, 184, 255), true))
-        hero.addView(gap(8))
-        hero.addView(label("Your style. Your screen.", 25f, Color.WHITE, true))
-        hero.addView(gap(5))
-        hero.addView(label("Explore themes, wallpapers, widgets and icons in one place.", 13f, Color.LTGRAY))
-        hero.addView(gap(14))
-        val exploreButton = Button(this).apply {
-            text = "Explore themes  →"
-            setTextColor(Color.WHITE)
-            background = rounded(Color.rgb(119, 73, 220), 18)
-            setOnClickListener { showThemes() }
-        }
-        hero.addView(exploreButton, LinearLayout.LayoutParams(-1, dp(48)))
-        content.addView(hero)
-        content.addView(gap(20))
+        hero.addView(label("YOUR PHONE, YOUR PERSONAL STYLE", 10f, Color.rgb(231, 211, 255), true))
+        hero.addView(gap(8)); hero.addView(label("Discover a look\nyou’ll love.", 29f, Color.WHITE, true))
+        hero.addView(gap(6)); hero.addView(label("Fresh themes, beautiful wallpapers, widgets and icon styles — all in one place.", 13f, Color.rgb(224, 224, 242)))
+        hero.addView(gap(16))
+        hero.addView(Button(this).apply {
+            text = "Explore themes   →"; textSize = 14f; setTextColor(Color.WHITE)
+            background = rounded(Color.rgb(132, 76, 224), 18); setOnClickListener { showThemes() }
+        }, LinearLayout.LayoutParams(-1, dp(48)))
+        content.addView(hero); content.addView(gap(20)); content.addView(section("DISCOVER YOUR STYLE")); content.addView(gap(10))
 
-        content.addView(section("DISCOVER"))
-        content.addView(gap(10))
-        fun featureTile(symbol: String, title: String, subtitle: String, action: () -> Unit): View =
+        fun tile(emoji: String, title: String, subtitle: String, colors: IntArray, action: () -> Unit): View =
             LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(15), dp(15), dp(12), dp(15))
-                minimumHeight = dp(116)
-                background = GradientDrawable(
-                    GradientDrawable.Orientation.TL_BR,
-                    intArrayOf(Color.rgb(37, 35, 83), theme.panel)
-                ).apply {
-                    cornerRadius = dp(20).toFloat()
-                    setStroke(dp(1), Color.rgb(83, 71, 145))
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.BOTTOM
+                setPadding(dp(14), dp(14), dp(12), dp(14)); minimumHeight = dp(142)
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, colors).apply {
+                    cornerRadius = dp(21).toFloat(); setStroke(dp(1), Color.argb(100, 190, 170, 255))
                 }
-                isClickable = true
-                isFocusable = true
-                setOnClickListener { action() }
-                addView(label(symbol, 27f, Color.rgb(202, 170, 255), true))
-                addView(gap(7))
-                addView(label(title, 15f, Color.WHITE, true))
-                addView(gap(3))
-                addView(label(subtitle, 11f, Color.LTGRAY))
+                isClickable = true; isFocusable = true; setOnClickListener { action() }
+                addView(label(emoji, 29f, Color.WHITE, true)); addView(gap(10))
+                addView(label(title, 16f, Color.WHITE, true)); addView(gap(3))
+                addView(label(subtitle, 11f, Color.rgb(231, 229, 245)))
             }
-
-        fun featureRow(left: View, right: View) {
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.TOP
-            }
+        fun tileRow(left: View, right: View) {
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             row.addView(left, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(7) })
             row.addView(right, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(7) })
-            content.addView(row)
-            content.addView(gap(12))
+            content.addView(row); content.addView(gap(12))
         }
+        tileRow(tile("✦", "Themes", "90 curated styles", intArrayOf(Color.rgb(111, 47, 171), Color.rgb(42, 30, 88))) { showThemes() },
+            tile("▧", "Wallpapers", "HD backgrounds", intArrayOf(Color.rgb(22, 105, 145), Color.rgb(19, 42, 91))) { showWallpaperGallery() })
+        tileRow(tile("▦", "Widgets", "Clock & useful tools", intArrayOf(Color.rgb(25, 108, 111), Color.rgb(15, 55, 77))) { showWidgetsCatalog() },
+            tile("◈", "Icons", "Beautiful icon packs", intArrayOf(Color.rgb(148, 74, 123), Color.rgb(62, 35, 92))) { showIconPackSettings() })
 
-        featureRow(
-            featureTile("✦", "Themes", "Colorful styles", { showThemes() }),
-            featureTile("▧", "Wallpapers", "HD backgrounds", { showWallpaperGallery() })
-        )
-        featureRow(
-            featureTile("▦", "Widgets", "Clock & more", { pickWidget() }),
-            featureTile("◈", "Icons", "Icon packs & shapes", { showIconPackSettings() })
-        )
+        content.addView(section("MADE FOR YOUR STYLE")); content.addView(gap(8))
+        content.addView(card("♡  Your favourites", "Keep the wallpapers and styles you love close") { showWallpaperGallery() })
+        content.addView(gap(8)); content.addView(card("🎨  Personalize colours", "Choose an accent colour and appearance") { showCustomColors() })
+        content.addView(gap(8)); content.addView(card("⬆  Check for updates", "Discover the latest AS Theme Studio features") { checkForUpdates() })
+        content.addView(gap(8)); content.addView(card("ⓘ  About AS Theme Studio", "App information and help") { showAbout() })
+        scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        content.addView(gap(8))
-        content.addView(section("QUICK PERSONALIZATION"))
-        content.addView(gap(10))
-        content.addView(card("🖼  Choose your own wallpaper", "Use a photo saved on your phone") { chooseWallpaper() })
-        content.addView(gap(8))
-        content.addView(card("🕒  Clock & widgets", "Personalize your home screen clock and add widgets") { showClockSettings() })
-        content.addView(gap(8))
-        content.addView(card("✧  Icon shape and frame", "Choose rounded, soft and neon-style icon frames") { showIconShapes() })
-        content.addView(gap(8))
-        content.addView(card("🎨  Colors & appearance", "Adjust your theme accent colors") { showCustomColors() })
-        content.addView(gap(8))
-        content.addView(card("🔋  Battery & network panel", "Choose the status panel, characters and indicators") { showDeviceStatusSettings() })
-        content.addView(gap(8))
-        content.addView(card("Aa  Text appearance", "Choose the font style for launcher labels") { showTextStyleSettings() })
-        content.addView(gap(8))
-        content.addView(card("🌄  Wallpaper visibility", "Adjust brightness or remove your selected wallpaper") { showWallpaperSettings() })
-        content.addView(gap(8))
-        content.addView(card("▦  Home screen layout", "Change home app columns, icon sizes and labels") { showLayoutSettings() })
-        content.addView(gap(8))
-        content.addView(card("☷  App drawer layout", "Change All apps columns, icon sizes and sorting") { showDrawerSettings() })
-        content.addView(gap(20))
+        val nav = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(dp(4), dp(8), dp(4), dp(4))
+            background = rounded(Color.rgb(13, 22, 43), 20)
+        }
+        fun navItem(symbol: String, title: String, selected: Boolean = false, action: () -> Unit) =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(4), dp(5), dp(4), dp(5))
+                isClickable = true; isFocusable = true; setOnClickListener { action() }
+                addView(label(symbol, 21f, if (selected) Color.rgb(202, 164, 255) else Color.LTGRAY, true))
+                addView(label(title, 10f, if (selected) Color.WHITE else Color.LTGRAY, selected))
+            }
+        nav.addView(navItem("⌂", "Home", true) { showCustomize() }, LinearLayout.LayoutParams(0, -2, 1f))
+        nav.addView(navItem("✦", "Themes") { showThemes() }, LinearLayout.LayoutParams(0, -2, 1f))
+        nav.addView(navItem("▧", "Wallpapers") { showWallpaperGallery() }, LinearLayout.LayoutParams(0, -2, 1f))
+        nav.addView(navItem("▦", "Widgets") { showWidgetsCatalog() }, LinearLayout.LayoutParams(0, -2, 1f))
+        nav.addView(navItem("◈", "Icons") { showIconPackSettings() }, LinearLayout.LayoutParams(0, -2, 1f))
+        root.addView(nav); setContentView(root)
+        window.statusBarColor = theme.background; window.navigationBarColor = theme.background
+    }
 
-        content.addView(section("APP & SETTINGS"))
-        content.addView(gap(10))
-        content.addView(card("⬆  Check for updates", "Get the latest AS Theme Studio version") { checkForUpdates() })
-        content.addView(gap(8))
-        content.addView(card("⚙  Set as default Home app", "Use AS Theme Studio as your phone launcher") { openHomeSettings() })
-        content.addView(gap(8))
-        content.addView(card("✨  Live wallpaper", "Open Android's live wallpaper chooser") { openLiveWallpaperChooser() })
-        content.addView(gap(8))
-        content.addView(card("↩  Return to phone launcher", "Open your phone's currently selected Home app") { goToPhoneHome() })
-        content.addView(gap(8))
-        content.addView(card("💾  Backup & restore", "Save or restore your theme and layout settings") { showBackupOptions() })
-        content.addView(gap(8))
-        content.addView(card("ⓘ  Help & about", "Learn about launcher setup and app features") { showAbout() })
-        content.addView(gap(12))
-        content.addView(card("Back to Home screen", "Return to your customized phone Home") { showHome() })
-
-        scroll.addView(content)
+    private fun showWidgetsCatalog() {
+        val root = pageRoot()
+        root.addView(header("Widget collection")); root.addView(gap(8))
+        root.addView(label("Discover clock, calendar, weather and battery widgets available from apps installed on your phone.", 13f, Color.LTGRAY))
+        root.addView(gap(14))
+        val providers = runCatching { AppWidgetManager.getInstance(this).installedProviders }.getOrDefault(emptyList())
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        if (providers.isEmpty()) {
+            list.addView(card("No widgets found", "Install apps that provide Android home-screen widgets, then check again.") {})
+        } else {
+            providers.sortedBy { runCatching { it.loadLabel(packageManager).toString().lowercase() }.getOrDefault("") }.forEach { provider ->
+                val title = runCatching { provider.loadLabel(packageManager).toString() }.getOrDefault(provider.provider.packageName)
+                list.addView(card(title, "Provided by ${provider.provider.packageName}. Add it using a compatible phone launcher.") {})
+                list.addView(gap(8))
+            }
+        }
+        val scroll = ScrollView(this); scroll.addView(list)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(card("Back to discover", "Return to AS Theme Studio") { showCustomize() })
         setContentView(root)
-        window.statusBarColor = theme.background
-        window.navigationBarColor = theme.background
     }
 
     private fun buildDeviceStatusPanel(): View {
