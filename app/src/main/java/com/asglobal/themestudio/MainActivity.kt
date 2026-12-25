@@ -583,7 +583,15 @@ class MainActivity : Activity() {
                         parsedUrl.host.equals("github.com", ignoreCase = true)
                     ) {
                         apkUrl = candidateUrl
+                        // Treat release asset names as untrusted input before using them
+                        // as a DownloadManager destination filename.
                         apkName = name
+                            .replace(Regex("[^A-Za-z0-9._-]"), "_")
+                            .take(100)
+                            .let { safeName ->
+                                if (safeName.endsWith(".apk", ignoreCase = true)) safeName
+                                else "AS-Theme-Studio-update.apk"
+                            }
                         break
                     }
                 }
