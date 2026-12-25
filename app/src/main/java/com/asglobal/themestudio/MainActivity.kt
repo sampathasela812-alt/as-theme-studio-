@@ -1326,7 +1326,10 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
-    private fun showWallpaperTargetDialog(onSelected: (Int) -> Unit) {
+    private fun showWallpaperTargetDialog(
+        onCancelled: (() -> Unit)? = null,
+        onSelected: (Int) -> Unit
+    ) {
         val choices = arrayOf("Home screen", "Lock screen", "Both screens")
         AlertDialog.Builder(this)
             .setTitle("Where do you want the wallpaper?")
@@ -1338,7 +1341,7 @@ class MainActivity : Activity() {
                 }
                 onSelected(flags)
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton("Cancel") { _, _ -> onCancelled?.invoke() }
             .show()
     }
 
@@ -1494,7 +1497,17 @@ class MainActivity : Activity() {
                         // Keep the currently applied wallpaper permission until the new
                         // image is successfully applied. Cancelling the target dialog or
                         // a failed wallpaper write must not break the existing home screen.
-                        showWallpaperTargetDialog { wallpaperFlags ->
+                        showWallpaperTargetDialog(
+                            onCancelled = {
+                                if (uri != wallpaperUri) {
+                                    runCatching {
+                                        contentResolver.releasePersistableUriPermission(
+                                            uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                        )
+                                    }
+                                }
+                            }
+                        ) { wallpaperFlags ->
                             Thread {
                                 val applied = runCatching {
                                     contentResolver.openInputStream(uri)?.use { input ->
@@ -1511,6 +1524,14 @@ class MainActivity : Activity() {
                                             wallpaperUri = uri
                                             prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
                                             showHome()
+                                        } else if (uri != wallpaperUri) {
+                                            // A lock-screen-only image is applied by Android and is not
+                                            // retained by this launcher, so release its temporary grant.
+                                            runCatching {
+                                                contentResolver.releasePersistableUriPermission(
+                                                    uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                                )
+                                            }
                                         }
                                         val targetName = when (wallpaperFlags) {
                                             WallpaperManager.FLAG_SYSTEM -> "Home screen"
@@ -1519,6 +1540,13 @@ class MainActivity : Activity() {
                                         }
                                         Toast.makeText(this, "$targetName wallpaper applied", Toast.LENGTH_LONG).show()
                                     }.onFailure { error ->
+                                        if (uri != wallpaperUri) {
+                                            runCatching {
+                                                contentResolver.releasePersistableUriPermission(
+                                                    uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                                )
+                                            }
+                                        }
                                         Toast.makeText(this, "Could not apply wallpaper: " + (error.message ?: "Android rejected the image"), Toast.LENGTH_LONG).show()
                                     }
                                 }
