@@ -618,9 +618,9 @@ class MainActivity : Activity() {
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(18))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(20, 43, 82), Color.rgb(5, 13, 29))).apply {
+                intArrayOf(Color.rgb(92, 17, 82), Color.rgb(26, 9, 45), Color.rgb(7, 10, 28))).apply {
                 cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), Color.rgb(232, 190, 91))
+                setStroke(dp(1), Color.rgb(255, 94, 204))
             }
         }
         hero.addView(label("▦", 34f, Color.rgb(232, 190, 91), true))
@@ -3551,10 +3551,10 @@ class MainActivity : Activity() {
                 setStroke(dp(1), Color.rgb(232, 190, 91))
             }
         }
-        hero.addView(label("◈  ✦  ◉  ▣", 30f, Color.rgb(232, 190, 91), true))
+        hero.addView(label("✦  PREMIUM ICON COLLECTION  ✦", 11f, Color.rgb(255, 151, 220), true))
         hero.addView(gap(8))
-        hero.addView(label("A little detail. A whole new look.", 19f, Color.WHITE, true))
-        hero.addView(label("Choose a frame style, then preview it with a collection of everyday app symbols.", 12f, Color.rgb(215, 225, 240)))
+        hero.addView(label("Every icon deserves a beautiful look.", 19f, Color.WHITE, true))
+        hero.addView(label("Preview coordinated neon, pastel, anime, ghost and luxury icon styles before choosing your look.", 12f, Color.rgb(239, 218, 244)))
         root.addView(hero)
         root.addView(gap(14))
 
@@ -3564,11 +3564,11 @@ class MainActivity : Activity() {
             "▣" to "Calendar", "☁" to "Cloud", "♡" to "Health", "✦" to "Studio"
         )
         val styles = listOf(
-            Triple("classic", "Classic", Color.rgb(49, 65, 91)),
-            Triple("soft", "Soft pastel", Color.rgb(70, 87, 111)),
-            Triple("gold", "Midnight gold", Color.rgb(45, 39, 27)),
-            Triple("neon", "Ocean neon", Color.rgb(20, 34, 52)),
-            Triple("glass", "Crystal glass", Color.rgb(55, 72, 94))
+            Triple("soft", "Kawaii pastel", Color.rgb(92, 48, 111)),
+            Triple("neon", "Neon anime red", Color.rgb(65, 8, 25)),
+            Triple("glass", "Ghost blue glow", Color.rgb(12, 37, 67)),
+            Triple("gold", "Royal midnight gold", Color.rgb(58, 42, 17)),
+            Triple("classic", "Clean modern", Color.rgb(39, 48, 72))
         )
         val selectedStyle = prefs.getString("icon_style", "classic") ?: "classic"
         val selectedShape = prefs.getString("icon_shape", "rounded") ?: "rounded"
@@ -3641,10 +3641,10 @@ class MainActivity : Activity() {
             card.addView(grid)
             card.addView(gap(8))
             card.addView(Button(this).apply {
-                text = if (selected) "Currently selected" else "Use this frame style"
+                text = if (selected) "✓ Currently selected" else "Use this icon style"
                 textSize = 12f
-                setTextColor(Color.rgb(8, 18, 36))
-                background = rounded(Color.rgb(232, 190, 91), 14)
+                setTextColor(Color.WHITE)
+                background = rounded(if (key == "soft") Color.rgb(190, 75, 160) else if (key == "neon") Color.rgb(175, 28, 58) else if (key == "glass") Color.rgb(35, 117, 180) else if (key == "gold") Color.rgb(151, 112, 38) else Color.rgb(74, 79, 125), 14)
                 setOnClickListener {
                     prefs.edit().putString("icon_style", key).apply()
                     loadedIconPackPackage = null
