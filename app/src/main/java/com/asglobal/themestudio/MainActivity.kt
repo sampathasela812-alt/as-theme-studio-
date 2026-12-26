@@ -979,7 +979,7 @@ class MainActivity : Activity() {
                 val preview = ImageView(this).apply {
                     layoutParams = LinearLayout.LayoutParams(-1, dp(168))
                     scaleType = ImageView.ScaleType.CENTER_CROP
-                    setBackgroundColor(item.background)
+                    background = galleryPlaceholder(item.wallpaperTitle, item.accent, item.background)
                     contentDescription = "${item.name} theme preview"
                 }
                 card.addView(preview)
@@ -1027,8 +1027,8 @@ class MainActivity : Activity() {
             categories.forEach { value ->
                 categoryRow.addView(Button(this).apply {
                     text = value
-                    setTextColor(if (selectedCategory == value) Color.WHITE else Color.LTGRAY)
-                    background = rounded(if (selectedCategory == value) Color.rgb(103, 64, 177) else theme.panel, 18)
+                    setTextColor(if (selectedCategory == value) Color.rgb(8, 18, 36) else Color.LTGRAY)
+                    background = rounded(if (selectedCategory == value) Color.rgb(232, 190, 91) else theme.panel, 18)
                     setOnClickListener {
                         selectedCategory = value
                         renderCategoryButtons()
@@ -1110,6 +1110,25 @@ class MainActivity : Activity() {
         GalleryWallpaper("Couple Moon", "Couple", "https://images.unsplash.com/photo-1500534623283-312aade485b7?w=2160&auto=format&fit=crop&q=90"),
         GalleryWallpaper("Couple Pink", "Couple", "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=2160&auto=format&fit=crop&q=90")    )
 
+    private fun galleryPlaceholder(title: String, accent: Int, base: Int): GradientDrawable {
+        val drawable = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(
+                base,
+                Color.rgb(
+                    (Color.red(accent) * 0.42f + Color.red(base) * 0.58f).toInt().coerceIn(0, 255),
+                    (Color.green(accent) * 0.42f + Color.green(base) * 0.58f).toInt().coerceIn(0, 255),
+                    (Color.blue(accent) * 0.42f + Color.blue(base) * 0.58f).toInt().coerceIn(0, 255)
+                ),
+                Color.rgb(5, 12, 27)
+            )
+        ).apply {
+            cornerRadius = dp(12).toFloat()
+            setStroke(dp(1), Color.argb(150, Color.red(accent), Color.green(accent), Color.blue(accent)))
+        }
+        return drawable
+    }
+
     private fun loadGalleryBitmap(imageUrl: String, maxWidth: Int = 900, maxHeight: Int = 1400): android.graphics.Bitmap? {
         val cacheKey = "$imageUrl|$maxWidth|$maxHeight"
         galleryBitmapCache.get(cacheKey)?.let { return it }
@@ -1118,9 +1137,13 @@ class MainActivity : Activity() {
             error("Wallpaper source is not trusted")
         }
         val connection = (url.openConnection() as java.net.HttpURLConnection).apply {
-            connectTimeout = 12000
-            readTimeout = 20000
-            instanceFollowRedirects = false
+            connectTimeout = 20000
+            readTimeout = 30000
+            // Unsplash may redirect image requests to its CDN. Follow safe HTTPS redirects
+            // and send normal image headers so Android gallery requests are not rejected.
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "ASThemeStudio/1.6 (Android)")
+            setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
         }
         val imageBytes = try {
             connection.connect()
@@ -1209,7 +1232,7 @@ class MainActivity : Activity() {
                 val image = ImageView(this).apply {
                     layoutParams = LinearLayout.LayoutParams(-1, dp(166))
                     scaleType = ImageView.ScaleType.CENTER_CROP
-                    setBackgroundColor(Color.rgb(35, 42, 55))
+                    background = galleryPlaceholder(item.title, theme.accent, Color.rgb(16, 31, 53))
                     contentDescription = item.title
                 }
                 tile.addView(image); tile.addView(gap(7))
@@ -1252,8 +1275,8 @@ class MainActivity : Activity() {
                 chips.addView(Button(this).apply {
                     text = category
                     textSize = 11f
-                    setTextColor(Color.WHITE)
-                    background = rounded(if (selectedCategory == category) Color.rgb(112, 65, 188) else theme.panel, 18)
+                    setTextColor(if (selectedCategory == category) Color.rgb(8, 18, 36) else Color.WHITE)
+                    background = rounded(if (selectedCategory == category) Color.rgb(232, 190, 91) else theme.panel, 18)
                     setOnClickListener { selectedCategory = category; renderChips(); renderGrid() }
                 })
             }
@@ -1305,7 +1328,7 @@ class MainActivity : Activity() {
         val preview = ImageView(this).apply {
             layoutParams = LinearLayout.LayoutParams(-1, dp(390))
             scaleType = ImageView.ScaleType.CENTER_CROP
-            setBackgroundColor(Color.rgb(35, 42, 55))
+            background = galleryPlaceholder(item.title, theme.accent, Color.rgb(16, 31, 53))
             contentDescription = item.title + " wallpaper preview"
         }
         val dialog = AlertDialog.Builder(this)
