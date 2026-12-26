@@ -469,17 +469,18 @@ class MainActivity : Activity() {
 
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        brand.addView(label("AS THEME STUDIO", 12f, Color.rgb(232, 190, 91), true))
-        brand.addView(label("Make it yours.", 25f, Color.WHITE, true))
+        brand.addView(label("✦  AS THEME STUDIO", 13f, Color.rgb(255, 105, 205), true))
+        brand.addView(label("Your phone. Your signature style.", 22f, Color.WHITE, true))
+        brand.addView(label("WALLPAPERS  •  ICONS  •  WIDGETS  •  THEMES", 9f, Color.rgb(225, 194, 232), true))
         top.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
-        top.addView(label("✦  PREMIUM", 11f, Color.rgb(255, 211, 120), true))
+        top.addView(label("♛  PREMIUM", 11f, Color.rgb(255, 211, 120), true))
         content.addView(top); content.addView(gap(16))
 
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(22), dp(20), dp(20))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(76, 19, 76), Color.rgb(31, 12, 47), Color.rgb(8, 10, 25))).apply {
-                cornerRadius = dp(26).toFloat(); setStroke(dp(1), Color.rgb(221, 91, 190))
+                intArrayOf(Color.rgb(104, 22, 91), Color.rgb(54, 13, 68), Color.rgb(9, 10, 29))).apply {
+                cornerRadius = dp(26).toFloat(); setStroke(dp(1), Color.rgb(255, 93, 205))
             }
         }
         hero.addView(label("✦  ALL-IN-ONE THEME PACKS", 10f, Color.rgb(255, 151, 220), true))
