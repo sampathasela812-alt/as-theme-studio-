@@ -994,8 +994,16 @@ class MainActivity : Activity() {
                 loadedIconPackPackage = null
                 iconPackMap = emptyMap()
                 dialog.dismiss()
-                Toast.makeText(this, "${item.name} theme applied", Toast.LENGTH_SHORT).show()
-                showThemes()
+                val matchingWallpaper = galleryWallpapers.firstOrNull { it.title == item.wallpaperTitle }
+                if (matchingWallpaper != null) {
+                    showWallpaperTargetDialog { wallpaperFlags ->
+                        applyGalleryWallpaper(matchingWallpaper, wallpaperFlags)
+                        Toast.makeText(this, "${item.name} theme colours and icon style saved", Toast.LENGTH_SHORT).show()
+                    }
+                } else {
+                    Toast.makeText(this, "${item.name} theme colours and icon style saved. Matching wallpaper is not available yet.", Toast.LENGTH_LONG).show()
+                    showThemes()
+                }
             }
         }
         dialog.show()
@@ -1091,8 +1099,16 @@ class MainActivity : Activity() {
                 .putString("icon_shape", "rounded").apply()
             loadedIconPackPackage = null
             iconPackMap = emptyMap()
-            Toast.makeText(this@MainActivity, "${item.name} theme applied", Toast.LENGTH_SHORT).show()
-            showThemes()
+            val matchingWallpaper = galleryWallpapers.firstOrNull { it.title == item.wallpaperTitle }
+            if (matchingWallpaper != null) {
+                showWallpaperTargetDialog { wallpaperFlags ->
+                    applyGalleryWallpaper(matchingWallpaper, wallpaperFlags)
+                    Toast.makeText(this@MainActivity, "${item.name} theme colours and icon style saved", Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                Toast.makeText(this@MainActivity, "${item.name} theme colours and icon style saved. Matching wallpaper is not available yet.", Toast.LENGTH_LONG).show()
+                showThemes()
+            }
         }
         fun render() {
             list.removeAllViews()
