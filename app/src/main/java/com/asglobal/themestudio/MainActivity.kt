@@ -316,7 +316,7 @@ class MainActivity : Activity() {
         }
         background = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
-            intArrayOf(theme.background, theme.panel, theme.background)
+            intArrayOf(Color.rgb(16, 6, 28), theme.background, Color.rgb(25, 8, 36))
         )
     }
 
@@ -553,10 +553,12 @@ class MainActivity : Activity() {
             row.addView(right, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(7) })
             content.addView(row); content.addView(gap(12))
         }
-        tileRow(tile("✦", "Themes", "90 curated styles", intArrayOf(Color.rgb(30, 51, 91), Color.rgb(8, 20, 43))) { showThemes() },
-            tile("▧", "Wallpapers", "HD backgrounds", intArrayOf(Color.rgb(18, 68, 105), Color.rgb(7, 23, 49))) { showWallpaperGallery() })
-        tileRow(tile("▦", "Widgets", "Clock & useful tools", intArrayOf(Color.rgb(25, 108, 111), Color.rgb(15, 55, 77))) { showWidgetsCatalog() },
-            tile("✧", "Ghost & Dark", "Mystery and fantasy looks", intArrayOf(Color.rgb(37, 40, 72), Color.rgb(8, 14, 34))) { showWallpaperGallery("Ghost") })
+        tileRow(tile("✦", "Themes", "90 curated styles", intArrayOf(Color.rgb(105, 23, 88), Color.rgb(35, 9, 48))) { showThemes() },
+            tile("▧", "Wallpapers", "HD backgrounds", intArrayOf(Color.rgb(75, 20, 91), Color.rgb(18, 12, 52))) { showWallpaperGallery() })
+        tileRow(tile("▦", "Widgets", "Clock & useful tools", intArrayOf(Color.rgb(91, 28, 103), Color.rgb(29, 13, 59))) { showWidgetsCatalog() },
+            tile("✧", "App Icons", "Icon packs & styles", intArrayOf(Color.rgb(113, 24, 91), Color.rgb(30, 9, 48))) { showIconDesignGallery() })
+        tileRow(tile("☾", "Ghost & Dark", "Mystery and fantasy looks", intArrayOf(Color.rgb(28, 35, 73), Color.rgb(9, 12, 35))) { showWallpaperGallery("Ghost") },
+            tile("♡", "Your favourites", "Saved looks and wallpapers", intArrayOf(Color.rgb(100, 22, 70), Color.rgb(36, 10, 44))) { showWallpaperGallery() })
 
         content.addView(section("MADE FOR YOUR STYLE")); content.addView(gap(8))
         content.addView(card("♡  Your favourites", "Keep the wallpapers and styles you love close") { showWallpaperGallery() })
@@ -567,7 +569,11 @@ class MainActivity : Activity() {
 
         val nav = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(dp(4), dp(8), dp(4), dp(4))
-            background = rounded(Color.rgb(5, 13, 29), 20).apply { setStroke(dp(1), Color.rgb(70, 91, 145)) }
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(24, 8, 38), Color.rgb(8, 8, 25))).apply {
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), Color.rgb(218, 73, 183))
+            }
         }
         fun navItem(symbol: String, title: String, selected: Boolean = false, action: () -> Unit) =
             LinearLayout(this).apply {
@@ -579,6 +585,7 @@ class MainActivity : Activity() {
         nav.addView(navItem("⌂", "Home", true) { showCustomize() }, LinearLayout.LayoutParams(0, -2, 1f))
         nav.addView(navItem("✦", "Themes") { showThemes() }, LinearLayout.LayoutParams(0, -2, 1f))
         nav.addView(navItem("▧", "Wallpapers") { showWallpaperGallery() }, LinearLayout.LayoutParams(0, -2, 1f))
+        nav.addView(navItem("❀", "Icons") { showIconDesignGallery() }, LinearLayout.LayoutParams(0, -2, 1f))
         nav.addView(navItem("▦", "Widgets") { showWidgetsCatalog() }, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(nav); setContentView(root)
         window.statusBarColor = theme.background; window.navigationBarColor = theme.background
