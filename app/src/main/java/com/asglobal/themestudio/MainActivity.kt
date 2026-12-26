@@ -599,7 +599,7 @@ class MainActivity : Activity() {
         root.addView(hero); root.addView(gap(16))
         root.addView(section("AVAILABLE ON THIS DEVICE")); root.addView(gap(8))
         val providers = runCatching { AppWidgetManager.getInstance(this).installedProviders }.getOrDefault(emptyList())
-        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val list = GridLayout(this).apply { columnCount = 2; useDefaultMargins = false }
         if (providers.isEmpty()) {
             list.addView(card("No widgets found yet", "Apps that provide Android widgets will appear here after installation.") {})
         } else {
@@ -1015,11 +1015,42 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun themePackCategory(item: Theme): String {
+        val value = (item.name + " " + item.wallpaperTitle + " " + item.category).lowercase()
+        return when {
+            value.contains("anime") || value.contains("crimson") || value.contains("electric") -> "Anime"
+            value.contains("ghost") || value.contains("dark") || value.contains("midnight") || value.contains("space") -> "Ghost"
+            value.contains("flower") || value.contains("blossom") || value.contains("sakura") || value.contains("rose") || value.contains("berry") -> "Aesthetic"
+            value.contains("car") || value.contains("bike") || value.contains("road") || value.contains("denim") -> "Cars"
+            value.contains("forest") || value.contains("ocean") || value.contains("nature") || value.contains("green") -> "Nature"
+            value.contains("gold") || value.contains("royal") || value.contains("copper") || value.contains("luxury") -> "Luxury"
+            value.contains("cute") || value.contains("peach") || value.contains("cloud") || value.contains("vanilla") -> "Cute"
+            value.contains("alone") -> "Aesthetic"
+            value.contains("couple") -> "Aesthetic"
+            else -> "Aesthetic"
+        }
+    }
+
     private fun showThemes() {
         val root = pageRoot()
-        root.addView(header("Explore themes"))
+        root.addView(header("Theme Packs"))
         root.addView(gap(6))
-        root.addView(label("Find a look that feels like you. Preview a style before applying it.", 13f, Color.LTGRAY))
+        root.addView(label("Complete themes with matching wallpapers, app icons, widgets and lock-screen style.", 13f, Color.LTGRAY))
+        root.addView(gap(12))
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(72, 20, 75), Color.rgb(24, 12, 43), Color.rgb(8, 10, 25))).apply {
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), Color.rgb(225, 83, 185))
+            }
+        }
+        hero.addView(label("✦  ALL-IN-ONE THEME PACKS", 11f, Color.rgb(255, 153, 220), true))
+        hero.addView(gap(6))
+        hero.addView(label("Wallpapers + Icons + Widgets", 21f, Color.WHITE, true))
+        hero.addView(label("One coordinated look for your whole phone.", 12f, Color.rgb(226, 208, 235)))
+        root.addView(hero)
         root.addView(gap(12))
 
         val search = EditText(this).apply {
@@ -1033,7 +1064,7 @@ class MainActivity : Activity() {
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)))
         root.addView(gap(10))
 
-        val categories = listOf("All", "Mixed", "Alone", "Couple", "Car", "Bike", "Flower", "Minimal")
+        val categories = listOf("All", "Aesthetic", "Anime", "Cute", "Ghost", "Cars", "Nature", "Luxury", "Flowers", "Alone", "Couple")
         var selectedCategory = "All"
         var searchText = ""
         val categoryRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -1059,24 +1090,29 @@ class MainActivity : Activity() {
         fun render() {
             list.removeAllViews()
             val filtered = themes.filter { item ->
-                (selectedCategory == "All" || item.category == selectedCategory) &&
-                    (searchText.isBlank() || item.name.contains(searchText, true) || item.category.contains(searchText, true))
+                val category = themePackCategory(item)
+                (selectedCategory == "All" || category == selectedCategory) &&
+                    (searchText.isBlank() || item.name.contains(searchText, true) || category.contains(searchText, true))
             }
             if (filtered.isEmpty()) {
-                list.addView(label("No themes found. Try another search.", 13f, Color.LTGRAY).apply {
+                list.addView(label("No theme packs found. Try another category.", 13f, Color.LTGRAY).apply {
                     gravity = Gravity.CENTER; setPadding(dp(12), dp(28), dp(12), dp(28))
-                })
+                }, GridLayout.LayoutParams().apply { width = ViewGroup.LayoutParams.MATCH_PARENT; height = -2; columnSpec = GridLayout.spec(0, 2) })
                 return
             }
             filtered.forEach { item ->
                 val wallpaper = galleryWallpapers.firstOrNull { it.title == item.wallpaperTitle }
                 val card = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
-                    setPadding(dp(10), dp(10), dp(10), dp(12))
-                    background = rounded(theme.panel, 20)
+                    setPadding(dp(7), dp(7), dp(7), dp(9))
+                    background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                        intArrayOf(Color.rgb(52, 25, 54), Color.rgb(17, 15, 31))).apply {
+                        cornerRadius = dp(18).toFloat()
+                        setStroke(dp(1), Color.argb(190, Color.red(item.accent), Color.green(item.accent), Color.blue(item.accent)))
+                    }
                 }
                 val preview = ImageView(this).apply {
-                    layoutParams = LinearLayout.LayoutParams(-1, dp(168))
+                    layoutParams = LinearLayout.LayoutParams(-1, dp(190))
                     scaleType = ImageView.ScaleType.CENTER_CROP
                     background = galleryPlaceholder(item.wallpaperTitle, item.accent, item.background)
                     contentDescription = "${item.name} theme preview"
@@ -1088,8 +1124,8 @@ class MainActivity : Activity() {
                     gravity = Gravity.CENTER_VERTICAL
                 }
                 val nameBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-                nameBox.addView(label(item.name, 16f, Color.WHITE, true))
-                nameBox.addView(label(item.category, 11f, Color.LTGRAY))
+                nameBox.addView(label(item.name, 14f, Color.WHITE, true))
+                nameBox.addView(label(themePackCategory(item) + " · Wallpaper + icons", 10f, Color.rgb(226, 177, 232)))
                 info.addView(nameBox, LinearLayout.LayoutParams(0, -2, 1f))
                 info.addView(View(this).apply {
                     background = rounded(item.accent, 30)
@@ -1103,21 +1139,45 @@ class MainActivity : Activity() {
                 }
                 actions.addView(Button(this).apply {
                     text = "Preview"
-                    textSize = 11f
+                    textSize = 10f
                     setTextColor(Color.WHITE)
-                    background = rounded(Color.rgb(35, 55, 91), 16)
+                    background = rounded(Color.rgb(65, 35, 73), 16)
                     setOnClickListener { previewThemePreset(item) }
                 }, LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginEnd = dp(6) })
                 actions.addView(Button(this).apply {
-                    text = if (theme.name == item.name) "Applied" else "Apply"
-                    textSize = 11f
-                    setTextColor(Color.rgb(8, 18, 36))
-                    background = rounded(Color.rgb(232, 190, 91), 16)
+                    text = if (theme.name == item.name) "✓ Applied" else "✓ Apply"
+                    textSize = 10f
+                    setTextColor(Color.WHITE)
+                    background = rounded(item.accent, 16)
                     setOnClickListener { applyTheme(item) }
                 }, LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginStart = dp(6) })
                 card.addView(actions)
-                list.addView(card)
-                list.addView(gap(12))
+                val iconStrip = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER
+                    setPadding(0, dp(5), 0, dp(2))
+                }
+                listOf("☎", "✉", "◎", "⚙").forEach { glyph ->
+                    iconStrip.addView(TextView(this).apply {
+                        text = glyph
+                        textSize = 14f
+                        gravity = Gravity.CENTER
+                        setTextColor(Color.WHITE)
+                        background = GradientDrawable().apply {
+                            setColor(Color.argb(175, Color.red(item.accent), Color.green(item.accent), Color.blue(item.accent)))
+                            cornerRadius = dp(9).toFloat()
+                            setStroke(dp(1), item.accent)
+                        }
+                    }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginEnd = dp(5) })
+                }
+                card.addView(iconStrip)
+                card.addView(label("Icons  •  Widgets  •  Lock screen", 9f, Color.rgb(208, 193, 219)))
+                list.addView(card, GridLayout.LayoutParams().apply {
+                    width = 0
+                    height = ViewGroup.LayoutParams.WRAP_CONTENT
+                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                    setMargins(dp(4), dp(4), dp(4), dp(8))
+                })
 
                 if (wallpaper != null && galleryLoadsInFlight.add(wallpaper.imageUrl)) {
                     try {
