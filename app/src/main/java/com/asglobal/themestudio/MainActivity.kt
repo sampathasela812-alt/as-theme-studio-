@@ -1654,6 +1654,97 @@ class MainActivity : Activity() {
         }.start()
     }
 
+    private fun showLocalWallpaperStylePreview(
+        uri: Uri,
+        onCancelled: (() -> Unit)? = null,
+        onApply: (String) -> Unit
+    ) {
+        var selectedStyle = prefs.getString("icon_style", "soft") ?: "soft"
+        val options = listOf(
+            "soft" to "Soft pastel",
+            "neon" to "Neon glow",
+            "gold" to "Luxury gold",
+            "glass" to "Glass",
+            "classic" to "Classic"
+        )
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(8), dp(14), dp(12))
+        }
+        val image = ImageView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(-1, dp(230))
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = rounded(theme.panel, 16)
+            contentDescription = "Selected wallpaper preview"
+        }
+        content.addView(image)
+        content.addView(gap(12))
+        content.addView(label("APP ICON STYLE", 12f, theme.accent, true))
+        content.addView(label("Select an icon look to match your photo.", 12f, Color.LTGRAY))
+        content.addView(gap(8))
+        val choices = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val buttons = mutableListOf<Pair<String, Button>>()
+        fun accent(key: String) = when (key) {
+            "soft" -> Color.rgb(255, 169, 207)
+            "neon" -> Color.rgb(75, 210, 250)
+            "gold" -> Color.rgb(238, 197, 110)
+            "glass" -> Color.WHITE
+            else -> Color.rgb(225, 235, 250)
+        }
+        fun updateChoices() {
+            buttons.forEach { (key, button) ->
+                button.text = (if (key == selectedStyle) "✓  " else "") + options.first { it.first == key }.second
+                button.setTextColor(if (key == selectedStyle) Color.rgb(8, 18, 36) else Color.WHITE)
+                button.background = rounded(if (key == selectedStyle) accent(key) else theme.panel, 14)
+            }
+        }
+        options.forEach { (key, title) ->
+            val button = Button(this).apply {
+                text = title
+                isAllCaps = false
+                setOnClickListener { selectedStyle = key; updateChoices() }
+            }
+            buttons.add(key to button)
+            choices.addView(button, LinearLayout.LayoutParams(-1, dp(40)).apply { bottomMargin = dp(5) })
+        }
+        content.addView(choices)
+        updateChoices()
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Your wallpaper · Icon preview")
+            .setView(ScrollView(this).apply { addView(content) })
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Continue", null)
+            .create()
+        dialog.setOnCancelListener { onCancelled?.invoke() }
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener {
+                dialog.dismiss()
+                onCancelled?.invoke()
+            }
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                dialog.dismiss()
+                onApply(selectedStyle)
+            }
+        }
+        dialog.show()
+        Thread {
+            val bitmap = runCatching {
+                val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
+                var sample = 1
+                while (bounds.outWidth / (sample * 2) >= 900 || bounds.outHeight / (sample * 2) >= 1200) sample *= 2
+                val decode = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+                contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, decode) }
+            }.getOrNull()
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed && dialog.isShowing) {
+                    bitmap?.let { image.setImageBitmap(it) }
+                        ?: Toast.makeText(this, "Could not preview this photo", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }.start()
+    }
+
     private fun chooseWallpaper() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
@@ -1721,7 +1812,8 @@ class MainActivity : Activity() {
                         // Keep the currently applied wallpaper permission until the new
                         // image is successfully applied. Cancelling the target dialog or
                         // a failed wallpaper write must not break the existing home screen.
-                        showWallpaperTargetDialog(
+                        showLocalWallpaperStylePreview(
+                            uri,
                             onCancelled = {
                                 if (uri != wallpaperUri) {
                                     runCatching {
@@ -1731,7 +1823,22 @@ class MainActivity : Activity() {
                                     }
                                 }
                             }
-                        ) { wallpaperFlags ->
+                        ) { selectedStyle ->
+                            prefs.edit().putString("icon_style", selectedStyle)
+                                .putString("icon_shape", "rounded").apply()
+                            loadedIconPackPackage = null
+                            iconPackMap = emptyMap()
+                            showWallpaperTargetDialog(
+                                onCancelled = {
+                                    if (uri != wallpaperUri) {
+                                        runCatching {
+                                            contentResolver.releasePersistableUriPermission(
+                                                uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                            )
+                                        }
+                                    }
+                                }
+                            ) { wallpaperFlags ->
                             Thread {
                                 val applied = runCatching {
                                     contentResolver.openInputStream(uri)?.use { input ->
@@ -1775,6 +1882,7 @@ class MainActivity : Activity() {
                                     }
                                 }
                             }.start()
+                        }
                         }
                     } else {
                         runCatching { contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
