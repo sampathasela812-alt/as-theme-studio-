@@ -550,7 +550,7 @@ class MainActivity : Activity() {
         tileRow(tile("✦", "Themes", "90 curated styles", intArrayOf(Color.rgb(30, 51, 91), Color.rgb(8, 20, 43))) { showThemes() },
             tile("▧", "Wallpapers", "HD backgrounds", intArrayOf(Color.rgb(18, 68, 105), Color.rgb(7, 23, 49))) { showWallpaperGallery() })
         tileRow(tile("▦", "Widgets", "Clock & useful tools", intArrayOf(Color.rgb(25, 108, 111), Color.rgb(15, 55, 77))) { showWidgetsCatalog() },
-            tile("◈", "Icons", "Beautiful icon packs", intArrayOf(Color.rgb(34, 48, 82), Color.rgb(10, 22, 48))) { showIconDesignGallery() })
+            tile("✧", "Ghost & Dark", "Mystery and fantasy looks", intArrayOf(Color.rgb(37, 40, 72), Color.rgb(8, 14, 34))) { showWallpaperGallery("Ghost") })
 
         content.addView(section("MADE FOR YOUR STYLE")); content.addView(gap(8))
         content.addView(card("♡  Your favourites", "Keep the wallpapers and styles you love close") { showWallpaperGallery() })
@@ -574,7 +574,6 @@ class MainActivity : Activity() {
         nav.addView(navItem("✦", "Themes") { showThemes() }, LinearLayout.LayoutParams(0, -2, 1f))
         nav.addView(navItem("▧", "Wallpapers") { showWallpaperGallery() }, LinearLayout.LayoutParams(0, -2, 1f))
         nav.addView(navItem("▦", "Widgets") { showWidgetsCatalog() }, LinearLayout.LayoutParams(0, -2, 1f))
-        nav.addView(navItem("◈", "Icons") { showIconDesignGallery() }, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(nav); setContentView(root)
         window.statusBarColor = theme.background; window.navigationBarColor = theme.background
     }
@@ -1224,7 +1223,14 @@ class MainActivity : Activity() {
         GalleryWallpaper("Couple Roses", "Couple", "https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=2160&auto=format&fit=crop&q=90"),
         GalleryWallpaper("Couple Golden", "Couple", "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=2160&auto=format&fit=crop&q=90"),
         GalleryWallpaper("Couple Moon", "Couple", "https://images.unsplash.com/photo-1500534623283-312aade485b7?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Couple Pink", "Couple", "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=2160&auto=format&fit=crop&q=90")    )
+        GalleryWallpaper("Couple Pink", "Couple", "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Ghost Mist", "Ghost", "https://images.unsplash.com/photo-1511497584788-876760111969?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Haunted Forest", "Ghost", "https://images.unsplash.com/photo-1448375240586-882707db888b?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Phantom Moon", "Ghost", "https://images.unsplash.com/photo-1500534623283-312aade485b7?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Dark Spirit", "Ghost", "https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Midnight Fog", "Dark", "https://images.unsplash.com/photo-1511497584788-876760111969?w=2160&auto=format&fit=crop&q=90"),
+        GalleryWallpaper("Shadow Realm", "Fantasy", "https://images.unsplash.com/photo-1518709268805-4e9042af9a?auto=format&fit=crop&q=90")
+    )
 
     private fun galleryPlaceholder(title: String, accent: Int, base: Int): GradientDrawable {
         val drawable = GradientDrawable(
@@ -1296,7 +1302,15 @@ class MainActivity : Activity() {
         return bitmap
     }
 
-    private fun showWallpaperGallery() {
+    private fun recommendedIconStyle(item: GalleryWallpaper): String = when (item.category) {
+        "Flowers", "Cute", "Couple" -> "soft"
+        "Cars", "Bikes", "Architecture", "Nature" -> "gold"
+        "Ghost", "Dark", "Fantasy", "Space", "Gaming", "Anime", "Animals" -> "neon"
+        "Ocean", "Alone", "City", "Minimal", "Abstract" -> "glass"
+        else -> "classic"
+    }
+
+    private fun showWallpaperGallery(initialCategory: String? = null) {
         val root = pageRoot()
         root.addView(header("Wallpapers"))
         root.addView(gap(6))
@@ -1315,8 +1329,8 @@ class MainActivity : Activity() {
         }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)))
         root.addView(gap(10))
-        val categories = listOf("All", "Favorites", "Nature", "Ocean", "Space", "Abstract", "City", "Cars", "Bikes", "Animals", "Architecture", "Anime", "Cute", "Fashion", "Gaming", "Sports", "Flowers", "Minimal", "Alone", "Couple")
-        var selectedCategory = "All"
+        val categories = listOf("All", "Favorites", "Nature", "Ocean", "Space", "Abstract", "City", "Cars", "Bikes", "Animals", "Architecture", "Anime", "Cute", "Fashion", "Gaming", "Sports", "Flowers", "Minimal", "Alone", "Couple", "Ghost", "Dark", "Fantasy")
+        var selectedCategory = initialCategory?.takeIf { it in categories } ?: "All"
         var searchText = ""
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val chipScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) }
@@ -1353,7 +1367,41 @@ class MainActivity : Activity() {
                 }
                 tile.addView(image); tile.addView(gap(7))
                 tile.addView(label(item.title, 13f, Color.WHITE, true))
-                tile.addView(label(item.category, 10f, Color.rgb(190, 166, 240)))
+                tile.addView(label(item.category + "  ·  Matching icon pack", 10f, Color.rgb(190, 166, 240)))
+                val matchedStyle = recommendedIconStyle(item)
+                val miniIcons = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(2), dp(5), dp(2), dp(5))
+                }
+                val miniIconColor = when (matchedStyle) {
+                    "soft" -> Color.rgb(255, 169, 207)
+                    "neon" -> Color.rgb(75, 210, 250)
+                    "gold" -> Color.rgb(238, 197, 110)
+                    "glass" -> Color.rgb(225, 235, 250)
+                    else -> Color.WHITE
+                }
+                listOf("☎", "✉", "◎", "⚙").forEach { symbol ->
+                    miniIcons.addView(TextView(this).apply {
+                        text = symbol
+                        textSize = 14f
+                        gravity = Gravity.CENTER
+                        setTextColor(miniIconColor)
+                        background = GradientDrawable().apply {
+                            setColor(when (matchedStyle) {
+                                "soft" -> Color.rgb(104, 43, 75)
+                                "neon" -> Color.rgb(10, 47, 76)
+                                "gold" -> Color.rgb(59, 45, 24)
+                                "glass" -> Color.rgb(65, 83, 110)
+                                else -> Color.rgb(47, 58, 76)
+                            })
+                            cornerRadius = dp(9).toFloat()
+                            setStroke(dp(1), miniIconColor)
+                        }
+                    }, LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(6) })
+                }
+                miniIcons.addView(label(matchedStyle.replaceFirstChar { it.uppercase() } + " icons", 9f, miniIconColor))
+                tile.addView(miniIcons)
                 tile.addView(Button(this).apply {
                     text = if (favorites.contains(item.title)) "♥ Saved" else "♡ Save"
                     textSize = 11f
@@ -1443,7 +1491,7 @@ class MainActivity : Activity() {
     }
 
     private fun previewGalleryWallpaper(item: GalleryWallpaper) {
-        var selectedStyle = prefs.getString("icon_style", "soft") ?: "soft"
+        var selectedStyle = recommendedIconStyle(item)
         val styleOptions = listOf(
             Triple("soft", "Soft pastel", Color.rgb(239, 164, 194)),
             Triple("neon", "Neon glow", Color.rgb(65, 205, 245)),
@@ -1531,7 +1579,7 @@ class MainActivity : Activity() {
         updateStyleButtons()
 
         val dialog = AlertDialog.Builder(this)
-            .setTitle(item.title + " · Live preview")
+            .setTitle(item.title + " · Wallpaper + icon pack")
             .setView(ScrollView(this).apply { addView(previewRoot) })
             .setNegativeButton("Close", null)
             .setPositiveButton("Apply wallpaper + icons", null)
