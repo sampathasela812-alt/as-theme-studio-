@@ -547,8 +547,8 @@ class MainActivity : Activity() {
             row.addView(right, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(7) })
             content.addView(row); content.addView(gap(12))
         }
-        tileRow(tile("✦", "Themes", "90 curated styles", intArrayOf(Color.rgb(111, 47, 171), Color.rgb(42, 30, 88))) { showThemes() },
-            tile("▧", "Wallpapers", "HD backgrounds", intArrayOf(Color.rgb(22, 105, 145), Color.rgb(19, 42, 91))) { showWallpaperGallery() })
+        tileRow(tile("✦", "Themes", "90 curated styles", intArrayOf(Color.rgb(30, 51, 91), Color.rgb(8, 20, 43))) { showThemes() },
+            tile("▧", "Wallpapers", "HD backgrounds", intArrayOf(Color.rgb(18, 68, 105), Color.rgb(7, 23, 49))) { showWallpaperGallery() })
         tileRow(tile("▦", "Widgets", "Clock & useful tools", intArrayOf(Color.rgb(25, 108, 111), Color.rgb(15, 55, 77))) { showWidgetsCatalog() },
             tile("◈", "Icons", "Beautiful icon packs", intArrayOf(Color.rgb(34, 48, 82), Color.rgb(10, 22, 48))) { showIconPackSettings() })
 
@@ -2991,9 +2991,12 @@ class MainActivity : Activity() {
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(18))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(117, 48, 142), Color.rgb(36, 35, 91))).apply { cornerRadius = dp(22).toFloat() }
+                intArrayOf(Color.rgb(24, 48, 88), Color.rgb(7, 18, 42))).apply {
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), Color.rgb(232, 190, 91))
+            }
         }
-        hero.addView(label("◈  ✦  ◉  ▣", 28f, Color.WHITE, true))
+        hero.addView(label("◈  ✦  ◉  ▣", 28f, Color.rgb(232, 190, 91), true))
         hero.addView(gap(8))
         hero.addView(label("Icon packs made for your style", 20f, Color.WHITE, true))
         hero.addView(label("Compatible icon packs installed on your device are listed below.", 12f, Color.rgb(231, 221, 245)))
@@ -3012,7 +3015,7 @@ class MainActivity : Activity() {
                 showIconPackSettings()
             }
         }
-        original.addView(label("◉", 27f, Color.rgb(205, 177, 255), true))
+        original.addView(label("◉", 27f, Color.rgb(232, 190, 91), true))
         val originalText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0) }
         originalText.addView(label("Original app icons", 15f, Color.WHITE, true))
         originalText.addView(label(if (selected.isBlank()) "Currently selected" else "Use the phone’s original icons", 11f, Color.LTGRAY))
@@ -3037,7 +3040,7 @@ class MainActivity : Activity() {
                 textBox.addView(label(title, 14f, Color.WHITE, true))
                 textBox.addView(label(packageName, 10f, Color.LTGRAY))
                 row.addView(textBox, LinearLayout.LayoutParams(0, -2, 1f))
-                row.addView(label(if (selected == packageName) "✓ Selected" else "Available", 11f, Color.rgb(205, 177, 255), true))
+                row.addView(label(if (selected == packageName) "✓ Selected" else "Available", 11f, Color.rgb(232, 190, 91), true))
                 row.setOnClickListener {
                     prefs.edit().putString("selected_icon_pack", packageName).apply()
                     loadedIconPackPackage = null; iconPackMap = emptyMap()
