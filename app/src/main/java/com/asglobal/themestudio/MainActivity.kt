@@ -1443,121 +1443,217 @@ class MainActivity : Activity() {
     }
 
     private fun previewGalleryWallpaper(item: GalleryWallpaper) {
-        val preview = ImageView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(-1, dp(390))
+        var selectedStyle = prefs.getString("icon_style", "soft") ?: "soft"
+        val styleOptions = listOf(
+            Triple("soft", "Soft pastel", Color.rgb(239, 164, 194)),
+            Triple("neon", "Neon glow", Color.rgb(65, 205, 245)),
+            Triple("gold", "Luxury gold", Color.rgb(235, 194, 104)),
+            Triple("glass", "Glass", Color.rgb(205, 225, 255)),
+            Triple("classic", "Classic", Color.rgb(235, 240, 250))
+        )
+        val previewRoot = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(8), dp(14), dp(12))
+        }
+        val wallpaperPreview = ImageView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(-1, dp(250))
             scaleType = ImageView.ScaleType.CENTER_CROP
             background = galleryPlaceholder(item.title, theme.accent, Color.rgb(16, 31, 53))
             contentDescription = item.title + " wallpaper preview"
         }
+        previewRoot.addView(wallpaperPreview)
+        previewRoot.addView(gap(12))
+        previewRoot.addView(label("APP ICON STYLE", 12f, theme.accent, true))
+        previewRoot.addView(label("Choose how your app icons will look with this wallpaper.", 12f, Color.LTGRAY))
+        previewRoot.addView(gap(8))
+        val styleRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val styleButtons = mutableListOf<Pair<String, Button>>()
+        val iconGrid = GridLayout(this).apply { columnCount = 4; useDefaultMargins = false }
+        val iconSamples = listOf("☎", "✉", "◎", "♫", "▶", "▣", "⌖", "⚙")
+        fun styleColor(key: String): Int = when (key) {
+            "soft" -> Color.rgb(104, 43, 75)
+            "neon" -> Color.rgb(10, 47, 76)
+            "gold" -> Color.rgb(59, 45, 24)
+            "glass" -> Color.argb(170, 125, 155, 190)
+            else -> Color.rgb(47, 58, 76)
+        }
+        fun styleAccent(key: String): Int = when (key) {
+            "soft" -> Color.rgb(255, 169, 207)
+            "neon" -> Color.rgb(75, 210, 250)
+            "gold" -> Color.rgb(238, 197, 110)
+            "glass" -> Color.WHITE
+            else -> Color.rgb(225, 235, 250)
+        }
+        fun renderIconSamples() {
+            iconGrid.removeAllViews()
+            iconSamples.forEach { symbol ->
+                val sample = TextView(this).apply {
+                    text = symbol
+                    textSize = 23f
+                    gravity = Gravity.CENTER
+                    setTextColor(styleAccent(selectedStyle))
+                    background = GradientDrawable().apply {
+                        setColor(styleColor(selectedStyle))
+                        cornerRadius = dp(15).toFloat()
+                        setStroke(dp(if (selectedStyle == "neon" || selectedStyle == "gold") 2 else 1), styleAccent(selectedStyle))
+                    }
+                }
+                iconGrid.addView(sample, GridLayout.LayoutParams().apply {
+                    width = dp(54); height = dp(54)
+                    setMargins(dp(5), dp(5), dp(5), dp(5))
+                })
+            }
+        }
+        fun updateStyleButtons() {
+            styleButtons.forEach { (key, button) ->
+                button.text = if (key == selectedStyle) "✓ " + styleOptions.first { it.first == key }.second else styleOptions.first { it.first == key }.second
+                button.setTextColor(if (key == selectedStyle) Color.rgb(8, 18, 36) else Color.WHITE)
+                button.background = rounded(if (key == selectedStyle) styleAccent(key) else theme.panel, 16)
+            }
+            renderIconSamples()
+        }
+        styleOptions.forEach { (key, title, _) ->
+            val button = Button(this).apply {
+                text = title
+                textSize = 10f
+                isAllCaps = false
+                setPadding(dp(6), 0, dp(6), 0)
+                setOnClickListener { selectedStyle = key; updateStyleButtons() }
+            }
+            styleButtons.add(key to button)
+            styleRow.addView(button, LinearLayout.LayoutParams(0, dp(42), 1f).apply {
+                marginEnd = dp(4); marginStart = dp(4)
+            })
+        }
+        previewRoot.addView(styleRow)
+        previewRoot.addView(gap(8))
+        previewRoot.addView(iconGrid)
+        updateStyleButtons()
+
         val dialog = AlertDialog.Builder(this)
-            .setTitle(item.title)
-            .setView(preview)
+            .setTitle(item.title + " · Live preview")
+            .setView(ScrollView(this).apply { addView(previewRoot) })
             .setNegativeButton("Close", null)
-            .setPositiveButton("Set as wallpaper", null)
+            .setPositiveButton("Apply wallpaper + icons", null)
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                prefs.edit().putString("icon_style", selectedStyle)
+                    .putString("icon_shape", "rounded").apply()
+                loadedIconPackPackage = null
+                iconPackMap = emptyMap()
+                dialog.dismiss()
                 showWallpaperTargetDialog { wallpaperFlags ->
-                    dialog.dismiss()
-                    Toast.makeText(this, "Downloading wallpaper…", Toast.LENGTH_SHORT).show()
-                    Thread {
-                        val result = runCatching {
-                            val folder = getExternalFilesDir("wallpapers") ?: filesDir
-                            if (!folder.exists()) folder.mkdirs()
-                            val file = java.io.File(folder, "wallpaper_" + item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_") + ".jpg")
-                            val tempFile = java.io.File(folder, file.name + ".part")
-                            val imageUrl = java.net.URL(item.imageUrl)
-                            if (imageUrl.protocol != "https" || imageUrl.host != "images.unsplash.com") {
-                                error("Wallpaper source is not trusted")
-                            }
-                            val connection = (imageUrl.openConnection() as java.net.HttpURLConnection).apply {
-                                connectTimeout = 20000
-                                readTimeout = 30000
-                                // Follow the image CDN redirect, but validate its final HTTPS host.
-                                instanceFollowRedirects = true
-                                setRequestProperty("User-Agent", "ASThemeStudio/1.6 (Android)")
-                                setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
-                            }
-                            try {
-                                connection.connect()
-                                val finalUrl = connection.url
-                                if (finalUrl.protocol != "https" ||
-                                    !(finalUrl.host == "images.unsplash.com" || finalUrl.host.endsWith(".unsplash.com"))
-                                ) {
-                                    error("Wallpaper redirect destination is not trusted")
-                                }
-                                if (connection.responseCode !in 200..299) error("Wallpaper download failed (HTTP " + connection.responseCode + ")")
-                                val contentType = connection.contentType.orEmpty().lowercase()
-                                if (contentType.isNotBlank() && !contentType.startsWith("image/")) {
-                                    error("Wallpaper server did not return an image")
-                                }
-                                val declaredLength = connection.contentLengthLong
-                                if (declaredLength > 20L * 1024 * 1024) error("Wallpaper image is too large (maximum 20 MB)")
-                                connection.inputStream.use { input ->
-                                    tempFile.outputStream().use { output ->
-                                        val buffer = ByteArray(8192)
-                                        var totalBytes = 0L
-                                        while (true) {
-                                            val count = input.read(buffer)
-                                            if (count < 0) break
-                                            totalBytes += count
-                                            if (totalBytes > 20L * 1024 * 1024) {
-                                                error("Wallpaper image is too large (maximum 20 MB)")
-                                            }
-                                            output.write(buffer, 0, count)
-                                        }
-                                    }
-                                }
-                            } finally {
-                                connection.disconnect()
-                            }
-                            if (tempFile.length() < 1024) error("Downloaded image is empty")
-                            val imageBounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                            tempFile.inputStream().use { android.graphics.BitmapFactory.decodeStream(it, null, imageBounds) }
-                            if (imageBounds.outWidth <= 0 || imageBounds.outHeight <= 0) error("Downloaded file is not a valid image")
-                            tempFile.inputStream().use { input ->
-                                WallpaperManager.getInstance(this).setStream(input, null, true, wallpaperFlags)
-                            }
-                            java.nio.file.Files.move(tempFile.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-                            Uri.fromFile(file)
-                        }
-                        runOnUiThread {
-                            if (isFinishing || isDestroyed) return@runOnUiThread
-                            result.onSuccess { uri ->
-                                if ((wallpaperFlags and WallpaperManager.FLAG_SYSTEM) != 0) {
-                                    wallpaperUri = uri
-                                    prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
-                                    showHome()
-                                }
-                                val targetName = when (wallpaperFlags) {
-                                    WallpaperManager.FLAG_SYSTEM -> "Home screen"
-                                    WallpaperManager.FLAG_LOCK -> "Lock screen"
-                                    else -> "Home and Lock screens"
-                                }
-                                Toast.makeText(this, "$targetName wallpaper applied", Toast.LENGTH_LONG).show()
-                            }.onFailure { error ->
-                                val folder = getExternalFilesDir("wallpapers") ?: filesDir
-                                val tempName = "wallpaper_" + item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_") + ".jpg.part"
-                                runCatching { java.io.File(folder, tempName).delete() }
-                                Toast.makeText(this, "Could not apply wallpaper: " + (error.message ?: "download failed"), Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    }.start()
+                    applyGalleryWallpaper(item, wallpaperFlags)
                 }
             }
         }
         dialog.show()
+
+        // Use the in-memory cache first so previously viewed wallpapers appear immediately.
+        val cached = galleryBitmapCache.get(item.imageUrl)
+        if (cached != null) {
+            wallpaperPreview.setImageBitmap(cached)
+        } else if (galleryLoadsInFlight.add(item.imageUrl)) {
+            try {
+                galleryExecutor.execute {
+                    try {
+                        val bitmap = runCatching { loadGalleryBitmap(item.imageUrl, 900, 1400) }.getOrNull()
+                        if (bitmap != null) runOnUiThread {
+                            if (!isFinishing && !isDestroyed && wallpaperPreview.isAttachedToWindow) {
+                                wallpaperPreview.setImageBitmap(bitmap)
+                            }
+                        }
+                    } finally {
+                        galleryLoadsInFlight.remove(item.imageUrl)
+                    }
+                }
+            } catch (_: java.util.concurrent.RejectedExecutionException) {
+                galleryLoadsInFlight.remove(item.imageUrl)
+            }
+        }
+    }
+
+    private fun applyGalleryWallpaper(item: GalleryWallpaper, wallpaperFlags: Int) {
+        val progress = android.app.ProgressDialog(this).apply {
+            setMessage("Wallpaper එක සකස් කරමින්…")
+            setCancelable(false)
+            setProgressStyle(android.app.ProgressDialog.STYLE_SPINNER)
+            show()
+        }
         Thread {
-            val loaded = runCatching { loadGalleryBitmap(item.imageUrl, 900, 1400) }
+            val result = runCatching {
+                val folder = getExternalFilesDir("wallpapers") ?: filesDir
+                if (!folder.exists()) folder.mkdirs()
+                val file = java.io.File(folder, "wallpaper_" + item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_") + ".jpg")
+                val tempFile = java.io.File(folder, file.name + ".part")
+                val imageUrl = java.net.URL(item.imageUrl)
+                if (imageUrl.protocol != "https" || imageUrl.host != "images.unsplash.com") error("Wallpaper source is not trusted")
+                val connection = (imageUrl.openConnection() as java.net.HttpURLConnection).apply {
+                    connectTimeout = 12000
+                    readTimeout = 18000
+                    instanceFollowRedirects = true
+                    setRequestProperty("User-Agent", "ASThemeStudio/1.7 (Android)")
+                    setRequestProperty("Accept", "image/*")
+                }
+                try {
+                    connection.connect()
+                    val finalUrl = connection.url
+                    if (finalUrl.protocol != "https" || !(finalUrl.host == "images.unsplash.com" || finalUrl.host.endsWith(".unsplash.com"))) {
+                        error("Wallpaper redirect destination is not trusted")
+                    }
+                    if (connection.responseCode !in 200..299) error("Wallpaper download failed (HTTP " + connection.responseCode + ")")
+                    val declaredLength = connection.contentLengthLong
+                    if (declaredLength > 20L * 1024 * 1024) error("Wallpaper image is too large (maximum 20 MB)")
+                    connection.inputStream.use { input ->
+                        tempFile.outputStream().use { output ->
+                            val buffer = ByteArray(8192)
+                            var totalBytes = 0L
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                totalBytes += count
+                                if (totalBytes > 20L * 1024 * 1024) error("Wallpaper image is too large (maximum 20 MB)")
+                                output.write(buffer, 0, count)
+                            }
+                        }
+                    }
+                } finally { connection.disconnect() }
+                if (tempFile.length() < 1024) error("Downloaded image is empty")
+                val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                tempFile.inputStream().use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
+                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) error("Downloaded file is not a valid image")
+                tempFile.inputStream().use { input ->
+                    WallpaperManager.getInstance(this).setStream(input, null, true, wallpaperFlags)
+                }
+                java.nio.file.Files.move(tempFile.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                Uri.fromFile(file)
+            }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                if (dialog.isShowing) {
-                    loaded.getOrNull()?.let { preview.setImageBitmap(it) }
-                        ?: run { Toast.makeText(this, "Wallpaper preview could not be loaded. Check your internet connection.", Toast.LENGTH_LONG).show() }
+                progress.dismiss()
+                result.onSuccess { uri ->
+                    if ((wallpaperFlags and WallpaperManager.FLAG_SYSTEM) != 0) {
+                        wallpaperUri = uri
+                        prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
+                        showHome()
+                    }
+                    val targetName = when (wallpaperFlags) {
+                        WallpaperManager.FLAG_SYSTEM -> "Home screen"
+                        WallpaperManager.FLAG_LOCK -> "Lock screen"
+                        else -> "Home and Lock screens"
+                    }
+                    Toast.makeText(this, "$targetName wallpaper and icon style applied", Toast.LENGTH_LONG).show()
+                }.onFailure { error ->
+                    val folder = getExternalFilesDir("wallpapers") ?: filesDir
+                    val tempName = "wallpaper_" + item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_") + ".jpg.part"
+                    runCatching { java.io.File(folder, tempName).delete() }
+                    Toast.makeText(this, "Could not apply wallpaper: " + (error.message ?: "download failed"), Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
     }
+
     private fun chooseWallpaper() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
