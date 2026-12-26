@@ -10,4 +10,6 @@
     <path android:fillColor="#FFFFD56F" android:pathData="M54,47 L58,54 L66,55 L60,61 L61,69 L54,65 L47,69 L48,61 L42,55 L50,54 Z" />
     <path android:fillColor="#FFFFFFFF" android:pathData="M19,20 L22,27 L29,30 L22,33 L19,40 L16,33 L9,30 L16,27 Z M88,18 L91,23 L97,25 L91,28 L88,34 L85,28 L79,25 L85,23 Z M84,78 L87,83 L93,85 L87,88 L84,94 L81,88 L75,85 L81,83 Z" />
     <path android:fillColor="#FFFFD56F" android:pathData="M20,75 L24,80 L20,85 L16,80 Z M91,49 L95,54 L91,59 L87,54 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFE6A3" android:strokeWidth="4.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M31,83 L43,57 L55,83 M36,73 L50,73" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="4.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M77,60 C72,54 61,57 62,64 C63,70 78,69 78,76 C78,84 66,86 60,80" />
 </vector>
