@@ -1643,6 +1643,57 @@ class MainActivity : Activity() {
         previewRoot.addView(styleRow)
         previewRoot.addView(gap(8))
         previewRoot.addView(iconGrid)
+        previewRoot.addView(gap(14))
+
+        // Coordinated widget and lock-screen samples make this a complete theme preview,
+        // rather than showing an isolated wallpaper and icon frame.
+        previewRoot.addView(label("MATCHING WIDGETS", 12f, theme.accent, true))
+        previewRoot.addView(gap(7))
+        val widgetPreview = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(styleColor(selectedStyle), Color.rgb(12, 16, 31))).apply {
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), styleAccent(selectedStyle))
+            }
+        }
+        val clockBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        clockBox.addView(TextClock(this).apply {
+            format12Hour = "hh:mm"
+            format24Hour = "HH:mm"
+            textSize = 31f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        })
+        clockBox.addView(label("SATURDAY  •  JANUARY 1", 9f, styleAccent(selectedStyle), true))
+        widgetPreview.addView(clockBox, LinearLayout.LayoutParams(0, -2, 1f))
+        widgetPreview.addView(label("☀  28°\nColombo", 13f, Color.WHITE, true))
+        previewRoot.addView(widgetPreview)
+        previewRoot.addView(gap(12))
+        previewRoot.addView(label("LOCK SCREEN STYLE", 12f, theme.accent, true))
+        previewRoot.addView(gap(6))
+        val lockPreview = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(16), dp(12), dp(16))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(15, 13, 30), styleColor(selectedStyle))).apply {
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), styleAccent(selectedStyle))
+            }
+        }
+        lockPreview.addView(TextClock(this).apply {
+            format12Hour = "hh:mm"
+            format24Hour = "HH:mm"
+            textSize = 38f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+        })
+        lockPreview.addView(label("SATURDAY, JANUARY 1", 10f, styleAccent(selectedStyle), true))
+        lockPreview.addView(label("Wallpaper • App icons • Widgets • Lock screen", 10f, Color.LTGRAY))
+        previewRoot.addView(lockPreview)
         updateStyleButtons()
 
         val dialog = AlertDialog.Builder(this)
