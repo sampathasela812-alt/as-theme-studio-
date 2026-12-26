@@ -1839,6 +1839,12 @@ class MainActivity : Activity() {
                                     }
                                 }
                             ) { wallpaperFlags ->
+                            val progress = android.app.ProgressDialog(this).apply {
+                                setMessage("Wallpaper එක සකස් කරමින්…")
+                                setCancelable(false)
+                                setProgressStyle(android.app.ProgressDialog.STYLE_SPINNER)
+                                show()
+                            }
                             Thread {
                                 val applied = runCatching {
                                     contentResolver.openInputStream(uri)?.use { input ->
@@ -1846,7 +1852,11 @@ class MainActivity : Activity() {
                                     } ?: error("Selected image could not be opened")
                                 }
                                 runOnUiThread {
-                                    if (isFinishing || isDestroyed) return@runOnUiThread
+                                    if (isFinishing || isDestroyed) {
+                                        progress.dismiss()
+                                        return@runOnUiThread
+                                    }
+                                    progress.dismiss()
                                     applied.onSuccess {
                                         if ((wallpaperFlags and WallpaperManager.FLAG_SYSTEM) != 0) {
                                             wallpaperUri?.takeIf { it != uri }?.let { previousUri ->
