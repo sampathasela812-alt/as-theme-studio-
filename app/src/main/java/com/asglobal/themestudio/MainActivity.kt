@@ -58,6 +58,11 @@ class MainActivity : Activity() {
     // Each preset coordinates the launcher colors with a matching app-icon frame.
     // The installed app's original icon artwork is preserved inside the frame.
     private val themes = listOf(
+        Theme("Pink Bow Aesthetic", Color.rgb(43, 9, 35), Color.rgb(83, 23, 61), Color.rgb(255, 105, 190), "soft", "Pink Flowers", "Aesthetic"),
+        Theme("Neon Anime Red", Color.rgb(22, 4, 12), Color.rgb(59, 8, 24), Color.rgb(255, 32, 68), "neon", "Anime Inspired Sky", "Anime"),
+        Theme("Sticker Pastel", Color.rgb(35, 20, 57), Color.rgb(78, 52, 108), Color.rgb(205, 147, 255), "soft", "Cute Pastel Clouds", "Cute"),
+        Theme("Luxury Fashion", Color.rgb(29, 20, 11), Color.rgb(66, 47, 25), Color.rgb(239, 190, 100), "gold", "Golden Dunes", "Luxury"),
+        Theme("Dark Ghost Fantasy", Color.rgb(7, 13, 30), Color.rgb(20, 34, 58), Color.rgb(105, 190, 255), "glass", "Ghost Mist", "Ghost"),
         Theme("Midnight Gold", Color.rgb(7, 14, 30), Color.rgb(20, 34, 59), Color.rgb(220, 184, 96), "gold", "Golden Dunes"),
         Theme("Ocean Blue", Color.rgb(5, 22, 43), Color.rgb(15, 48, 78), Color.rgb(75, 190, 230), "neon", "Ocean Horizon"),
         Theme("Emerald Night", Color.rgb(5, 27, 25), Color.rgb(15, 52, 46), Color.rgb(105, 210, 157), "soft", "Forest Path"),
@@ -473,13 +478,13 @@ class MainActivity : Activity() {
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(22), dp(20), dp(20))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(20, 43, 82), Color.rgb(10, 27, 57), Color.rgb(5, 12, 27))).apply {
-                cornerRadius = dp(26).toFloat(); setStroke(dp(1), Color.rgb(232, 190, 91))
+                intArrayOf(Color.rgb(76, 19, 76), Color.rgb(31, 12, 47), Color.rgb(8, 10, 25))).apply {
+                cornerRadius = dp(26).toFloat(); setStroke(dp(1), Color.rgb(221, 91, 190))
             }
         }
-        hero.addView(label("YOUR PHONE, YOUR PERSONAL STYLE", 10f, Color.rgb(231, 211, 255), true))
-        hero.addView(gap(8)); hero.addView(label("Discover a look\nyou’ll love.", 29f, Color.WHITE, true))
-        hero.addView(gap(6)); hero.addView(label("Fresh themes, beautiful wallpapers, widgets and icon styles — all in one place.", 13f, Color.rgb(224, 224, 242)))
+        hero.addView(label("✦  ALL-IN-ONE THEME PACKS", 10f, Color.rgb(255, 151, 220), true))
+        hero.addView(gap(8)); hero.addView(label("Wallpapers + Icons\n+ Widgets.", 27f, Color.WHITE, true))
+        hero.addView(gap(6)); hero.addView(label("A complete look for your phone — beautifully coordinated in one place.", 13f, Color.rgb(235, 218, 242)))
         hero.addView(gap(16))
         hero.addView(Button(this).apply {
             text = "Explore themes   →"; textSize = 14f; setTextColor(Color.rgb(8, 18, 36))
@@ -1016,6 +1021,8 @@ class MainActivity : Activity() {
     }
 
     private fun themePackCategory(item: Theme): String {
+        val declared = item.category
+        if (declared in listOf("Aesthetic", "Anime", "Cute", "Ghost", "Cars", "Nature", "Luxury")) return declared
         val value = (item.name + " " + item.wallpaperTitle + " " + item.category).lowercase()
         return when {
             value.contains("anime") || value.contains("crimson") || value.contains("electric") -> "Anime"
