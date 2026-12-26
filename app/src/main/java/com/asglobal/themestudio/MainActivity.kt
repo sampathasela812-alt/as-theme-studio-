@@ -1471,13 +1471,26 @@ class MainActivity : Activity() {
                                 error("Wallpaper source is not trusted")
                             }
                             val connection = (imageUrl.openConnection() as java.net.HttpURLConnection).apply {
-                                connectTimeout = 15000
+                                connectTimeout = 20000
                                 readTimeout = 30000
-                                instanceFollowRedirects = false
+                                // Follow the image CDN redirect, but validate its final HTTPS host.
+                                instanceFollowRedirects = true
+                                setRequestProperty("User-Agent", "ASThemeStudio/1.6 (Android)")
+                                setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
                             }
                             try {
                                 connection.connect()
+                                val finalUrl = connection.url
+                                if (finalUrl.protocol != "https" ||
+                                    !(finalUrl.host == "images.unsplash.com" || finalUrl.host.endsWith(".unsplash.com"))
+                                ) {
+                                    error("Wallpaper redirect destination is not trusted")
+                                }
                                 if (connection.responseCode !in 200..299) error("Wallpaper download failed (HTTP " + connection.responseCode + ")")
+                                val contentType = connection.contentType.orEmpty().lowercase()
+                                if (contentType.isNotBlank() && !contentType.startsWith("image/")) {
+                                    error("Wallpaper server did not return an image")
+                                }
                                 val declaredLength = connection.contentLengthLong
                                 if (declaredLength > 20L * 1024 * 1024) error("Wallpaper image is too large (maximum 20 MB)")
                                 connection.inputStream.use { input ->
