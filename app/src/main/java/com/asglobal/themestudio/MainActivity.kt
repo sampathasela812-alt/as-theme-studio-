@@ -1229,7 +1229,7 @@ class MainActivity : Activity() {
         GalleryWallpaper("Phantom Moon", "Ghost", "https://images.unsplash.com/photo-1500534623283-312aade485b7?w=2160&auto=format&fit=crop&q=90"),
         GalleryWallpaper("Dark Spirit", "Ghost", "https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=2160&auto=format&fit=crop&q=90"),
         GalleryWallpaper("Midnight Fog", "Dark", "https://images.unsplash.com/photo-1511497584788-876760111969?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Shadow Realm", "Fantasy", "https://images.unsplash.com/photo-1518709268805-4e9042af9a?auto=format&fit=crop&q=90")
+        GalleryWallpaper("Shadow Realm", "Fantasy", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=2160&auto=format&fit=crop&q=90")
     )
 
     private fun galleryPlaceholder(title: String, accent: Int, base: Int): GradientDrawable {
