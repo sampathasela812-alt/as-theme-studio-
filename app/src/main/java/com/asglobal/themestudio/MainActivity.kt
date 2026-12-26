@@ -500,7 +500,7 @@ class MainActivity : Activity() {
             val featuredImage = ImageView(this).apply {
                 layoutParams = LinearLayout.LayoutParams(-1, dp(154))
                 scaleType = ImageView.ScaleType.CENTER_CROP
-                setBackgroundColor(Color.rgb(25, 55, 88))
+                background = galleryPlaceholder(featuredWallpaper.title, theme.accent, Color.rgb(16, 31, 53))
                 contentDescription = "Featured Ocean Horizon wallpaper"
             }
             featured.addView(featuredImage)
@@ -588,9 +588,12 @@ class MainActivity : Activity() {
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(18))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(27, 101, 119), Color.rgb(16, 37, 76))).apply { cornerRadius = dp(22).toFloat() }
+                intArrayOf(Color.rgb(20, 43, 82), Color.rgb(5, 13, 29))).apply {
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), Color.rgb(232, 190, 91))
+            }
         }
-        hero.addView(label("▦", 34f, Color.WHITE, true))
+        hero.addView(label("▦", 34f, Color.rgb(232, 190, 91), true))
         hero.addView(gap(8))
         hero.addView(label("Your widgets, your way", 21f, Color.WHITE, true))
         hero.addView(label("Browse widgets supplied by apps already installed on your phone.", 12f, Color.rgb(220, 231, 245)))
@@ -610,7 +613,7 @@ class MainActivity : Activity() {
                 val appIcon = runCatching { packageManager.getApplicationIcon(provider.provider.packageName) }.getOrNull()
                 val icon = ImageView(this).apply {
                     appIcon?.let { setImageDrawable(it) }
-                    background = rounded(Color.rgb(47, 52, 83), 14)
+                    background = rounded(Color.rgb(31, 48, 77), 14)
                     layoutParams = LinearLayout.LayoutParams(dp(46), dp(46)).apply { marginEnd = dp(12) }
                 }
                 row.addView(icon)
@@ -618,7 +621,7 @@ class MainActivity : Activity() {
                 textBox.addView(label(title, 14f, Color.WHITE, true))
                 textBox.addView(label(provider.provider.packageName, 10f, Color.LTGRAY))
                 row.addView(textBox, LinearLayout.LayoutParams(0, -2, 1f))
-                row.addView(label("✓", 18f, Color.rgb(120, 220, 175), true))
+                row.addView(label("✓", 18f, Color.rgb(232, 190, 91), true))
                 list.addView(row); list.addView(gap(8))
             }
         }
