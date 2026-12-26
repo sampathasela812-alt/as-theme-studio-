@@ -550,7 +550,7 @@ class MainActivity : Activity() {
         tileRow(tile("✦", "Themes", "90 curated styles", intArrayOf(Color.rgb(30, 51, 91), Color.rgb(8, 20, 43))) { showThemes() },
             tile("▧", "Wallpapers", "HD backgrounds", intArrayOf(Color.rgb(18, 68, 105), Color.rgb(7, 23, 49))) { showWallpaperGallery() })
         tileRow(tile("▦", "Widgets", "Clock & useful tools", intArrayOf(Color.rgb(25, 108, 111), Color.rgb(15, 55, 77))) { showWidgetsCatalog() },
-            tile("◈", "Icons", "Beautiful icon packs", intArrayOf(Color.rgb(34, 48, 82), Color.rgb(10, 22, 48))) { showIconPackSettings() })
+            tile("◈", "Icons", "Beautiful icon packs", intArrayOf(Color.rgb(34, 48, 82), Color.rgb(10, 22, 48))) { showIconDesignGallery() })
 
         content.addView(section("MADE FOR YOUR STYLE")); content.addView(gap(8))
         content.addView(card("♡  Your favourites", "Keep the wallpapers and styles you love close") { showWallpaperGallery() })
@@ -574,7 +574,7 @@ class MainActivity : Activity() {
         nav.addView(navItem("✦", "Themes") { showThemes() }, LinearLayout.LayoutParams(0, -2, 1f))
         nav.addView(navItem("▧", "Wallpapers") { showWallpaperGallery() }, LinearLayout.LayoutParams(0, -2, 1f))
         nav.addView(navItem("▦", "Widgets") { showWidgetsCatalog() }, LinearLayout.LayoutParams(0, -2, 1f))
-        nav.addView(navItem("◈", "Icons") { showIconPackSettings() }, LinearLayout.LayoutParams(0, -2, 1f))
+        nav.addView(navItem("◈", "Icons") { showIconDesignGallery() }, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(nav); setContentView(root)
         window.statusBarColor = theme.background; window.navigationBarColor = theme.background
     }
@@ -2980,6 +2980,156 @@ class MainActivity : Activity() {
             }
         }
         return runCatching { packageManager.getApplicationIcon(appPackage) }.getOrNull()
+    }
+
+    private fun showIconDesignGallery() {
+        val root = pageRoot()
+        root.addView(header("Icon gallery"))
+        root.addView(gap(6))
+        root.addView(label("Explore coordinated icon looks for every style. Preview the frames before choosing one.", 13f, Color.LTGRAY))
+        root.addView(gap(14))
+
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(20, 43, 82), Color.rgb(5, 13, 29))).apply {
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), Color.rgb(232, 190, 91))
+            }
+        }
+        hero.addView(label("◈  ✦  ◉  ▣", 30f, Color.rgb(232, 190, 91), true))
+        hero.addView(gap(8))
+        hero.addView(label("A little detail. A whole new look.", 19f, Color.WHITE, true))
+        hero.addView(label("Choose a frame style, then preview it with a collection of everyday app symbols.", 12f, Color.rgb(215, 225, 240)))
+        root.addView(hero)
+        root.addView(gap(14))
+
+        val iconSamples = listOf(
+            "☎" to "Phone", "✉" to "Mail", "◎" to "Camera", "♫" to "Music",
+            "▶" to "Video", "⌖" to "Maps", "☼" to "Photos", "⚙" to "Settings",
+            "▣" to "Calendar", "☁" to "Cloud", "♡" to "Health", "✦" to "Studio"
+        )
+        val styles = listOf(
+            Triple("classic", "Classic", Color.rgb(49, 65, 91)),
+            Triple("soft", "Soft pastel", Color.rgb(70, 87, 111)),
+            Triple("gold", "Midnight gold", Color.rgb(45, 39, 27)),
+            Triple("neon", "Ocean neon", Color.rgb(20, 34, 52)),
+            Triple("glass", "Crystal glass", Color.rgb(55, 72, 94))
+        )
+        val selectedStyle = prefs.getString("icon_style", "classic") ?: "classic"
+        val selectedShape = prefs.getString("icon_shape", "rounded") ?: "rounded"
+
+        root.addView(section("CHOOSE YOUR ICON FRAME"))
+        root.addView(gap(8))
+        styles.forEach { (key, title, baseColor) ->
+            val selected = selectedStyle == key
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+                background = rounded(theme.panel, 18)
+            }
+            val heading = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            heading.addView(label(title, 15f, Color.WHITE, true), LinearLayout.LayoutParams(0, -2, 1f))
+            heading.addView(label(if (selected) "✓ Selected" else "Preview style", 11f,
+                if (selected) Color.rgb(232, 190, 91) else Color.LTGRAY, true))
+            card.addView(heading)
+            card.addView(gap(10))
+
+            val grid = GridLayout(this).apply {
+                columnCount = 4
+                useDefaultMargins = false
+            }
+            iconSamples.forEach { (symbol, name) ->
+                val cell = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    setPadding(dp(3), dp(6), dp(3), dp(6))
+                }
+                val iconFrame = TextView(this).apply {
+                    text = symbol
+                    textSize = 23f
+                    gravity = Gravity.CENTER
+                    setTextColor(when (key) {
+                        "gold" -> Color.rgb(245, 211, 139)
+                        "neon" -> Color.rgb(125, 220, 245)
+                        "glass" -> Color.WHITE
+                        else -> Color.rgb(238, 242, 250)
+                    })
+                    background = GradientDrawable().apply {
+                        setColor(if (key == "glass") Color.argb(110, 170, 195, 225) else baseColor)
+                        cornerRadius = when (selectedShape) {
+                            "circle" -> dp(30).toFloat()
+                            "square" -> dp(8).toFloat()
+                            else -> dp(15).toFloat()
+                        }
+                        setStroke(dp(if (key == "neon" || key == "gold") 2 else 1),
+                            when (key) {
+                                "gold" -> Color.rgb(232, 190, 91)
+                                "neon" -> Color.rgb(75, 190, 230)
+                                "glass" -> Color.argb(190, 255, 255, 255)
+                                else -> Color.rgb(112, 137, 170)
+                            })
+                    }
+                }
+                cell.addView(iconFrame, LinearLayout.LayoutParams(dp(54), dp(54)))
+                cell.addView(gap(4))
+                cell.addView(label(name, 9f, Color.LTGRAY))
+                grid.addView(cell, GridLayout.LayoutParams().apply {
+                    width = 0
+                    height = ViewGroup.LayoutParams.WRAP_CONTENT
+                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                    setMargins(dp(2), dp(2), dp(2), dp(4))
+                })
+            }
+            card.addView(grid)
+            card.addView(gap(8))
+            card.addView(Button(this).apply {
+                text = if (selected) "Currently selected" else "Use this frame style"
+                textSize = 12f
+                setTextColor(Color.rgb(8, 18, 36))
+                background = rounded(Color.rgb(232, 190, 91), 14)
+                setOnClickListener {
+                    prefs.edit().putString("icon_style", key).apply()
+                    loadedIconPackPackage = null
+                    iconPackMap = emptyMap()
+                    Toast.makeText(this@MainActivity, "$title preview style selected", Toast.LENGTH_SHORT).show()
+                    showIconDesignGallery()
+                }
+            }, LinearLayout.LayoutParams(-1, dp(42)))
+            root.addView(card)
+            root.addView(gap(10))
+        }
+
+        root.addView(section("ICON SHAPE"))
+        root.addView(gap(8))
+        val shapeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        listOf("rounded" to "Rounded", "circle" to "Circle", "square" to "Square").forEach { (key, title) ->
+            shapeRow.addView(Button(this).apply {
+                text = if (selectedShape == key) "✓ $title" else title
+                textSize = 10f
+                setTextColor(if (selectedShape == key) Color.rgb(8, 18, 36) else Color.WHITE)
+                background = rounded(if (selectedShape == key) Color.rgb(232, 190, 91) else theme.panel, 14)
+                setOnClickListener {
+                    prefs.edit().putString("icon_shape", key).apply()
+                    showIconDesignGallery()
+                }
+            }, LinearLayout.LayoutParams(0, dp(42), 1f).apply {
+                marginEnd = dp(4)
+                marginStart = dp(4)
+            })
+        }
+        root.addView(shapeRow)
+        root.addView(gap(10))
+        root.addView(card("Installed icon packs", "View compatible icon packs already installed on your phone. A supported launcher may be required to apply them system-wide.") {
+            showIconPackSettings()
+        })
+        root.addView(gap(8))
+        root.addView(card("Back to discover", "Return to AS Theme Studio") { showCustomize() })
+        setScrollablePage(root)
     }
 
     private fun showIconPackSettings() {
