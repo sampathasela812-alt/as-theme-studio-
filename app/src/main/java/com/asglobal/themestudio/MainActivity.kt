@@ -919,6 +919,103 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
+    private fun previewThemePreset(item: Theme) {
+        val wallpaper = galleryWallpapers.firstOrNull { it.title == item.wallpaperTitle }
+        val previewRoot = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            background = rounded(item.background, 18)
+        }
+        val wallpaperPreview = ImageView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(-1, dp(205))
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = galleryPlaceholder(item.wallpaperTitle, item.accent, item.background)
+            contentDescription = "${item.name} theme wallpaper preview"
+        }
+        previewRoot.addView(wallpaperPreview)
+        previewRoot.addView(gap(12))
+        previewRoot.addView(label("LIVE THEME PREVIEW", 10f, item.accent, true))
+        previewRoot.addView(gap(5))
+        previewRoot.addView(label(item.name, 21f, Color.WHITE, true))
+        previewRoot.addView(label("${item.category}  ·  ${item.iconStyle.replaceFirstChar { it.uppercase() }} icon style", 12f, Color.LTGRAY))
+        previewRoot.addView(gap(12))
+
+        val sampleRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            background = rounded(item.panel, 16)
+        }
+        listOf("☎", "✉", "◎", "⚙").forEach { symbol ->
+            val sample = TextView(this).apply {
+                text = symbol
+                textSize = 23f
+                gravity = Gravity.CENTER
+                setTextColor(item.accent)
+                background = rounded(item.background, 13)
+            }
+            sampleRow.addView(sample, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                marginEnd = dp(5)
+                marginStart = dp(5)
+            })
+        }
+        previewRoot.addView(sampleRow)
+        previewRoot.addView(gap(10))
+        previewRoot.addView(label("Your selected colours", 12f, Color.LTGRAY))
+        previewRoot.addView(gap(6))
+        val swatches = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        listOf(item.background, item.panel, item.accent).forEach { color ->
+            swatches.addView(View(this).apply {
+                background = rounded(color, 12)
+            }, LinearLayout.LayoutParams(0, dp(13), 1f).apply {
+                marginEnd = dp(5)
+            })
+        }
+        previewRoot.addView(swatches)
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Preview theme")
+            .setView(previewRoot)
+            .setNegativeButton("Close", null)
+            .setPositiveButton("Apply theme", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                theme = item
+                prefs.edit().putString("theme", item.name)
+                    .putBoolean("has_custom_accent", false)
+                    .putString("icon_style", item.iconStyle)
+                    .putString("icon_shape", "rounded")
+                    .apply()
+                loadedIconPackPackage = null
+                iconPackMap = emptyMap()
+                dialog.dismiss()
+                Toast.makeText(this, "${item.name} theme applied", Toast.LENGTH_SHORT).show()
+                showThemes()
+            }
+        }
+        dialog.show()
+
+        if (wallpaper != null && galleryLoadsInFlight.add(wallpaper.imageUrl)) {
+            try {
+                galleryExecutor.execute {
+                    try {
+                        val bitmap = runCatching { loadGalleryBitmap(wallpaper.imageUrl, 700, 500) }.getOrNull()
+                        if (bitmap != null) runOnUiThread {
+                            if (!isFinishing && !isDestroyed && wallpaperPreview.isAttachedToWindow) {
+                                wallpaperPreview.setImageBitmap(bitmap)
+                            }
+                        }
+                    } finally {
+                        galleryLoadsInFlight.remove(wallpaper.imageUrl)
+                    }
+                }
+            } catch (_: java.util.concurrent.RejectedExecutionException) {
+                galleryLoadsInFlight.remove(wallpaper.imageUrl)
+            }
+        }
+    }
+
     private fun showThemes() {
         val root = pageRoot()
         root.addView(header("Explore themes"))
@@ -1010,7 +1107,7 @@ class MainActivity : Activity() {
                     textSize = 11f
                     setTextColor(Color.WHITE)
                     background = rounded(Color.rgb(35, 55, 91), 16)
-                    setOnClickListener { wallpaper?.let { previewGalleryWallpaper(it) } }
+                    setOnClickListener { previewThemePreset(item) }
                 }, LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginEnd = dp(6) })
                 actions.addView(Button(this).apply {
                     text = if (theme.name == item.name) "Applied" else "Apply"
@@ -1218,7 +1315,7 @@ class MainActivity : Activity() {
         }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)))
         root.addView(gap(10))
-        val categories = listOf("All", "Favorites", "Nature", "Ocean", "Space", "Abstract", "City", "Cars", "Bikes", "Animals", "Architecture", "Anime", "Cute", "Fashion", "Gaming", "Sports", "Flowers", "Minimal")
+        val categories = listOf("All", "Favorites", "Nature", "Ocean", "Space", "Abstract", "City", "Cars", "Bikes", "Animals", "Architecture", "Anime", "Cute", "Fashion", "Gaming", "Sports", "Flowers", "Minimal", "Alone", "Couple")
         var selectedCategory = "All"
         var searchText = ""
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
