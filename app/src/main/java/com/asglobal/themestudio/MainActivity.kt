@@ -464,7 +464,7 @@ class MainActivity : Activity() {
 
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        brand.addView(label("AS THEME STUDIO", 12f, Color.rgb(205, 177, 255), true))
+        brand.addView(label("AS THEME STUDIO", 12f, Color.rgb(232, 190, 91), true))
         brand.addView(label("Make it yours.", 25f, Color.WHITE, true))
         top.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
         top.addView(label("✦  PREMIUM", 11f, Color.rgb(255, 211, 120), true))
@@ -473,8 +473,8 @@ class MainActivity : Activity() {
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(22), dp(20), dp(20))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(87, 35, 150), Color.rgb(28, 48, 112), Color.rgb(8, 20, 43))).apply {
-                cornerRadius = dp(26).toFloat(); setStroke(dp(1), Color.rgb(123, 91, 194))
+                intArrayOf(Color.rgb(20, 43, 82), Color.rgb(10, 27, 57), Color.rgb(5, 12, 27))).apply {
+                cornerRadius = dp(26).toFloat(); setStroke(dp(1), Color.rgb(232, 190, 91))
             }
         }
         hero.addView(label("YOUR PHONE, YOUR PERSONAL STYLE", 10f, Color.rgb(231, 211, 255), true))
@@ -482,8 +482,8 @@ class MainActivity : Activity() {
         hero.addView(gap(6)); hero.addView(label("Fresh themes, beautiful wallpapers, widgets and icon styles — all in one place.", 13f, Color.rgb(224, 224, 242)))
         hero.addView(gap(16))
         hero.addView(Button(this).apply {
-            text = "Explore themes   →"; textSize = 14f; setTextColor(Color.WHITE)
-            background = rounded(Color.rgb(132, 76, 224), 18); setOnClickListener { showThemes() }
+            text = "Explore themes   →"; textSize = 14f; setTextColor(Color.rgb(8, 18, 36))
+            background = rounded(Color.rgb(232, 190, 91), 18); setOnClickListener { showThemes() }
         }, LinearLayout.LayoutParams(-1, dp(48)))
         content.addView(hero)
         content.addView(gap(14))
@@ -550,7 +550,7 @@ class MainActivity : Activity() {
         tileRow(tile("✦", "Themes", "90 curated styles", intArrayOf(Color.rgb(111, 47, 171), Color.rgb(42, 30, 88))) { showThemes() },
             tile("▧", "Wallpapers", "HD backgrounds", intArrayOf(Color.rgb(22, 105, 145), Color.rgb(19, 42, 91))) { showWallpaperGallery() })
         tileRow(tile("▦", "Widgets", "Clock & useful tools", intArrayOf(Color.rgb(25, 108, 111), Color.rgb(15, 55, 77))) { showWidgetsCatalog() },
-            tile("◈", "Icons", "Beautiful icon packs", intArrayOf(Color.rgb(148, 74, 123), Color.rgb(62, 35, 92))) { showIconPackSettings() })
+            tile("◈", "Icons", "Beautiful icon packs", intArrayOf(Color.rgb(34, 48, 82), Color.rgb(10, 22, 48))) { showIconPackSettings() })
 
         content.addView(section("MADE FOR YOUR STYLE")); content.addView(gap(8))
         content.addView(card("♡  Your favourites", "Keep the wallpapers and styles you love close") { showWallpaperGallery() })
@@ -561,14 +561,14 @@ class MainActivity : Activity() {
 
         val nav = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(dp(4), dp(8), dp(4), dp(4))
-            background = rounded(Color.rgb(13, 22, 43), 20)
+            background = rounded(Color.rgb(5, 13, 29), 20).apply { setStroke(dp(1), Color.rgb(70, 91, 145)) }
         }
         fun navItem(symbol: String, title: String, selected: Boolean = false, action: () -> Unit) =
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(4), dp(5), dp(4), dp(5))
                 isClickable = true; isFocusable = true; setOnClickListener { action() }
-                addView(label(symbol, 21f, if (selected) Color.rgb(202, 164, 255) else Color.LTGRAY, true))
-                addView(label(title, 10f, if (selected) Color.WHITE else Color.LTGRAY, selected))
+                addView(label(symbol, 21f, if (selected) Color.rgb(232, 190, 91) else Color.LTGRAY, true))
+                addView(label(title, 10f, if (selected) Color.rgb(232, 190, 91) else Color.LTGRAY, selected))
             }
         nav.addView(navItem("⌂", "Home", true) { showCustomize() }, LinearLayout.LayoutParams(0, -2, 1f))
         nav.addView(navItem("✦", "Themes") { showThemes() }, LinearLayout.LayoutParams(0, -2, 1f))
@@ -955,7 +955,7 @@ class MainActivity : Activity() {
             loadedIconPackPackage = null
             iconPackMap = emptyMap()
             Toast.makeText(this@MainActivity, "${item.name} theme applied", Toast.LENGTH_SHORT).show()
-            galleryWallpapers.firstOrNull { it.title == item.wallpaperTitle }?.let { previewGalleryWallpaper(it) }
+            showThemes()
         }
         fun render() {
             list.removeAllViews()
@@ -998,9 +998,25 @@ class MainActivity : Activity() {
                 })
                 info.addView(label(if (theme.name == item.name) "✓ Applied" else "Preview  ›", 12f, item.accent, true))
                 card.addView(info)
-                card.setOnClickListener { applyTheme(item) }
-                card.isClickable = true
-                card.isFocusable = true
+                val actions = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+                actions.addView(Button(this).apply {
+                    text = "Preview"
+                    textSize = 11f
+                    setTextColor(Color.WHITE)
+                    background = rounded(Color.rgb(35, 55, 91), 16)
+                    setOnClickListener { wallpaper?.let { previewGalleryWallpaper(it) } }
+                }, LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginEnd = dp(6) })
+                actions.addView(Button(this).apply {
+                    text = if (theme.name == item.name) "Applied" else "Apply"
+                    textSize = 11f
+                    setTextColor(Color.rgb(8, 18, 36))
+                    background = rounded(Color.rgb(232, 190, 91), 16)
+                    setOnClickListener { applyTheme(item) }
+                }, LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginStart = dp(6) })
+                card.addView(actions)
                 list.addView(card)
                 list.addView(gap(12))
 
@@ -1241,6 +1257,8 @@ class MainActivity : Activity() {
                 tile.addView(Button(this).apply {
                     text = if (favorites.contains(item.title)) "♥ Saved" else "♡ Save"
                     textSize = 11f
+                    setTextColor(Color.rgb(8, 18, 36))
+                    background = rounded(Color.rgb(232, 190, 91), 14)
                     setOnClickListener {
                         val updated = prefs.getStringSet("wallpaper_favorites", emptySet())?.toMutableSet() ?: mutableSetOf()
                         if (!updated.add(item.title)) updated.remove(item.title)
