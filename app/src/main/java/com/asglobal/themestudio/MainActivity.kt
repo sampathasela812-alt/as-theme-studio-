@@ -1938,66 +1938,197 @@ class MainActivity : Activity() {
         }.start()
     }
 
+    private fun recommendIconStyleForPhoto(bitmap: android.graphics.Bitmap): String {
+        val x = (bitmap.width / 2).coerceAtLeast(0)
+        val y = (bitmap.height / 2).coerceAtLeast(0)
+        val color = bitmap.getPixel(x, y)
+        val hsv = FloatArray(3)
+        Color.colorToHSV(color, hsv)
+        val hue = hsv[0]
+        val saturation = hsv[1]
+        return when {
+            saturation < 0.18f -> "classic"
+            hue in 285f..350f -> "soft"
+            hue in 18f..65f -> "gold"
+            hue in 165f..260f -> "glass"
+            hue in 80f..165f -> "gold"
+            else -> "neon"
+        }
+    }
+
     private fun showLocalWallpaperStylePreview(
         uri: Uri,
         onCancelled: (() -> Unit)? = null,
         onApply: (String) -> Unit
     ) {
-        var selectedStyle = prefs.getString("icon_style", "soft") ?: "soft"
-        val options = listOf(
-            "soft" to "Soft pastel",
-            "neon" to "Neon glow",
-            "gold" to "Luxury gold",
-            "glass" to "Glass",
-            "classic" to "Classic"
-        )
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(8), dp(14), dp(12))
         }
-        val image = ImageView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(-1, dp(230))
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            background = rounded(theme.panel, 16)
-            contentDescription = "Selected wallpaper preview"
-        }
-        content.addView(image)
-        content.addView(gap(12))
-        content.addView(label("APP ICON STYLE", 12f, theme.accent, true))
-        content.addView(label("Select an icon look to match your photo.", 12f, Color.LTGRAY))
+        content.addView(label("YOUR PHOTO + MATCHING APP ICONS", 11f, theme.accent, true))
         content.addView(gap(8))
-        val choices = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val buttons = mutableListOf<Pair<String, Button>>()
-        fun accent(key: String) = when (key) {
-            "soft" -> Color.rgb(255, 169, 207)
-            "neon" -> Color.rgb(75, 210, 250)
-            "gold" -> Color.rgb(238, 197, 110)
-            "glass" -> Color.WHITE
-            else -> Color.rgb(225, 235, 250)
+
+        val phone = android.widget.FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(-1, dp(390))
+            background = rounded(Color.rgb(7, 12, 24), 28)
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            clipToOutline = true
         }
-        fun updateChoices() {
-            buttons.forEach { (key, button) ->
-                button.text = (if (key == selectedStyle) "✓  " else "") + options.first { it.first == key }.second
-                button.setTextColor(if (key == selectedStyle) Color.rgb(8, 18, 36) else Color.WHITE)
-                button.background = rounded(if (key == selectedStyle) accent(key) else theme.panel, 14)
+        val image = ImageView(this).apply {
+            layoutParams = android.widget.FrameLayout.LayoutParams(-1, -1)
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = rounded(theme.panel, 18)
+            contentDescription = "Phone home screen preview with selected photo and matching icons"
+        }
+        phone.addView(image)
+
+        val overlay = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(14), dp(12), dp(14), dp(10))
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.argb(75, 5, 10, 22), Color.TRANSPARENT, Color.argb(95, 5, 10, 22)))
+        }
+        val status = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        status.addView(label("9:41", 11f, Color.WHITE, true), LinearLayout.LayoutParams(0, -2, 1f))
+        status.addView(label("●  Wi-Fi  ▰", 10f, Color.WHITE, true))
+        overlay.addView(status)
+        overlay.addView(gap(24))
+        overlay.addView(TextClock(this).apply {
+            format12Hour = "hh:mm"
+            format24Hour = "HH:mm"
+            textSize = 43f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+            setShadowLayer(dp(3).toFloat(), 0f, dp(2).toFloat(), Color.BLACK)
+        })
+        overlay.addView(label("YOUR HOME SCREEN", 9f, Color.WHITE, true))
+        overlay.addView(gap(22))
+        overlay.addView(TextView(this).apply {
+            text = "⌕     Search"
+            textSize = 12f
+            gravity = Gravity.CENTER_VERTICAL
+            setTextColor(Color.WHITE)
+            setPadding(dp(14), 0, dp(14), 0)
+            background = GradientDrawable().apply {
+                setColor(Color.argb(145, 18, 25, 42))
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), Color.argb(150, 255, 255, 255))
+            }
+        }, LinearLayout.LayoutParams(-1, dp(36)))
+        overlay.addView(gap(17))
+
+        val iconGrid = GridLayout(this).apply { columnCount = 4; useDefaultMargins = false }
+        val iconSamples = listOf(
+            "☎" to "Phone", "✉" to "Mail", "◎" to "Camera", "♫" to "Music",
+            "▶" to "Video", "▣" to "Photos", "⌖" to "Maps", "⚙" to "Settings"
+        )
+        val iconCells = mutableListOf<TextView>()
+        iconSamples.forEach { (symbol, title) ->
+            val cell = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(2), dp(3), dp(2), dp(4))
+            }
+            val icon = TextView(this).apply {
+                text = symbol
+                textSize = 21f
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+            }
+            iconCells.add(icon)
+            cell.addView(icon, LinearLayout.LayoutParams(dp(49), dp(49)))
+            cell.addView(gap(3))
+            cell.addView(label(title, 8f, Color.WHITE, true))
+            iconGrid.addView(cell, GridLayout.LayoutParams().apply {
+                width = 0
+                height = ViewGroup.LayoutParams.WRAP_CONTENT
+                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                setMargins(dp(2), dp(2), dp(2), dp(2))
+            })
+        }
+        overlay.addView(iconGrid)
+        overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
+        val dock = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(7), dp(7), dp(7), dp(7))
+            background = GradientDrawable().apply {
+                setColor(Color.argb(150, 10, 17, 32))
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), Color.argb(120, 255, 255, 255))
             }
         }
-        options.forEach { (key, title) ->
-            val button = Button(this).apply {
-                text = title
-                isAllCaps = false
-                setOnClickListener { selectedStyle = key; updateChoices() }
-            }
-            buttons.add(key to button)
-            choices.addView(button, LinearLayout.LayoutParams(-1, dp(40)).apply { bottomMargin = dp(5) })
+        listOf("☎", "●", "✉", "◎").forEach { symbol ->
+            dock.addView(TextView(this).apply {
+                text = symbol
+                textSize = 20f
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+            }, LinearLayout.LayoutParams(0, dp(43), 1f).apply {
+                marginStart = dp(4); marginEnd = dp(4)
+            })
         }
-        content.addView(choices)
-        updateChoices()
+        overlay.addView(dock)
+        phone.addView(overlay, android.widget.FrameLayout.LayoutParams(-1, -1))
+        content.addView(phone)
+        content.addView(gap(9))
+        val matchLabel = label("Finding matching icon colours…", 12f, Color.LTGRAY, true)
+        content.addView(matchLabel)
+        content.addView(gap(5))
+        content.addView(label(
+            "Your wallpaper and matching icon look are shown together. You do not need to choose the icons separately.",
+            12f, Color.WHITE
+        ))
+
+        var selectedStyle = "classic"
+        fun applyIconPalette(style: String) {
+            selectedStyle = style
+            val backgroundColor = when (style) {
+                "soft" -> Color.rgb(104, 43, 75)
+                "neon" -> Color.rgb(10, 47, 76)
+                "gold" -> Color.rgb(59, 45, 24)
+                "glass" -> Color.rgb(65, 83, 110)
+                else -> Color.rgb(47, 58, 76)
+            }
+            val foregroundColor = when (style) {
+                "soft" -> Color.rgb(255, 169, 207)
+                "neon" -> Color.rgb(75, 210, 250)
+                "gold" -> Color.rgb(238, 197, 110)
+                "glass" -> Color.WHITE
+                else -> Color.rgb(225, 235, 250)
+            }
+            iconCells.forEach { icon ->
+                icon.setTextColor(foregroundColor)
+                icon.background = GradientDrawable().apply {
+                    setColor(backgroundColor)
+                    cornerRadius = dp(15).toFloat()
+                    setStroke(dp(1), foregroundColor)
+                }
+            }
+            for (index in 0 until dock.childCount) {
+                (dock.getChildAt(index) as? TextView)?.let { icon ->
+                    icon.setTextColor(foregroundColor)
+                    icon.background = GradientDrawable().apply {
+                        setColor(backgroundColor)
+                        cornerRadius = dp(13).toFloat()
+                        setStroke(dp(1), foregroundColor)
+                    }
+                }
+            }
+            matchLabel.text = "Automatically matched icon style: ${style.replaceFirstChar { it.uppercase() }}"
+            matchLabel.setTextColor(foregroundColor)
+        }
+
         val dialog = AlertDialog.Builder(this)
-            .setTitle("Your wallpaper · Icon preview")
+            .setTitle("Preview your home screen")
             .setView(ScrollView(this).apply { addView(content) })
             .setNegativeButton("Cancel", null)
-            .setPositiveButton("Continue", null)
+            .setPositiveButton("Apply this look", null)
             .create()
         dialog.setOnCancelListener { onCancelled?.invoke() }
         dialog.setOnShowListener {
@@ -2011,19 +2142,29 @@ class MainActivity : Activity() {
             }
         }
         dialog.show()
+
         Thread {
             val bitmap = runCatching {
                 val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
+                contentResolver.openInputStream(uri)?.use {
+                    android.graphics.BitmapFactory.decodeStream(it, null, bounds)
+                }
+                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) error("Invalid image")
                 var sample = 1
                 while (bounds.outWidth / (sample * 2) >= 900 || bounds.outHeight / (sample * 2) >= 1200) sample *= 2
                 val decode = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
-                contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, decode) }
+                contentResolver.openInputStream(uri)?.use {
+                    android.graphics.BitmapFactory.decodeStream(it, null, decode)
+                } ?: error("Could not open image")
             }.getOrNull()
             runOnUiThread {
                 if (!isFinishing && !isDestroyed && dialog.isShowing) {
-                    bitmap?.let { image.setImageBitmap(it) }
-                        ?: Toast.makeText(this, "Could not preview this photo", Toast.LENGTH_SHORT).show()
+                    if (bitmap != null) {
+                        image.setImageBitmap(bitmap)
+                        applyIconPalette(recommendIconStyleForPhoto(bitmap))
+                    } else {
+                        matchLabel.text = "Could not preview this photo. Please choose another image."
+                    }
                 }
             }
         }.start()
