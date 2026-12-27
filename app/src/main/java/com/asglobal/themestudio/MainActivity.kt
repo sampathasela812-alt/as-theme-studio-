@@ -1996,10 +1996,10 @@ class MainActivity : Activity() {
         paint.color = Color.argb(150, Color.red(glowColor), Color.green(glowColor), Color.blue(glowColor))
         canvas.drawRoundRect(w * .07f, h * .12f, w * .93f, h * .88f, w * .07f, w * .07f, paint)
         paint.style = android.graphics.Paint.Style.FILL
-        if (key in setOf("jester", "cards", "ace")) {
+        if (key.startsWith("jester") || key.startsWith("ace") || key == "cards") {
             val cardW = w * .34f
             val cardH = h * .30f
-            val symbols = if (key == "jester") listOf("♠", "♥", "♣", "♦") else listOf("A", "K", "Q", "J")
+            val symbols = if (key.startsWith("jester")) listOf("♠", "♥", "♣", "♦") else listOf("A", "K", "Q", "J")
             for (index in symbols.indices) {
                 val angle = (index - 1.5f) * 13f
                 canvas.save()
@@ -2022,7 +2022,20 @@ class MainActivity : Activity() {
             paint.color = Color.rgb(245, 225, 180)
             paint.textAlign = android.graphics.Paint.Align.CENTER
             paint.textSize = w * .11f
-            canvas.drawText(if (key == "jester") "THE JESTER" else "ROYAL CARD DECK", cx, h * .20f, paint)
+            canvas.drawText(if (key.startsWith("jester")) "THE JESTER" else "ROYAL CARD DECK", cx, h * .20f, paint)
+            if (key == "jester_emerald" || key == "jester_crimson") {
+                paint.color = if (key == "jester_emerald") Color.rgb(40, 245, 150) else Color.rgb(255, 65, 90)
+                paint.textSize = w * .23f
+                canvas.drawText("♛", cx, h * .73f, paint)
+                paint.textSize = w * .045f
+                canvas.drawText(if (key == "jester_emerald") "EMERALD THRONE" else "CRIMSON CHAOS", cx, h * .80f, paint)
+            } else if (key == "ace_gold" || key == "ace_ruby") {
+                paint.color = if (key == "ace_gold") Color.rgb(255, 215, 125) else Color.rgb(255, 65, 85)
+                paint.textSize = w * .22f
+                canvas.drawText("♠", cx, h * .73f, paint)
+                paint.textSize = w * .045f
+                canvas.drawText(if (key == "ace_gold") "MIDNIGHT GOLD" else "RUBY NIGHT", cx, h * .80f, paint)
+            }
         } else {
             val count = 18
             for (i in 0 until count) {
@@ -2034,28 +2047,40 @@ class MainActivity : Activity() {
             paint.color = Color.WHITE
             paint.textAlign = android.graphics.Paint.Align.CENTER
             paint.textSize = w * .075f
-            val title = when (key) {
-                "cyberpunk" -> "NEON FUTURE"
-                "y2k" -> "CHROME DREAM"
-                "academia" -> "DARK ACADEMIA"
-                "vamp" -> "VAMP ROMANTIC"
-                "celestial" -> "CELESTIAL"
-                "gummy" -> "GUMMY POP"
-                "glitch" -> "GLITCH GLAM"
-                "frost" -> "COOL BLUE"
+            val title = when {
+                key.startsWith("cyber") -> "NEON FUTURE"
+                key.startsWith("chrome") || key == "y2k" -> "CHROME DREAM"
+                key.startsWith("academia") || key == "academia" -> "DARK ACADEMIA"
+                key.startsWith("vamp") || key == "vamp" -> "VAMP ROMANTIC"
+                key.startsWith("celestial") -> "CELESTIAL"
+                key.startsWith("gummy") -> "GUMMY POP"
+                key.startsWith("glitch") || key == "glitch" -> "GLITCH GLAM"
+                key.startsWith("ocean") -> "OCEAN NEON"
+                key.startsWith("forest") -> "FOREST SPIRIT"
+                key.startsWith("phantom") -> "SHADOW PHANTOM"
+                key.startsWith("crystal") -> "CRYSTAL BUTTERFLY"
+                key.startsWith("anime") -> "ANIME STARFALL"
+                key.startsWith("luxury") -> "LUXURY BLACK GOLD"
+                key.startsWith("track") -> "MIDNIGHT RACER"
                 else -> "DREAMSCAPE"
             }
             canvas.drawText(title, cx, h * .20f, paint)
             paint.textSize = w * .30f
-            canvas.drawText(when (key) {
-                "cyberpunk" -> "⌘"
-                "y2k" -> "✧"
-                "academia" -> "✥"
-                "vamp" -> "🥀"
-                "celestial" -> "☾"
-                "gummy" -> "✿"
-                "glitch" -> "◈"
-                "frost" -> "❄"
+            canvas.drawText(when {
+                key.startsWith("cyber") -> "⌘"
+                key.startsWith("chrome") || key == "y2k" -> "✧"
+                key.startsWith("academia") || key == "academia" -> "✥"
+                key.startsWith("vamp") || key == "vamp" -> "🥀"
+                key.startsWith("celestial") -> "☾"
+                key.startsWith("gummy") -> "✿"
+                key.startsWith("glitch") || key == "glitch" -> "◈"
+                key.startsWith("ocean") -> "🌊"
+                key.startsWith("forest") -> "🦋"
+                key.startsWith("phantom") -> "☠"
+                key.startsWith("crystal") -> "🦋"
+                key.startsWith("anime") -> "✦"
+                key.startsWith("luxury") -> "♛"
+                key.startsWith("track") -> "🏁"
                 else -> "◎"
             }, cx, cy + w * .10f, paint)
         }
