@@ -2840,6 +2840,7 @@ class MainActivity : Activity() {
             val json = JSONObject(raw)
             val knownBackupKeys = setOf(
                 "theme", "has_custom_accent", "custom_accent", "wallpaper_uri",
+                "icon_style", "icon_shape", "wallpaper_favorites", "selected_icon_pack",
                 "home_page_count", "current_home_page", "favourites", "favourites_order",
                 "folder_names", "widget_ids", "widget_order", "home_page_apps_0",
                 "_as_theme_studio_backup_version"
