@@ -2134,6 +2134,23 @@ class MainActivity : Activity() {
         return container
     }
 
+    private fun themeCharacterFor(category: String): String = when (category.lowercase()) {
+        "anime" -> "🌸"
+        "flowers", "flower", "aesthetic" -> "🦋"
+        "cute" -> "🐱"
+        "couple" -> "💕"
+        "cars", "car", "bikes", "bike" -> "🏎️"
+        "gaming" -> "🎮"
+        "ghost", "dark" -> "👻"
+        "fantasy" -> "✨"
+        "nature", "animals" -> "🐦"
+        "ocean" -> "🐬"
+        "space" -> "🌙"
+        "luxury" -> "✧"
+        "sports" -> "⚡"
+        else -> "✦"
+    }
+
     private fun previewGalleryWallpaper(item: GalleryWallpaper) {
         // One wallpaper selection automatically chooses its matching icon palette.
         val selectedStyle = recommendedIconStyle(item)
@@ -2192,21 +2209,21 @@ class MainActivity : Activity() {
             textSize = 11f
             setTextColor(Color.WHITE)
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        val batteryStatus = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        val batteryLevel = batteryStatus?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-        val batteryScale = batteryStatus?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
-        val batteryPercent = if (batteryLevel >= 0 && batteryScale > 0) (batteryLevel * 100 / batteryScale) else null
-        val connectivity = getSystemService(ConnectivityManager::class.java)
-        val activeNetwork = connectivity?.activeNetwork
-        val capabilities = activeNetwork?.let { connectivity.getNetworkCapabilities(it) }
-        val networkLabel = when {
-            capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> "Wi-Fi"
-            capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true -> "Mobile"
-            else -> "Offline"
-        }
-        val statusText = "$networkLabel  ▰  ${batteryPercent?.let { "$it%" } ?: "Battery"}"
-        statusRow.addView(label(statusText, 10f, Color.WHITE, true))
+        // Decorative character belongs to the selected wallpaper theme; it is not
+        // battery/network information and does not imitate Android's system status bar.
+        statusRow.addView(label(themeCharacterFor(item.category), 19f, Color.WHITE, true))
         overlay.addView(statusRow)
+        val character = statusRow.getChildAt(1)
+        ObjectAnimator.ofFloat(character, View.TRANSLATION_Y, 0f, -dp(4).toFloat(), 0f).apply {
+            duration = 1500L
+            repeatCount = ValueAnimator.INFINITE
+            start()
+        }
+        ObjectAnimator.ofFloat(character, View.ROTATION, -7f, 7f, -7f).apply {
+            duration = 2300L
+            repeatCount = ValueAnimator.INFINITE
+            start()
+        }
         overlay.addView(gap(25))
         val clock = TextClock(this).apply {
             format12Hour = "hh:mm"
@@ -2536,8 +2553,15 @@ class MainActivity : Activity() {
             textSize = 11f
             setTextColor(Color.WHITE)
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        status.addView(label("♥  4G  ▮▮▮  ▰  61%", 10f, Color.WHITE, true))
+        // Keep the preview free of fabricated battery or network readings.
+        status.addView(label("✦", 16f, Color.WHITE, true))
         overlay.addView(status)
+        val previewDecoration = status.getChildAt(1)
+        ObjectAnimator.ofFloat(previewDecoration, View.TRANSLATION_Y, 0f, -dp(3).toFloat(), 0f).apply {
+            duration = 1700L
+            repeatCount = ValueAnimator.INFINITE
+            start()
+        }
         overlay.addView(gap(24))
         overlay.addView(TextClock(this).apply {
             format12Hour = "hh:mm"
