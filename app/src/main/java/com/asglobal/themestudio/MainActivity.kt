@@ -662,10 +662,16 @@ class MainActivity : Activity() {
                     val name = asset.optString("name")
                     val candidateUrl = asset.optString("browser_download_url")
                     val parsedUrl = runCatching { Uri.parse(candidateUrl) }.getOrNull()
-                    if (name.endsWith(".apk", ignoreCase = true) &&
-                        parsedUrl?.scheme == "https" &&
-                        parsedUrl.host.equals("github.com", ignoreCase = true)
-                    ) {
+                    val safeReleaseAssetUrl = parsedUrl != null &&
+                        parsedUrl.scheme.equals("https", ignoreCase = true) &&
+                        parsedUrl.host.equals("github.com", ignoreCase = true) &&
+                        parsedUrl.userInfo == null &&
+                        parsedUrl.port == -1 &&
+                        parsedUrl.fragment == null &&
+                        parsedUrl.path.orEmpty().startsWith(
+                            "/sampathasela812-alt/as-theme-studio-/releases/download/"
+                        )
+                    if (name.endsWith(".apk", ignoreCase = true) && safeReleaseAssetUrl) {
                         apkUrl = candidateUrl
                         // Treat release asset names as untrusted input before using them
                         // as a DownloadManager destination filename.
