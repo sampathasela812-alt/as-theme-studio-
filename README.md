@@ -145,7 +145,7 @@ Application ID: `com.asglobal.themestudio`
 - [ ] Test on a second Android version/device where possible and fix any device-specific issues.
 - [ ] Confirm the final version name, release notes and APK distribution page before public release.
 
-Current source version: 1.5.0 (versionCode 5). This version label does not indicate that an APK has been built or tested.
+Current source version: 1.8.0 (versionCode 8). This version label does not indicate that an APK has been built or tested.
 
 ## In-place Android updates
 - Keep the application ID `com.asglobal.themestudio` unchanged and increase `versionCode` for every update.
