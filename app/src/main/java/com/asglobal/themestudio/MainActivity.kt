@@ -1963,6 +1963,12 @@ class MainActivity : Activity() {
                 intArrayOf(Color.rgb(9, 5, 8), Color.rgb(55, 19, 28), Color.rgb(18, 23, 17))
             key.startsWith("gummy") ->
                 intArrayOf(Color.rgb(45, 8, 62), Color.rgb(195, 45, 118), Color.rgb(14, 85, 105))
+            key.startsWith("couple") ->
+                intArrayOf(Color.rgb(40, 7, 30), Color.rgb(135, 30, 75), Color.rgb(10, 14, 35))
+            key.startsWith("solo") || key.startsWith("sunset") || key.startsWith("purple") ->
+                intArrayOf(Color.rgb(5, 15, 36), Color.rgb(55, 70, 120), Color.rgb(5, 8, 24))
+            key.startsWith("cherry") || key.startsWith("moonlit") || key.startsWith("kawaii") || key.startsWith("cloud") ->
+                intArrayOf(Color.rgb(35, 10, 50), Color.rgb(155, 65, 125), Color.rgb(12, 25, 55))
             key.startsWith("ocean") -> intArrayOf(Color.rgb(2, 12, 37), Color.rgb(0, 105, 150), Color.rgb(3, 10, 28))
             key.startsWith("forest") -> intArrayOf(Color.rgb(3, 20, 20), Color.rgb(20, 92, 64), Color.rgb(5, 12, 22))
             key.startsWith("phantom") -> intArrayOf(Color.rgb(4, 5, 18), Color.rgb(34, 35, 82), Color.rgb(5, 7, 20))
@@ -1980,7 +1986,10 @@ class MainActivity : Activity() {
             key.startsWith("cyber") || key == "cyberpunk" || key.startsWith("glitch") -> Color.rgb(35, 220, 255)
             key.startsWith("chrome") || key == "y2k" || key.startsWith("celestial") || key == "frost" -> Color.rgb(145, 190, 255)
             key.startsWith("academia") || key.startsWith("vamp") -> Color.rgb(214, 151, 83)
-            key.startsWith("gummy") || key.startsWith("crystal") || key.startsWith("anime") -> Color.rgb(255, 115, 205)
+            key.startsWith("gummy") || key.startsWith("crystal") || key.startsWith("anime") ||
+                key.startsWith("cherry") || key.startsWith("moonlit") || key.startsWith("kawaii") || key.startsWith("cloud") -> Color.rgb(255, 115, 205)
+            key.startsWith("couple") -> Color.rgb(255, 105, 165)
+            key.startsWith("solo") || key.startsWith("sunset") || key.startsWith("purple") -> Color.rgb(130, 180, 255)
             key.startsWith("ocean") -> Color.rgb(40, 220, 240)
             key.startsWith("forest") -> Color.rgb(120, 240, 160)
             key.startsWith("phantom") -> Color.rgb(135, 150, 255)
@@ -2174,6 +2183,56 @@ class MainActivity : Activity() {
                 paint.alpha = 100
                 canvas.drawCircle(w * .74f, h * .30f, w * .11f, paint)
                 paint.alpha = 255
+            }
+            key.startsWith("couple") -> {
+                paint.color = Color.argb(165, 20, 5, 25)
+                canvas.drawRect(0f, h * .67f, w.toFloat(), h.toFloat(), paint)
+                val heartPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = if (key == "couple_gold") Color.rgb(255, 205, 110) else Color.rgb(255, 90, 150)
+                }
+                fun drawHeart(x: Float, y: Float, size: Float) {
+                    val heart = android.graphics.Path().apply {
+                        moveTo(x, y + size * .35f)
+                        cubicTo(x - size * .8f, y - size * .15f, x - size * .55f, y - size * .75f, x, y - size * .28f)
+                        cubicTo(x + size * .55f, y - size * .75f, x + size * .8f, y - size * .15f, x, y + size * .35f)
+                        close()
+                    }
+                    canvas.drawPath(heart, heartPaint)
+                }
+                drawHeart(w * .50f, h * .59f, w * .20f)
+                heartPaint.alpha = 135
+                drawHeart(w * .25f, h * .39f, w * .08f)
+                drawHeart(w * .76f, h * .44f, w * .07f)
+                paint.color = Color.WHITE
+                paint.textAlign = android.graphics.Paint.Align.CENTER
+                paint.textSize = w * .045f
+                canvas.drawText("TOGETHER IN EVERY UNIVERSE", cx, h * .78f, paint)
+            }
+            key.startsWith("solo") || key.startsWith("sunset") || key.startsWith("purple") -> {
+                paint.color = Color.argb(170, 3, 8, 25)
+                canvas.drawRect(0f, h * .70f, w.toFloat(), h.toFloat(), paint)
+                paint.color = Color.argb(180, 220, 230, 255)
+                canvas.drawCircle(w * .73f, h * .33f, w * .09f, paint)
+                paint.color = Color.argb(90, 120, 160, 255)
+                canvas.drawCircle(w * .73f, h * .33f, w * .14f, paint)
+                paint.color = Color.argb(190, 4, 12, 28)
+                val ridge = android.graphics.Path().apply {
+                    moveTo(0f, h * .76f); lineTo(w * .25f, h * .48f); lineTo(w * .43f, h * .72f)
+                    lineTo(w * .68f, h * .43f); lineTo(w, h * .76f); lineTo(w, h.toFloat()); lineTo(0f, h.toFloat()); close()
+                }
+                canvas.drawPath(ridge, paint)
+            }
+            key.startsWith("cherry") || key.startsWith("moonlit") || key.startsWith("kawaii") || key.startsWith("cloud") -> {
+                paint.color = Color.argb(170, 255, 150, 210)
+                for (i in 0..18) {
+                    val x = ((i * 79) % w).toFloat()
+                    val y = h * (.28f + ((i * 31) % 58) / 100f)
+                    canvas.drawCircle(x, y, w * (.008f + (i % 3) * .005f), paint)
+                }
+                paint.color = Color.argb(210, 255, 225, 245)
+                canvas.drawCircle(w * .50f, h * .66f, w * .075f, paint)
+                paint.color = glowColor
+                canvas.drawCircle(w * .50f, h * .66f, w * .11f, paint)
             }
             key.startsWith("gummy") -> {
                 val orbColors = intArrayOf(Color.rgb(255, 120, 210), Color.rgb(75, 225, 255), Color.rgb(255, 205, 90), Color.rgb(150, 130, 255))
