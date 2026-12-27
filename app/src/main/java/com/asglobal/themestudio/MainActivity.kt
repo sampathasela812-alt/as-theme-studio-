@@ -1017,7 +1017,12 @@ class MainActivity : Activity() {
             "minimal" -> Color.TRANSPARENT
             else -> theme.panel
         }
-        val batteryCharacter = when (characterStyle) {
+        // The selected wallpaper supplies the decorative mascot beside the battery
+        // readout; it never replaces or overlays Android's actual system status icon.
+        val selectedWallpaperCategory = prefs.getString("selected_wallpaper_category", "").orEmpty()
+        val batteryCharacter = if (selectedWallpaperCategory.isNotBlank()) {
+            themeCharacterFor(selectedWallpaperCategory)
+        } else when (characterStyle) {
             "pets" -> if (charging) "🐱" else if (percent in 0..20) "🐰" else "🐶"
             "stars" -> if (charging) "🌟" else if (percent in 0..20) "🌙" else "✨"
             else -> if (charging) "🦉💛" else if (percent in 0..20) "🦉💤" else "🦉"
@@ -1040,6 +1045,18 @@ class MainActivity : Activity() {
             val batteryFace = label(batteryCharacter, 23f, Color.WHITE, true)
             batteryFace.contentDescription = "Battery character"
             batteryGroup.addView(batteryFace)
+            if (selectedWallpaperCategory.isNotBlank()) {
+                ObjectAnimator.ofFloat(batteryFace, View.TRANSLATION_Y, 0f, -dp(4).toFloat(), 0f).apply {
+                    duration = 1500L
+                    repeatCount = ValueAnimator.INFINITE
+                    start()
+                }
+                ObjectAnimator.ofFloat(batteryFace, View.ROTATION, -7f, 7f, -7f).apply {
+                    duration = 2300L
+                    repeatCount = ValueAnimator.INFINITE
+                    start()
+                }
+            }
             val batteryText = label(if (percent >= 0) "$percent%" else "Battery", 13f,
                 if (percent in 0..20) Color.rgb(255, 125, 125) else theme.accent, true)
             batteryGroup.addView(batteryText)
