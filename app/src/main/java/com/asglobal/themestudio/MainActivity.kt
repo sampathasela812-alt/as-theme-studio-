@@ -2332,7 +2332,10 @@ class MainActivity : Activity() {
                 tempFile.inputStream().use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
                 if (bounds.outWidth <= 0 || bounds.outHeight <= 0) error("Downloaded file is not a valid image")
                 tempFile.inputStream().use { input ->
-                    WallpaperManager.getInstance(this).setStream(input, null, true, wallpaperFlags)
+                    val wallpaperManager = WallpaperManager.getInstance(this)
+                    // Request a fixed, non-parallax wallpaper across launcher pages.
+                    runCatching { wallpaperManager.setWallpaperOffsetSteps(1f, 1f) }
+                    wallpaperManager.setStream(input, null, true, wallpaperFlags)
                 }
                 java.nio.file.Files.move(tempFile.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
                 Uri.fromFile(file)
