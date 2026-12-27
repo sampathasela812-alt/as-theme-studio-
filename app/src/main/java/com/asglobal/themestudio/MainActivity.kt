@@ -880,8 +880,7 @@ class MainActivity : Activity() {
         content.addView(label("MAKE IT YOURS", 10f, Color.rgb(232, 190, 91), true))
         content.addView(gap(8))
         val shortcuts = listOf(
-            Triple("▧", "Wallpapers", "Explore wallpaper designs"),
-            Triple("✣", "App Icons", "Matching icon styles"),
+            Triple("✣", "App Icons", "Customize matching icon styles"),
             Triple("▦", "Widgets", "Clock, battery and more")
         )
         shortcuts.forEach { shortcut ->
@@ -922,7 +921,6 @@ class MainActivity : Activity() {
                 addView(label(title, 10f, Color.WHITE, true))
             }
         nav.addView(navItem("⌂", "Home") { showCustomize() }, LinearLayout.LayoutParams(0, -2, 1f))
-        nav.addView(navItem("▧", "Wallpapers") { showWallpaperGallery() }, LinearLayout.LayoutParams(0, -2, 1f))
         nav.addView(navItem("✦", "Themes") { showThemes() }, LinearLayout.LayoutParams(0, -2, 1f))
         nav.addView(navItem("▦", "Widgets") { showWidgetsCatalog() }, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(nav)
@@ -1423,7 +1421,7 @@ class MainActivity : Activity() {
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)))
         root.addView(gap(10))
 
-        val categories = listOf("All", "Aesthetic", "Anime", "Cute", "Ghost", "Cars", "Nature", "Luxury", "Flowers", "Alone", "Couple")
+        val categories = listOf("All", "Girls", "Boys", "Couple", "Anime", "Cute", "Cars", "Bikes", "Flowers", "Nature", "Gaming", "Luxury", "Aesthetic", "Ghost", "Alone", "Ocean", "Space")
         var selectedCategory = "All"
         var searchText = ""
         val categoryRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -1581,18 +1579,15 @@ class MainActivity : Activity() {
                     gravity = Gravity.CENTER
                     setPadding(0, dp(5), 0, dp(2))
                 }
-                listOf("☎", "✉", "◎", "⚙").forEach { glyph ->
-                    iconStrip.addView(TextView(this).apply {
-                        text = glyph
-                        textSize = 14f
-                        gravity = Gravity.CENTER
-                        setTextColor(Color.WHITE)
-                        background = GradientDrawable().apply {
-                            setColor(Color.argb(175, Color.red(item.accent), Color.green(item.accent), Color.blue(item.accent)))
-                            cornerRadius = dp(9).toFloat()
-                            setStroke(dp(1), item.accent)
-                        }
-                    }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginEnd = dp(5) })
+                val packPreviewApps = packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
+                    .filter { it.packageName != packageName && packageManager.getLaunchIntentForPackage(it.packageName) != null }
+                    .sortedBy { app -> runCatching { packageManager.getApplicationLabel(app).toString().lowercase() }.getOrDefault(app.packageName) }
+                    .take(4)
+                packPreviewApps.forEach { app ->
+                    iconStrip.addView(
+                        buildThemedPreviewApp(app, item.iconStyle, 30, false),
+                        LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginEnd = dp(5) }
+                    )
                 }
                 card.addView(iconStrip)
                 card.addView(label("Wallpaper  •  App icons  •  Colours", 9f, Color.rgb(208, 193, 219)))
