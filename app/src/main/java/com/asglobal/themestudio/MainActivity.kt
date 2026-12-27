@@ -2281,7 +2281,8 @@ class MainActivity : Activity() {
                 val image = ImageView(this).apply {
                     // Two portrait wallpaper previews per row, keeping the true 9:16 shape.
                     layoutParams = LinearLayout.LayoutParams(-1, dp(250))
-                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    // Keep the complete artwork visible inside the 9:16 tile.
+                    scaleType = ImageView.ScaleType.FIT_CENTER
                     background = galleryPlaceholder(item.title, theme.accent, Color.rgb(16, 31, 53))
                     contentDescription = item.title + " portrait 9 by 16 wallpaper preview"
                     post {
@@ -2601,7 +2602,8 @@ class MainActivity : Activity() {
         }
         val wallpaperPreview = ImageView(this).apply {
             layoutParams = android.widget.FrameLayout.LayoutParams(-1, -1)
-            scaleType = ImageView.ScaleType.CENTER_CROP
+            // Do not crop the artwork in the phone preview; show the whole 9:16 composition.
+            scaleType = ImageView.ScaleType.FIT_CENTER
             background = galleryPlaceholder(item.title, theme.accent, Color.rgb(16, 31, 53))
             contentDescription = item.title + " home screen wallpaper with matching app icons"
         }
@@ -2745,7 +2747,8 @@ class MainActivity : Activity() {
         }
         val lockWallpaperPreview = ImageView(this).apply {
             layoutParams = android.widget.FrameLayout.LayoutParams(-1, -1)
-            scaleType = ImageView.ScaleType.CENTER_CROP
+            // Keep the complete paired lock artwork visible as well.
+            scaleType = ImageView.ScaleType.FIT_CENTER
             background = galleryPlaceholder(item.title + " lock screen", theme.accent, Color.rgb(12, 10, 28))
             contentDescription = item.title + " matching lock screen wallpaper"
         }
