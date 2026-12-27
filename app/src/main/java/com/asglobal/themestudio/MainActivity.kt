@@ -1419,20 +1419,26 @@ class MainActivity : Activity() {
     }
 
     private fun themePackCategory(item: Theme): String {
-        val declared = item.category
-        if (declared in listOf("Aesthetic", "Anime", "Cute", "Ghost", "Cars", "Nature", "Luxury")) return declared
-        val value = (item.name + " " + item.wallpaperTitle + " " + item.category).lowercase()
-        return when {
-            value.contains("anime") || value.contains("crimson") || value.contains("electric") -> "Anime"
-            value.contains("ghost") || value.contains("dark") || value.contains("midnight") || value.contains("space") -> "Ghost"
-            value.contains("flower") || value.contains("blossom") || value.contains("sakura") || value.contains("rose") || value.contains("berry") -> "Aesthetic"
-            value.contains("car") || value.contains("bike") || value.contains("road") || value.contains("denim") -> "Cars"
-            value.contains("forest") || value.contains("ocean") || value.contains("nature") || value.contains("green") -> "Nature"
-            value.contains("gold") || value.contains("royal") || value.contains("copper") || value.contains("luxury") -> "Luxury"
-            value.contains("cute") || value.contains("peach") || value.contains("cloud") || value.contains("vanilla") -> "Cute"
-            value.contains("alone") -> "Aesthetic"
-            value.contains("couple") -> "Aesthetic"
-            else -> "Aesthetic"
+        val declared = item.category.trim()
+        return when (declared) {
+            "Car", "Cars" -> "Cars"
+            "Flower", "Flowers" -> "Flowers"
+            "Ocean" -> "Ocean"
+            "Aesthetic", "Anime", "Cute", "Ghost", "Nature", "Luxury" -> declared
+            else -> {
+                val value = (item.name + " " + item.wallpaperTitle).lowercase()
+                when {
+                    "anime" in value -> "Anime"
+                    "ghost" in value || "phantom" in value -> "Ghost"
+                    "flower" in value || "blossom" in value || "sakura" in value -> "Flowers"
+                    "car" in value || "ride" in value -> "Cars"
+                    "ocean" in value || "sea" in value -> "Ocean"
+                    "forest" in value || "nature" in value || "green" in value -> "Nature"
+                    "gold" in value || "royal" in value || "luxury" in value -> "Luxury"
+                    "cute" in value || "kitty" in value || "cloud" in value -> "Cute"
+                    else -> "Aesthetic"
+                }
+            }
         }
     }
 
