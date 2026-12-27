@@ -5420,6 +5420,8 @@ class MainActivity : Activity() {
         hero.addView(gap(8))
         hero.addView(label("Icon packs made for your style", 20f, Color.WHITE, true))
         hero.addView(label("Compatible icon packs installed on your device are listed below.", 12f, Color.rgb(231, 221, 245)))
+        hero.addView(gap(7))
+        hero.addView(label("AS Theme Studio applies its matching icon frames inside the AS home screen. Other launchers need their own compatible icon-pack support.", 10f, Color.rgb(190, 205, 225)))
         root.addView(hero); root.addView(gap(16))
         val selected = prefs.getString("selected_icon_pack", "").orEmpty()
         root.addView(section("YOUR ICON PACKS")); root.addView(gap(8))
