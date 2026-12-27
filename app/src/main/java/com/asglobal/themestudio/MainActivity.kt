@@ -1282,9 +1282,46 @@ class MainActivity : Activity() {
             background = galleryPlaceholder(item.wallpaperTitle, item.accent, item.background)
             contentDescription = "${item.name} theme wallpaper preview"
         }
-        previewRoot.addView(wallpaperPreview)
+        val phoneMockup = android.widget.FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(-1, dp(350))
+            background = rounded(Color.rgb(5, 9, 18), 26)
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            clipToOutline = true
+        }
+        wallpaperPreview.layoutParams = android.widget.FrameLayout.LayoutParams(-1, -1)
+        phoneMockup.addView(wallpaperPreview)
+        val phoneOverlay = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(13), dp(12), dp(13), dp(12))
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.argb(70, 4, 8, 18), Color.TRANSPARENT, Color.argb(90, 4, 8, 18)))
+        }
+        val mockStatus = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        mockStatus.addView(label("9:41", 10f, Color.WHITE, true), LinearLayout.LayoutParams(0, -2, 1f))
+        mockStatus.addView(label("♥  4G  ▮▮▮  ▰", 9f, Color.WHITE, true))
+        phoneOverlay.addView(mockStatus)
+        phoneOverlay.addView(gap(35))
+        phoneOverlay.addView(TextClock(this).apply {
+            format12Hour = "hh:mm"
+            format24Hour = "HH:mm"
+            textSize = 39f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+            setShadowLayer(dp(3).toFloat(), 0f, dp(2).toFloat(), Color.BLACK)
+        })
+        phoneOverlay.addView(label("MONDAY  •  27 DECEMBER", 9f, Color.WHITE, true))
+        phoneOverlay.addView(gap(18))
+        phoneOverlay.addView(label("✦  ${item.name}  ✦", 11f, Color.WHITE, true))
+        phoneOverlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
+        phoneMockup.addView(phoneOverlay, android.widget.FrameLayout.LayoutParams(-1, -1))
+        previewRoot.addView(phoneMockup)
         previewRoot.addView(gap(12))
-        previewRoot.addView(label("LIVE THEME PREVIEW", 10f, item.accent, true))
+        previewRoot.addView(label("LIVE HOME-SCREEN THEME PREVIEW", 10f, item.accent, true))
         previewRoot.addView(gap(5))
         previewRoot.addView(label(item.name, 21f, Color.WHITE, true))
         previewRoot.addView(label("${item.category}  ·  ${item.iconStyle.replaceFirstChar { it.uppercase() }} icon style", 12f, Color.LTGRAY))
