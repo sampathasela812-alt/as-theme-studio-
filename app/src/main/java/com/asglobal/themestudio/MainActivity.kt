@@ -480,133 +480,168 @@ class MainActivity : Activity() {
         }.start()
     }
     private fun showCustomize() {
+        // Keep the home screen focused on the two things this app is meant to do:
+        // choose a wallpaper and coordinate the app-icon look with it.
         val root = pageRoot()
-        root.setPadding(dp(16), dp(10), dp(16), dp(12))
-        val scroll = ScrollView(this).apply { isFillViewport = true; clipToPadding = false }
-        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, dp(18)) }
+        root.setPadding(dp(16), dp(12), dp(16), dp(12))
+        val scroll = ScrollView(this).apply { isFillViewport = true }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 0, 0, dp(18))
+        }
 
-        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        brand.addView(label("✦  AS THEME STUDIO", 13f, Color.rgb(255, 105, 205), true))
-        brand.addView(label("Your phone. Your signature style.", 22f, Color.WHITE, true))
-        brand.addView(label("WALLPAPERS  •  ICONS  •  WIDGETS  •  THEMES", 9f, Color.rgb(225, 194, 232), true))
-        top.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
-        top.addView(label("♛  PREMIUM", 11f, Color.rgb(255, 211, 120), true))
-        content.addView(top); content.addView(gap(16))
+        content.addView(label("AS THEME STUDIO", 13f, Color.rgb(232, 190, 91), true))
+        content.addView(gap(5))
+        content.addView(label("Make your phone feel yours.", 24f, Color.WHITE, true))
+        content.addView(gap(6))
+        content.addView(label(
+            "Choose a wallpaper, then pick app icons that match its colours.",
+            13f, Color.LTGRAY
+        ))
+        content.addView(gap(18))
 
         val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(22), dp(20), dp(20))
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(20), dp(18), dp(18))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(104, 22, 91), Color.rgb(54, 13, 68), Color.rgb(9, 10, 29))).apply {
-                cornerRadius = dp(26).toFloat(); setStroke(dp(1), Color.rgb(255, 93, 205))
+                intArrayOf(Color.rgb(23, 48, 87), Color.rgb(7, 17, 37))).apply {
+                cornerRadius = dp(24).toFloat()
+                setStroke(dp(1), Color.rgb(232, 190, 91))
             }
         }
-        hero.addView(label("✦  ALL-IN-ONE THEME PACKS", 10f, Color.rgb(255, 151, 220), true))
-        hero.addView(gap(8)); hero.addView(label("Wallpapers + Icons\n+ Widgets.", 27f, Color.WHITE, true))
-        hero.addView(gap(6)); hero.addView(label("A complete look for your phone — beautifully coordinated in one place.", 13f, Color.rgb(235, 218, 242)))
-        hero.addView(gap(16))
-        hero.addView(Button(this).apply {
-            text = "Explore themes   →"; textSize = 14f; setTextColor(Color.rgb(8, 18, 36))
-            background = rounded(Color.rgb(232, 190, 91), 18); setOnClickListener { showThemes() }
-        }, LinearLayout.LayoutParams(-1, dp(48)))
+        hero.addView(label("WALLPAPER  +  MATCHING ICONS", 10f, Color.rgb(255, 211, 120), true))
+        hero.addView(gap(8))
+        hero.addView(label("One simple,\nbeautiful look.", 27f, Color.WHITE, true))
+        hero.addView(gap(8))
+        hero.addView(label(
+            "No complicated setup. Pick the background you love and choose an icon style with matching colours.",
+            13f, Color.rgb(220, 230, 245)
+        ))
         content.addView(hero)
-        content.addView(gap(14))
-        val featuredWallpaper = galleryWallpapers.firstOrNull { it.title == "Ocean Horizon" }
-        if (featuredWallpaper != null) {
-            val featured = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(10), dp(10), dp(10), dp(12))
-                background = rounded(theme.panel, 20)
-                isClickable = true
-                isFocusable = true
-                setOnClickListener { previewGalleryWallpaper(featuredWallpaper) }
-            }
-            val featuredImage = ImageView(this).apply {
-                layoutParams = LinearLayout.LayoutParams(-1, dp(154))
-                scaleType = ImageView.ScaleType.CENTER_CROP
-                background = galleryPlaceholder(featuredWallpaper.title, theme.accent, Color.rgb(16, 31, 53))
-                contentDescription = "Featured Ocean Horizon wallpaper"
-            }
-            featured.addView(featuredImage)
-            featured.addView(gap(8))
-            featured.addView(label("FEATURED WALLPAPER", 10f, Color.rgb(205, 177, 255), true))
-            featured.addView(label("Ocean Horizon   ·   Tap to preview", 14f, Color.WHITE, true))
-            content.addView(featured)
-            if (galleryLoadsInFlight.add(featuredWallpaper.imageUrl)) {
-                try {
-                    galleryExecutor.execute {
-                        try {
-                            val bitmap = runCatching { loadGalleryBitmap(featuredWallpaper.imageUrl, 720, 420) }.getOrNull()
-                            if (bitmap != null) runOnUiThread {
-                                if (!isFinishing && !isDestroyed && featuredImage.isAttachedToWindow) featuredImage.setImageBitmap(bitmap)
-                            }
-                        } finally {
-                            galleryLoadsInFlight.remove(featuredWallpaper.imageUrl)
-                        }
+        content.addView(gap(16))
+
+        val wallpaperCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            background = rounded(theme.panel, 20)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showWallpaperGallery() }
+        }
+        wallpaperCard.addView(label("01  WALLPAPERS", 10f, Color.rgb(232, 190, 91), true))
+        wallpaperCard.addView(gap(6))
+        wallpaperCard.addView(label("Choose your background", 18f, Color.WHITE, true))
+        wallpaperCard.addView(label("Browse wallpapers or use a photo from your phone. Set it on your Home screen, Lock screen or both.", 12f, Color.LTGRAY))
+        wallpaperCard.addView(gap(12))
+        wallpaperCard.addView(Button(this).apply {
+            text = "Choose wallpaper"
+            textSize = 14f
+            setTextColor(Color.rgb(8, 18, 36))
+            background = rounded(Color.rgb(232, 190, 91), 16)
+            setOnClickListener { showWallpaperGallery() }
+        }, LinearLayout.LayoutParams(-1, dp(46)))
+        content.addView(wallpaperCard)
+        content.addView(gap(12))
+
+        val iconCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            background = rounded(theme.panel, 20)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showIconDesignGallery() }
+        }
+        iconCard.addView(label("02  MATCHING APP ICONS", 10f, Color.rgb(232, 190, 91), true))
+        iconCard.addView(gap(6))
+        iconCard.addView(label("Choose an icon style", 18f, Color.WHITE, true))
+        iconCard.addView(label("Select a colour style and shape that goes with your wallpaper.", 12f, Color.LTGRAY))
+        iconCard.addView(gap(10))
+
+        val selectedStyle = prefs.getString("icon_style", "classic") ?: "classic"
+        val selectedShape = prefs.getString("icon_shape", "rounded") ?: "rounded"
+        val sampleRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        val sampleColor = when (selectedStyle) {
+            "gold" -> Color.rgb(75, 55, 24)
+            "neon" -> Color.rgb(16, 48, 75)
+            "glass" -> Color.rgb(68, 78, 102)
+            "soft" -> Color.rgb(86, 63, 91)
+            else -> Color.rgb(49, 65, 91)
+        }
+        listOf("☎", "✉", "◎", "♫", "⚙").forEach { symbol ->
+            sampleRow.addView(TextView(this).apply {
+                text = symbol
+                textSize = 21f
+                gravity = Gravity.CENTER
+                setTextColor(if (selectedStyle == "gold") Color.rgb(255, 218, 145) else Color.WHITE)
+                background = GradientDrawable().apply {
+                    setColor(sampleColor)
+                    cornerRadius = when (selectedShape) {
+                        "circle" -> dp(28).toFloat()
+                        "square" -> dp(8).toFloat()
+                        else -> dp(14).toFloat()
                     }
-                } catch (_: java.util.concurrent.RejectedExecutionException) {
-                    galleryLoadsInFlight.remove(featuredWallpaper.imageUrl)
+                    setStroke(dp(1), Color.rgb(232, 190, 91))
                 }
-            }
+            }, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                marginEnd = dp(4)
+                marginStart = dp(4)
+            })
         }
-        content.addView(gap(20))
-        content.addView(section("DISCOVER YOUR STYLE"))
-        content.addView(gap(10))
+        iconCard.addView(sampleRow)
+        iconCard.addView(gap(12))
+        iconCard.addView(Button(this).apply {
+            text = "Choose matching icons"
+            textSize = 14f
+            setTextColor(Color.rgb(8, 18, 36))
+            background = rounded(Color.rgb(232, 190, 91), 16)
+            setOnClickListener { showIconDesignGallery() }
+        }, LinearLayout.LayoutParams(-1, dp(46)))
+        content.addView(iconCard)
+        content.addView(gap(12))
 
-        fun tile(emoji: String, title: String, subtitle: String, colors: IntArray, action: () -> Unit): View =
-            LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.BOTTOM
-                setPadding(dp(14), dp(14), dp(12), dp(14)); minimumHeight = dp(142)
-                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, colors).apply {
-                    cornerRadius = dp(21).toFloat(); setStroke(dp(1), Color.argb(100, 190, 170, 255))
-                }
-                isClickable = true; isFocusable = true; setOnClickListener { action() }
-                addView(label(emoji, 29f, Color.WHITE, true)); addView(gap(10))
-                addView(label(title, 16f, Color.WHITE, true)); addView(gap(3))
-                addView(label(subtitle, 11f, Color.rgb(231, 229, 245)))
-            }
-        fun tileRow(left: View, right: View) {
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            row.addView(left, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(7) })
-            row.addView(right, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(7) })
-            content.addView(row); content.addView(gap(12))
-        }
-        tileRow(tile("✦", "Themes", "90 curated styles", intArrayOf(Color.rgb(105, 23, 88), Color.rgb(35, 9, 48))) { showThemes() },
-            tile("▧", "Wallpapers", "HD backgrounds", intArrayOf(Color.rgb(75, 20, 91), Color.rgb(18, 12, 52))) { showWallpaperGallery() })
-        tileRow(tile("▦", "Widgets", "Clock & useful tools", intArrayOf(Color.rgb(91, 28, 103), Color.rgb(29, 13, 59))) { showWidgetsCatalog() },
-            tile("✧", "App Icons", "Icon packs & styles", intArrayOf(Color.rgb(113, 24, 91), Color.rgb(30, 9, 48))) { showIconDesignGallery() })
-        tileRow(tile("☾", "Ghost & Dark", "Mystery and fantasy looks", intArrayOf(Color.rgb(28, 35, 73), Color.rgb(9, 12, 35))) { showWallpaperGallery("Ghost") },
-            tile("♡", "Your favourites", "Saved looks and wallpapers", intArrayOf(Color.rgb(100, 22, 70), Color.rgb(36, 10, 44))) { showWallpaperGallery() })
-
-        content.addView(section("MADE FOR YOUR STYLE")); content.addView(gap(8))
-        content.addView(card("♡  Your favourites", "Keep the wallpapers and styles you love close") { showWallpaperGallery() })
-        content.addView(gap(8)); content.addView(card("🎨  Personalize colours", "Choose an accent colour and appearance") { showCustomColors() })
-        content.addView(gap(8)); content.addView(card("⬆  Check for updates", "Discover the latest AS Theme Studio features") { checkForUpdates() })
-        content.addView(gap(8)); content.addView(card("ⓘ  About AS Theme Studio", "App information and help") { showAbout() })
-        scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        content.addView(label(
+            "Note: Android may require a compatible launcher to change every app icon on the phone. This app can preview and save your chosen icon style.",
+            11f, Color.LTGRAY
+        ))
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
         val nav = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(dp(4), dp(8), dp(4), dp(4))
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(4), dp(8), dp(4), dp(4))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(24, 8, 38), Color.rgb(8, 8, 25))).apply {
-                cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), Color.rgb(218, 73, 183))
+                intArrayOf(Color.rgb(20, 36, 64), Color.rgb(6, 13, 28))).apply {
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1), Color.rgb(232, 190, 91))
             }
         }
         fun navItem(symbol: String, title: String, selected: Boolean = false, action: () -> Unit) =
             LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(4), dp(5), dp(4), dp(5))
-                isClickable = true; isFocusable = true; setOnClickListener { action() }
-                addView(label(symbol, 21f, if (selected) Color.rgb(232, 190, 91) else Color.LTGRAY, true))
-                addView(label(title, 10f, if (selected) Color.rgb(232, 190, 91) else Color.LTGRAY, selected))
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(4), dp(5), dp(4), dp(5))
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { action() }
+                addView(label(symbol, 20f,
+                    if (selected) Color.rgb(232, 190, 91) else Color.LTGRAY, true))
+                addView(label(title, 10f,
+                    if (selected) Color.rgb(232, 190, 91) else Color.LTGRAY, selected))
             }
-        nav.addView(navItem("⌂", "Home", true) { showCustomize() }, LinearLayout.LayoutParams(0, -2, 1f))
-        nav.addView(navItem("✦", "Themes") { showThemes() }, LinearLayout.LayoutParams(0, -2, 1f))
-        nav.addView(navItem("▧", "Wallpapers") { showWallpaperGallery() }, LinearLayout.LayoutParams(0, -2, 1f))
-        nav.addView(navItem("❀", "Icons") { showIconDesignGallery() }, LinearLayout.LayoutParams(0, -2, 1f))
-        nav.addView(navItem("▦", "Widgets") { showWidgetsCatalog() }, LinearLayout.LayoutParams(0, -2, 1f))
-        root.addView(nav); setContentView(root)
-        window.statusBarColor = theme.background; window.navigationBarColor = theme.background
+        nav.addView(navItem("⌂", "Home", true) { showCustomize() },
+            LinearLayout.LayoutParams(0, -2, 1f))
+        nav.addView(navItem("▧", "Wallpapers") { showWallpaperGallery() },
+            LinearLayout.LayoutParams(0, -2, 1f))
+        nav.addView(navItem("✧", "Icons") { showIconDesignGallery() },
+            LinearLayout.LayoutParams(0, -2, 1f))
+        root.addView(nav)
+        setContentView(root)
+        window.statusBarColor = theme.background
+        window.navigationBarColor = theme.background
     }
 
     private fun showWidgetsCatalog() {
