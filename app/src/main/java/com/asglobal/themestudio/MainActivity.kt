@@ -2714,6 +2714,50 @@ class MainActivity : Activity() {
         overlay.addView(dock)
         phoneFrame.addView(overlay, android.widget.FrameLayout.LayoutParams(-1, -1))
         previewRoot.addView(phoneFrame)
+        previewRoot.addView(gap(12))
+        previewRoot.addView(label("LOCK SCREEN PREVIEW", 10f, styleAccent, true))
+        previewRoot.addView(gap(5))
+        val lockPhoneFrame = android.widget.FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(-1, dp(500))
+            background = rounded(Color.rgb(7, 12, 24), 28)
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            clipToOutline = true
+        }
+        val lockWallpaperPreview = ImageView(this).apply {
+            layoutParams = android.widget.FrameLayout.LayoutParams(-1, -1)
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = galleryPlaceholder(item.title + " lock screen", theme.accent, Color.rgb(12, 10, 28))
+            contentDescription = item.title + " matching lock screen wallpaper"
+        }
+        lockPhoneFrame.addView(lockWallpaperPreview)
+        val lockOverlay = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(18), dp(24), dp(18), dp(18))
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.argb(105, 3, 5, 16), Color.TRANSPARENT, Color.argb(70, 3, 5, 16)))
+        }
+        lockOverlay.addView(label("◉   4G     ▰ 100%", 11f, styleAccent, true))
+        lockOverlay.addView(gap(45))
+        lockOverlay.addView(TextClock(this).apply {
+            format12Hour = "hh:mm"
+            format24Hour = "HH:mm"
+            textSize = 48f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+            setShadowLayer(dp(4).toFloat(), 0f, dp(2).toFloat(), Color.BLACK)
+        })
+        lockOverlay.addView(label(
+            java.text.SimpleDateFormat("EEE, d MMM", java.util.Locale.getDefault()).format(java.util.Date()),
+            12f, Color.WHITE, true
+        ))
+        val lockSpace = View(this)
+        lockOverlay.addView(lockSpace, LinearLayout.LayoutParams(1, 0, 1f))
+        lockOverlay.addView(label("♜     Swipe up to unlock     ♜", 11f, Color.WHITE, true))
+        lockOverlay.addView(gap(22))
+        lockPhoneFrame.addView(lockOverlay, android.widget.FrameLayout.LayoutParams(-1, -1))
+        previewRoot.addView(lockPhoneFrame)
         previewRoot.addView(gap(10))
         previewRoot.addView(label(
             "Wallpaper: ${item.title}     •     Matching icons: ${selectedStyle.replaceFirstChar { it.uppercase() }}",
@@ -2765,6 +2809,7 @@ class MainActivity : Activity() {
         val cached = galleryBitmapCache.get("${item.imageUrl}|900|1400")
         if (cached != null) {
             wallpaperPreview.setImageBitmap(cached)
+            lockWallpaperPreview.setImageBitmap(createLockScreenPackBitmap(cached, item.category))
         } else {
             val phonePreviewLoadKey = item.imageUrl + "|phone-preview|" + System.identityHashCode(wallpaperPreview)
             if (galleryLoadsInFlight.add(phonePreviewLoadKey)) {
@@ -2775,6 +2820,7 @@ class MainActivity : Activity() {
                             if (bitmap != null) runOnUiThread {
                                 if (!isFinishing && !isDestroyed && wallpaperPreview.isAttachedToWindow) {
                                     wallpaperPreview.setImageBitmap(bitmap)
+                                    lockWallpaperPreview.setImageBitmap(createLockScreenPackBitmap(bitmap, item.category))
                                 }
                             }
                         } finally {
