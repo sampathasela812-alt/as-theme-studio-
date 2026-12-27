@@ -1605,7 +1605,7 @@ class MainActivity : Activity() {
             // Unsplash may redirect image requests to its CDN. Follow safe HTTPS redirects
             // and send normal image headers so Android gallery requests are not rejected.
             instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "ASThemeStudio/1.7 (Android)")
+            setRequestProperty("User-Agent", "ASThemeStudio/1.8 (Android)")
             setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
         }
         val imageBytes = try {
@@ -2116,7 +2116,7 @@ class MainActivity : Activity() {
                     connectTimeout = 12000
                     readTimeout = 18000
                     instanceFollowRedirects = true
-                    setRequestProperty("User-Agent", "ASThemeStudio/1.7 (Android)")
+                    setRequestProperty("User-Agent", "ASThemeStudio/1.8 (Android)")
                     setRequestProperty("Accept", "image/*")
                 }
                 try {
