@@ -1282,6 +1282,13 @@ class MainActivity : Activity() {
             background = galleryPlaceholder(item.wallpaperTitle, item.accent, item.background)
             contentDescription = "${item.name} theme wallpaper preview"
         }
+        val themePreviewApps = packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
+            .filter { it.packageName != packageName && packageManager.getLaunchIntentForPackage(it.packageName) != null }
+            .sortedBy { app ->
+                runCatching { packageManager.getApplicationLabel(app).toString().lowercase() }
+                    .getOrDefault(app.packageName.lowercase())
+            }
+            .take(4)
         val phoneMockup = android.widget.FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(-1, dp(350))
             background = rounded(Color.rgb(5, 9, 18), 26)
@@ -1314,10 +1321,37 @@ class MainActivity : Activity() {
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
             setShadowLayer(dp(3).toFloat(), 0f, dp(2).toFloat(), Color.BLACK)
         })
-        phoneOverlay.addView(label("MONDAY  •  27 DECEMBER", 9f, Color.WHITE, true))
-        phoneOverlay.addView(gap(18))
+        phoneOverlay.addView(TextClock(this).apply {
+            format12Hour = "EEEE  •  d MMMM"
+            format24Hour = "EEEE  •  d MMMM"
+            textSize = 9f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            setShadowLayer(dp(2).toFloat(), 0f, dp(1).toFloat(), Color.BLACK)
+        })
+        phoneOverlay.addView(gap(14))
         phoneOverlay.addView(label("✦  ${item.name}  ✦", 11f, Color.WHITE, true))
         phoneOverlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
+        val homeIcons = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(5), dp(7), dp(5), dp(7))
+            background = GradientDrawable().apply {
+                setColor(Color.argb(105, 8, 12, 25))
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.argb(95, 255, 255, 255))
+            }
+        }
+        themePreviewApps.forEach { app ->
+            homeIcons.addView(
+                buildThemedPreviewApp(app, item.iconStyle, 42, true),
+                LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                    marginStart = dp(3)
+                    marginEnd = dp(3)
+                }
+            )
+        }
+        if (themePreviewApps.isNotEmpty()) phoneOverlay.addView(homeIcons)
         phoneMockup.addView(phoneOverlay, android.widget.FrameLayout.LayoutParams(-1, -1))
         previewRoot.addView(phoneMockup)
         previewRoot.addView(gap(12))
@@ -1327,29 +1361,6 @@ class MainActivity : Activity() {
         previewRoot.addView(label("${item.category}  ·  ${item.iconStyle.replaceFirstChar { it.uppercase() }} icon style", 12f, Color.LTGRAY))
         previewRoot.addView(gap(12))
 
-        val sampleRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(10), dp(10), dp(10), dp(10))
-            background = rounded(item.panel, 16)
-        }
-        val themePreviewApps = packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
-            .filter { it.packageName != packageName && packageManager.getLaunchIntentForPackage(it.packageName) != null }
-            .sortedBy { app ->
-                runCatching { packageManager.getApplicationLabel(app).toString().lowercase() }
-                    .getOrDefault(app.packageName.lowercase())
-            }
-            .take(4)
-        themePreviewApps.forEach { app ->
-            sampleRow.addView(
-                buildThemedPreviewApp(app, item.iconStyle, 44, false),
-                LinearLayout.LayoutParams(0, dp(48), 1f).apply {
-                    marginEnd = dp(5)
-                    marginStart = dp(5)
-                }
-            )
-        }
-        previewRoot.addView(sampleRow)
         previewRoot.addView(gap(10))
         previewRoot.addView(label("Your selected colours", 12f, Color.LTGRAY))
         previewRoot.addView(gap(6))
