@@ -198,6 +198,7 @@ class MainActivity : Activity() {
     private var activeWidgetId = -1
     private var chargingAnimator: ObjectAnimator? = null
     private var networkAnimator: ObjectAnimator? = null
+    private val mascotAnimators = mutableListOf<ObjectAnimator>()
     @Volatile private var updateCheckInProgress = false
     private var deviceStatusPanelRef: java.lang.ref.WeakReference<View>? = null
     private val galleryBitmapCache = object : android.util.LruCache<String, android.graphics.Bitmap>(12 * 1024) {
@@ -1046,16 +1047,7 @@ class MainActivity : Activity() {
             batteryFace.contentDescription = "Battery character"
             batteryGroup.addView(batteryFace)
             if (selectedWallpaperCategory.isNotBlank()) {
-                ObjectAnimator.ofFloat(batteryFace, View.TRANSLATION_Y, 0f, -dp(4).toFloat(), 0f).apply {
-                    duration = 1500L
-                    repeatCount = ValueAnimator.INFINITE
-                    start()
-                }
-                ObjectAnimator.ofFloat(batteryFace, View.ROTATION, -7f, 7f, -7f).apply {
-                    duration = 2300L
-                    repeatCount = ValueAnimator.INFINITE
-                    start()
-                }
+                startThemeCharacterAnimation(batteryFace, selectedWallpaperCategory)
             }
             val batteryText = label(if (percent >= 0) "$percent%" else "Battery", 13f,
                 if (percent in 0..20) Color.rgb(255, 125, 125) else theme.accent, true)
@@ -1089,6 +1081,59 @@ class MainActivity : Activity() {
                     start()
                 }
                 chargingAnimator = animator
+            }
+        }
+    }
+
+    private fun startThemeCharacterAnimation(character: View, category: String) {
+        // Stop animations from a previously rendered status panel before creating new ones.
+        mascotAnimators.forEach { it.cancel() }
+        mascotAnimators.clear()
+
+        val normalized = category.lowercase()
+        fun animate(property: android.util.Property<View, Float>, values: FloatArray, durationMs: Long) {
+            val animator = ObjectAnimator.ofFloat(character, property, *values).apply {
+                duration = durationMs
+                repeatMode = ValueAnimator.REVERSE
+                repeatCount = ValueAnimator.INFINITE
+                start()
+            }
+            mascotAnimators.add(animator)
+        }
+
+        when {
+            normalized.contains("couple") -> {
+                // A tiny heartbeat for the matching heart decoration.
+                animate(View.SCALE_X, floatArrayOf(1f, 1.16f, 1f), 850L)
+                animate(View.SCALE_Y, floatArrayOf(1f, 1.16f, 1f), 850L)
+            }
+            normalized.contains("car") || normalized.contains("bike") -> {
+                // A subtle engine-like glide, kept inside the battery panel.
+                animate(View.TRANSLATION_X, floatArrayOf(0f, dp(3).toFloat(), 0f), 1150L)
+                animate(View.ROTATION, floatArrayOf(-3f, 3f, -3f), 900L)
+            }
+            normalized.contains("ghost") || normalized.contains("dark") ||
+                normalized.contains("space") || normalized.contains("fantasy") -> {
+                // Floating and softly appearing for dreamy or mysterious themes.
+                animate(View.TRANSLATION_Y, floatArrayOf(0f, -dp(5).toFloat(), 0f), 1900L)
+                animate(View.ALPHA, floatArrayOf(0.72f, 1f, 0.72f), 1600L)
+            }
+            normalized.contains("flower") || normalized.contains("anime") ||
+                normalized.contains("aesthetic") -> {
+                // A gentle petal-like sway.
+                animate(View.TRANSLATION_Y, floatArrayOf(0f, -dp(3).toFloat(), 0f), 1450L)
+                animate(View.ROTATION, floatArrayOf(-9f, 9f, -9f), 2100L)
+            }
+            normalized.contains("ocean") || normalized.contains("nature") ||
+                normalized.contains("animal") || normalized.contains("cute") -> {
+                // Calm bobbing motion for nature and friendly characters.
+                animate(View.TRANSLATION_Y, floatArrayOf(0f, -dp(4).toFloat(), 0f), 1750L)
+                animate(View.SCALE_X, floatArrayOf(0.96f, 1.04f, 0.96f), 1750L)
+            }
+            else -> {
+                // Low-motion shimmer for minimal, luxury, gaming and other styles.
+                animate(View.ALPHA, floatArrayOf(0.78f, 1f, 0.78f), 1800L)
+                animate(View.SCALE_X, floatArrayOf(0.97f, 1.04f, 0.97f), 1800L)
             }
         }
     }
