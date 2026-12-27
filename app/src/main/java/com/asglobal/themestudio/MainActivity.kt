@@ -1818,8 +1818,8 @@ class MainActivity : Activity() {
                 error("Wallpaper redirect destination is not trusted")
             }
             val mimeType = connection.contentType?.substringBefore(";")?.trim()?.lowercase()
-            if (mimeType != null && !mimeType.startsWith("image/")) {
-                error("Wallpaper server did not return an image")
+            if (mimeType.isNullOrBlank() || !mimeType.startsWith("image/")) {
+                error("Wallpaper server did not confirm an image response")
             }
             if (connection.contentLengthLong > 20L * 1024 * 1024) {
                 error("Wallpaper image is too large (maximum 20 MB)")
@@ -1842,7 +1842,10 @@ class MainActivity : Activity() {
         }
         val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
         android.graphics.BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) error("Invalid wallpaper image")
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0 ||
+            bounds.outWidth > 12000 || bounds.outHeight > 12000 ||
+            bounds.outMimeType?.startsWith("image/") != true
+        ) error("Invalid or unsupported wallpaper image")
         var sampleSize = 1
         while (bounds.outWidth / (sampleSize * 2) >= maxWidth ||
             bounds.outHeight / (sampleSize * 2) >= maxHeight
@@ -2382,7 +2385,10 @@ class MainActivity : Activity() {
                 if (tempFile.length() < 1024) error("Downloaded image is empty")
                 val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 tempFile.inputStream().use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
-                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) error("Downloaded file is not a valid image")
+                if (bounds.outWidth <= 0 || bounds.outHeight <= 0 ||
+                    bounds.outWidth > 12000 || bounds.outHeight > 12000 ||
+                    bounds.outMimeType?.startsWith("image/") != true
+                ) error("Downloaded file is not a valid supported image")
                 tempFile.inputStream().use { input ->
                     val wallpaperManager = WallpaperManager.getInstance(this)
                     // Request a fixed, non-parallax wallpaper across launcher pages.
