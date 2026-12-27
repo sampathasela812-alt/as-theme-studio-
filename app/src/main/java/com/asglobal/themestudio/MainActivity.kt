@@ -1483,12 +1483,6 @@ class MainActivity : Activity() {
             .setPositiveButton("Apply theme", null)
             .create()
         dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
-                val saved = prefs.getStringSet("saved_theme_packs", emptySet())?.toMutableSet() ?: mutableSetOf()
-                saved.add(item.title)
-                prefs.edit().putStringSet("saved_theme_packs", saved).apply()
-                Toast.makeText(this, "Theme Pack saved: " + item.title, Toast.LENGTH_SHORT).show()
-            }
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 dialog.dismiss()
                 val matchingWallpaper = galleryWallpapers.firstOrNull { it.title == item.wallpaperTitle }
