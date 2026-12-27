@@ -33,12 +33,12 @@ class ASLiveWallpaperService : WallpaperService() {
             Star(0.91f, 0.88f, 1.4f, 1.1f), Star(0.05f, 0.91f, 1.2f, 0.9f)
         )
 
-        private val drawFrame = object : Runnable {
+        // A 15 fps animation keeps the starfield gentle while reducing continuous GPU wakeups.\n        private val drawFrame = object : Runnable {
             override fun run() {
                 if (!visible || !surfaceReady) return
                 drawWallpaper()
                 handler.removeCallbacks(this)
-                handler.postDelayed(this, 40L)
+                handler.postDelayed(this, 66L)
             }
         }
 
