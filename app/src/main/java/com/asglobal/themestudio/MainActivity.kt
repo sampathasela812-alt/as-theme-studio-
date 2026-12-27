@@ -461,9 +461,16 @@ class MainActivity : Activity() {
             }
         val frame = android.widget.FrameLayout(this)
         val wallpaper = ImageView(this).apply {
+            // Use the saved Home pack image as a stable fallback if the system
+            // wallpaper drawable is temporarily unavailable during launcher start.
             scaleType = ImageView.ScaleType.CENTER_CROP
             contentDescription = "Current phone wallpaper"
-            setImageDrawable(runCatching { WallpaperManager.getInstance(this@MainActivity).drawable }.getOrNull())
+            val systemWallpaper = runCatching { WallpaperManager.getInstance(this@MainActivity).drawable }.getOrNull()
+            val savedHomeUri = prefs.getString("home_wallpaper_uri", null)?.let { runCatching { Uri.parse(it) }.getOrNull() }
+            val savedHomeDrawable = savedHomeUri?.let { uri ->
+                runCatching { contentResolver.openInputStream(uri)?.use { stream -> Drawable.createFromStream(stream, null) } }.getOrNull()
+            }
+            setImageDrawable(systemWallpaper ?: savedHomeDrawable)
         }
         frame.addView(wallpaper, android.widget.FrameLayout.LayoutParams(-1, -1))
         val scrim = View(this).apply {
@@ -2713,7 +2720,8 @@ class MainActivity : Activity() {
         showLabel: Boolean,
         category: String = prefs.getString("selected_wallpaper_category", "").orEmpty()
     ): View {
-        val frameColor = when (category.lowercase()) {
+        val normalizedCategory = category.lowercase().trim()
+        val frameColor = when (normalizedCategory) {
             "joker", "cards", "dark academia", "joker crown: emerald throne", "joker crown: crimson chaos",
             "royal ace: midnight gold", "royal ace: ruby night", "moonlit gothic garden" -> Color.rgb(35, 23, 38)
             "cyberpunk", "glitch", "neon rain: skyline", "neon rain: supercar", "pink glitch dream" -> Color.rgb(8, 24, 48)
@@ -2736,7 +2744,7 @@ class MainActivity : Activity() {
                 else -> Color.rgb(47, 58, 76)
             }
         }
-        val accentColor = when (category.lowercase()) {
+        val accentColor = when (normalizedCategory) {
             "joker", "cards", "dark academia", "joker crown: emerald throne", "joker crown: crimson chaos",
             "royal ace: midnight gold", "royal ace: ruby night", "moonlit gothic garden",
             "luxury", "luxury black gold", "royal midnight gold" -> Color.rgb(242, 193, 91)
