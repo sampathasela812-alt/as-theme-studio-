@@ -2760,8 +2760,11 @@ class MainActivity : Activity() {
         // A phone-shaped live composition: wallpaper underneath, with clock and matching
         // app icons layered on top so the user sees the finished result before applying.
         val phoneFrame = android.widget.FrameLayout(this).apply {
-            // Taller preview shows the wallpaper, status area, full icon grid and dock together.
+            // Match the portrait wallpaper ratio on the actual available dialog width.
             layoutParams = LinearLayout.LayoutParams(-1, dp(500))
+            post {
+                if (width > 0) layoutParams = layoutParams.apply { height = (width * 16f / 9f).toInt() }
+            }
             background = rounded(Color.rgb(7, 12, 24), 28)
             setPadding(dp(5), dp(5), dp(5), dp(5))
             clipToOutline = true
@@ -2907,6 +2910,9 @@ class MainActivity : Activity() {
         previewRoot.addView(gap(5))
         val lockPhoneFrame = android.widget.FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(-1, dp(500))
+            post {
+                if (width > 0) layoutParams = layoutParams.apply { height = (width * 16f / 9f).toInt() }
+            }
             background = rounded(Color.rgb(7, 12, 24), 28)
             setPadding(dp(5), dp(5), dp(5), dp(5))
             clipToOutline = true
