@@ -2677,12 +2677,40 @@ class MainActivity : Activity() {
                     bounds.outWidth > 12000 || bounds.outHeight > 12000 ||
                     bounds.outMimeType?.startsWith("image/") != true
                 ) error("Downloaded file is not a valid supported image")
-                tempFile.inputStream().use { input ->
-                    val wallpaperManager = WallpaperManager.getInstance(this)
-                    // Request a fixed, non-parallax wallpaper across launcher pages.
-                    runCatching { wallpaperManager.setWallpaperOffsetSteps(1f, 1f) }
-                    wallpaperManager.setStream(input, null, true, wallpaperFlags)
-                }
+                // Prepare a screen-sized, fixed crop so Android does not zoom or shift
+                // the selected 9:16 composition differently on each home-screen page.
+                val displayMetrics = resources.displayMetrics
+                val screenWidth = displayMetrics.widthPixels.coerceAtLeast(480)
+                val screenHeight = displayMetrics.heightPixels.coerceAtLeast(800)
+                val decodeBounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                android.graphics.BitmapFactory.decodeFile(tempFile.absolutePath, decodeBounds)
+                var sample = 1
+                while (decodeBounds.outWidth / (sample * 2) >= screenWidth &&
+                    decodeBounds.outHeight / (sample * 2) >= screenHeight
+                ) sample *= 2
+                val decodeOptions = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+                val sourceBitmap = android.graphics.BitmapFactory.decodeFile(tempFile.absolutePath, decodeOptions)
+                    ?: error("Wallpaper image could not be decoded")
+                val scale = maxOf(
+                    screenWidth.toFloat() / sourceBitmap.width,
+                    screenHeight.toFloat() / sourceBitmap.height
+                )
+                val scaledWidth = (sourceBitmap.width * scale).toInt().coerceAtLeast(screenWidth)
+                val scaledHeight = (sourceBitmap.height * scale).toInt().coerceAtLeast(screenHeight)
+                val scaledBitmap = android.graphics.Bitmap.createScaledBitmap(
+                    sourceBitmap, scaledWidth, scaledHeight, true
+                )
+                val left = ((scaledWidth - screenWidth) / 2).coerceAtLeast(0)
+                val top = ((scaledHeight - screenHeight) / 2).coerceAtLeast(0)
+                val screenBitmap = android.graphics.Bitmap.createBitmap(
+                    scaledBitmap, left, top, screenWidth, screenHeight
+                )
+                if (screenBitmap !== scaledBitmap) scaledBitmap.recycle()
+                if (sourceBitmap !== screenBitmap && sourceBitmap !== scaledBitmap) sourceBitmap.recycle()
+                val wallpaperManager = WallpaperManager.getInstance(this)
+                runCatching { wallpaperManager.setWallpaperOffsetSteps(1f, 1f) }
+                wallpaperManager.setBitmap(screenBitmap, null, true, wallpaperFlags)
+                if (screenBitmap !== sourceBitmap) screenBitmap.recycle()
                 java.nio.file.Files.move(tempFile.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
                 Uri.fromFile(file)
             }
@@ -2701,23 +2729,30 @@ class MainActivity : Activity() {
                     if (homeWallpaperApplied) {
                         if (themePreset != null) {
                             saveThemePreset(themePreset)
-                        } else if (iconStyle != null) {
-                            prefs.edit().putString("icon_style", iconStyle)
-                                .putString("selected_wallpaper_icon_style", iconStyle)
-                                .putString("icon_shape", if (iconStyle == "soft") "circle" else "rounded").apply()
+                        } else {
+                            val appliedIconStyle = iconStyle ?: recommendedIconStyle(item)
+                            // Persist the matching icon frame and theme before returning to the launcher.
+                            prefs.edit()
+                                .putString("icon_style", appliedIconStyle)
+                                .putString("selected_wallpaper_icon_style", appliedIconStyle)
+                                .putString("icon_shape", if (appliedIconStyle == "soft") "circle" else "rounded")
+                                .putString("selected_wallpaper_category", item.category)
+                                .putString("selected_wallpaper_title", item.title)
+                                .apply()
                             loadedIconPackPackage = null
                             iconPackMap = emptyMap()
                         }
                         // Persist the selected category only when the Home screen wallpaper
                         // is applied, so the launcher mascot follows the chosen theme.
-                        if (themePreset == null && iconStyle != null) {
-                            val panelStyle = when (iconStyle) {
+                        if (themePreset == null) {
+                            val appliedIconStyle = iconStyle ?: recommendedIconStyle(item)
+                            val panelStyle = when (appliedIconStyle) {
                                 "soft" -> "pink"
                                 "glass" -> "lavender"
                                 "gold", "neon" -> "glass"
                                 else -> "glass"
                             }
-                            val signalStyle = when (iconStyle) {
+                            val signalStyle = when (appliedIconStyle) {
                                 "neon" -> "wave"
                                 "soft" -> "dots"
                                 "gold" -> "bars"
@@ -2726,7 +2761,7 @@ class MainActivity : Activity() {
                             prefs.edit()
                                 .putString("selected_wallpaper_category", item.category)
                                 .putString("selected_wallpaper_title", item.title)
-                                .putString("selected_wallpaper_icon_style", iconStyle)
+                                .putString("selected_wallpaper_icon_style", appliedIconStyle)
                                 .putString("status_panel_style", panelStyle)
                                 .putString("signal_bar_style", signalStyle)
                                 .apply()
