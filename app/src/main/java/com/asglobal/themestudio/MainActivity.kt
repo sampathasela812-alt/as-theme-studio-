@@ -2076,7 +2076,11 @@ class MainActivity : Activity() {
                 }
                 tile.addView(image); tile.addView(gap(7))
                 tile.addView(label(item.title, 13f, Color.WHITE, true))
-                tile.addView(label(item.category + "  ·  Matching icon pack", 10f, Color.rgb(190, 166, 240)))
+                val isPackSaved = prefs.getStringSet("saved_theme_packs", emptySet())?.contains(item.title) == true
+                tile.addView(label(
+                    item.category + "  ·  Matching icon pack" + if (isPackSaved) "  ·  ★ Saved Pack" else "",
+                    10f, if (isPackSaved) Color.rgb(238, 197, 110) else Color.rgb(190, 166, 240)
+                ))
                 val matchedStyle = recommendedIconStyle(item)
                 val miniIcons = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
@@ -2440,11 +2444,27 @@ class MainActivity : Activity() {
         val dialog = AlertDialog.Builder(this)
             .setTitle("Preview your complete home screen")
             .setView(ScrollView(this).apply { addView(previewRoot) })
-            .setNeutralButton("Save Theme Pack", null)
+            .setNeutralButton(
+                if (prefs.getStringSet("saved_theme_packs", emptySet())?.contains(item.title) == true)
+                    "Remove Saved Pack" else "Save Theme Pack", null
+            )
             .setNegativeButton("Back", null)
             .setPositiveButton("Apply complete pack", null)
             .create()
         dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                val saved = prefs.getStringSet("saved_theme_packs", emptySet())?.toMutableSet() ?: mutableSetOf()
+                val removed = !saved.add(item.title)
+                if (removed) saved.remove(item.title)
+                prefs.edit().putStringSet("saved_theme_packs", saved).apply()
+                dialog.getButton(AlertDialog.BUTTON_NEUTRAL).text =
+                    if (removed) "Save Theme Pack" else "Remove Saved Pack"
+                Toast.makeText(
+                    this,
+                    if (removed) "Removed from Saved Packs" else "Theme Pack saved: " + item.title,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 dialog.dismiss()
                 showWallpaperTargetDialog { wallpaperFlags ->
