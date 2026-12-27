@@ -543,9 +543,9 @@ class MainActivity : Activity() {
             setTextColor(Color.WHITE)
             setPadding(dp(16), 0, dp(16), 0)
             background = GradientDrawable().apply {
-                setColor(Color.argb(135, 14, 22, 38))
+                setColor(Color.argb(165, Color.red(theme.panel), Color.green(theme.panel), Color.blue(theme.panel)))
                 cornerRadius = dp(24).toFloat()
-                setStroke(dp(1), Color.argb(145, 255, 255, 255))
+                setStroke(dp(1), Color.argb(205, Color.red(theme.accent), Color.green(theme.accent), Color.blue(theme.accent)))
             }
             setOnClickListener { showingLauncherHome = false; showApps() }
         }
@@ -604,9 +604,9 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(dp(10), dp(8), dp(10), dp(8))
             background = GradientDrawable().apply {
-                setColor(Color.argb(150, 10, 17, 32))
+                setColor(Color.argb(190, Color.red(theme.panel), Color.green(theme.panel), Color.blue(theme.panel)))
                 cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), Color.argb(130, 255, 255, 255))
+                setStroke(dp(1), Color.argb(210, Color.red(theme.accent), Color.green(theme.accent), Color.blue(theme.accent)))
             }
         }
         bottom.addView(label("Tap Search to find all installed apps", 11f, Color.WHITE).apply {
@@ -4581,11 +4581,12 @@ class MainActivity : Activity() {
     private fun iconShapeBackground(): GradientDrawable {
         val shape = GradientDrawable()
         val style = prefs.getString("icon_style", "classic")
+        // Keep the icon frame coordinated with the active wallpaper/theme palette.
         shape.setColor(when (style) {
-            "gold" -> Color.rgb(45, 39, 27)
-            "neon" -> Color.rgb(20, 34, 52)
-            "soft" -> Color.rgb(42, 49, 66)
-            "glass" -> Color.argb(150, 225, 235, 255)
+            "gold" -> blendThemeColor(Color.rgb(45, 39, 27), 0.28f)
+            "neon" -> blendThemeColor(Color.rgb(20, 34, 52), 0.24f)
+            "soft" -> blendThemeColor(Color.rgb(42, 49, 66), 0.22f)
+            "glass" -> Color.argb(155, Color.red(theme.panel), Color.green(theme.panel), Color.blue(theme.panel))
             else -> theme.panel
         })
         shape.cornerRadius = when (prefs.getString("icon_shape", "rounded")) {
@@ -4593,13 +4594,21 @@ class MainActivity : Activity() {
             "square" -> dp(8).toFloat()
             else -> dp(17).toFloat()
         }
-        when (style) {
-            "gold" -> shape.setStroke(dp(1), Color.rgb(220, 184, 96))
-            "neon" -> shape.setStroke(dp(2), Color.rgb(75, 190, 230))
-            "soft" -> shape.setStroke(dp(1), Color.rgb(100, 120, 150))
-            "glass" -> shape.setStroke(dp(1), Color.argb(180, 255, 255, 255))
+        val strokeColor = when (style) {
+            "glass" -> Color.argb(210, 255, 255, 255)
+            else -> theme.accent
         }
+        shape.setStroke(dp(if (style == "neon" || style == "gold") 2 else 1), strokeColor)
         return shape
+    }
+
+    private fun blendThemeColor(base: Int, amount: Float): Int {
+        val t = amount.coerceIn(0f, 1f)
+        return Color.rgb(
+            (Color.red(base) * (1f - t) + Color.red(theme.accent) * t).toInt(),
+            (Color.green(base) * (1f - t) + Color.green(theme.accent) * t).toInt(),
+            (Color.blue(base) * (1f - t) + Color.blue(theme.accent) * t).toInt()
+        )
     }
 
     private fun showIconShapes() {
