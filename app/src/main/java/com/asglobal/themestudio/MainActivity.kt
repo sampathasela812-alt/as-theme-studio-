@@ -1799,6 +1799,7 @@ class MainActivity : Activity() {
                         if (!updated.add(item.title)) updated.remove(item.title)
                         prefs.edit().putStringSet("wallpaper_favorites", updated).apply()
                         renderGrid()
+                        scroll.post { loadVisibleWallpaperImages() }
                     }
                 }, LinearLayout.LayoutParams(-1, dp(38)))
                 grid.addView(tile, GridLayout.LayoutParams().apply {
