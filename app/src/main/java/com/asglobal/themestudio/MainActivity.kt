@@ -696,20 +696,6 @@ class MainActivity : Activity() {
         ))
         wallpaperCard.addView(gap(12))
         val currentStyle = prefs.getString("icon_style", "classic") ?: "classic"
-        val iconBase = when (currentStyle) {
-            "soft" -> Color.rgb(104, 43, 75)
-            "neon" -> Color.rgb(10, 47, 76)
-            "gold" -> Color.rgb(59, 45, 24)
-            "glass" -> Color.rgb(65, 83, 110)
-            else -> Color.rgb(47, 58, 76)
-        }
-        val iconAccent = when (currentStyle) {
-            "soft" -> Color.rgb(255, 169, 207)
-            "neon" -> Color.rgb(75, 210, 250)
-            "gold" -> Color.rgb(238, 197, 110)
-            "glass" -> Color.WHITE
-            else -> Color.rgb(225, 235, 250)
-        }
         val iconPreviewRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
