@@ -182,7 +182,7 @@ class MainActivity : Activity() {
     private var backupPreferenceListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
     private val backupablePreferenceKeys = setOf(
         "theme", "has_custom_accent", "custom_accent",
-        "icon_style", "icon_shape", "wallpaper_favorites", "selected_icon_pack"
+        "icon_style", "icon_shape", "wallpaper_favorites", "selected_icon_pack", "wallpaper_uri"
     )
     private val widgetHostId = 8246
     private lateinit var appWidgetHost: AppWidgetHost
@@ -1805,7 +1805,7 @@ class MainActivity : Activity() {
             // Unsplash may redirect image requests to its CDN. Follow safe HTTPS redirects
             // and send normal image headers so Android gallery requests are not rejected.
             instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "ASThemeStudio/1.8 (Android)")
+            setRequestProperty("User-Agent", "ASThemeStudio/${BuildConfig.VERSION_NAME} (Android)")
             setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
         }
         val imageBytes = try {
