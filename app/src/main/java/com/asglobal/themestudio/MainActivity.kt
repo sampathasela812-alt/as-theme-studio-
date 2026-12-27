@@ -3488,9 +3488,23 @@ class MainActivity : Activity() {
                         setOnClickListener { showHome() }
                     })
                 }
+                val fallbackWidth = widgetWidthPx(id)
+                val fallbackMaxX = ((resources.displayMetrics.widthPixels - dp(40) - fallbackWidth).coerceAtLeast(0) /
+                    resources.displayMetrics.density).toInt()
+                val fallbackX = widgetPositionX(id).coerceAtMost(fallbackMaxX)
+                val fallbackY = widgetPositionY(id).coerceIn(0, 1200)
                 widgetContainer.addView(fallback, LinearLayout.LayoutParams(
-                    widgetWidthPx(id), ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = dp(10) })
+                    fallbackWidth, ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    bottomMargin = dp(10)
+                    marginStart = dp(fallbackX)
+                    topMargin = dp(fallbackY)
+                    gravity = if (fallbackX > 0 || fallbackY > 0) Gravity.START else when (widgetAlignment(id)) {
+                        0 -> Gravity.START
+                        2 -> Gravity.END
+                        else -> Gravity.CENTER_HORIZONTAL
+                    }
+                })
             }
         }
         if (savedIds != widgetIds()) {
