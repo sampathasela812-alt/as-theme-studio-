@@ -2214,21 +2214,18 @@ class MainActivity : Activity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 progress.dismiss()
                 result.onSuccess { uri ->
-                    if (themePreset != null) {
-                        saveThemePreset(themePreset)
-                    } else if (iconStyle != null) {
-                        prefs.edit().putString("icon_style", iconStyle)
-                            .putString("icon_shape", "rounded").apply()
-                        loadedIconPackPackage = null
-                        iconPackMap = emptyMap()
-                    }
-                    if ((wallpaperFlags and WallpaperManager.FLAG_SYSTEM) != 0) {
+                    val homeWallpaperApplied = (wallpaperFlags and WallpaperManager.FLAG_SYSTEM) != 0
+                    if (homeWallpaperApplied) {
+                        if (themePreset != null) {
+                            saveThemePreset(themePreset)
+                        } else if (iconStyle != null) {
+                            prefs.edit().putString("icon_style", iconStyle)
+                                .putString("icon_shape", "rounded").apply()
+                            loadedIconPackPackage = null
+                            iconPackMap = emptyMap()
+                        }
                         wallpaperUri = uri
                         prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
-                    }
-                    if ((wallpaperFlags and WallpaperManager.FLAG_SYSTEM) != 0 ||
-                        themePreset != null || iconStyle != null
-                    ) {
                         showHome()
                     }
                     val targetName = when (wallpaperFlags) {
@@ -2236,7 +2233,12 @@ class MainActivity : Activity() {
                         WallpaperManager.FLAG_LOCK -> "Lock screen"
                         else -> "Home and Lock screens"
                     }
-                    Toast.makeText(this, "$targetName wallpaper and icon style applied", Toast.LENGTH_LONG).show()
+                    val message = if (homeWallpaperApplied) {
+                        "$targetName wallpaper and matching icon style applied"
+                    } else {
+                        "Lock screen wallpaper applied. Home screen icons were left unchanged."
+                    }
+                    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
                 }.onFailure { error ->
                     val folder = getExternalFilesDir("wallpapers") ?: filesDir
                     val tempName = "wallpaper_" + item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_") + ".jpg.part"
