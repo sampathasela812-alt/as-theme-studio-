@@ -1395,7 +1395,7 @@ class MainActivity : Activity() {
             if (filtered.isEmpty()) {
                 list.addView(label("No theme packs found. Try another category.", 13f, Color.LTGRAY).apply {
                     gravity = Gravity.CENTER; setPadding(dp(12), dp(28), dp(12), dp(28))
-                }, GridLayout.LayoutParams().apply { width = ViewGroup.LayoutParams.MATCH_PARENT; height = -2; columnSpec = GridLayout.spec(0, 2) })
+                }, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
                 return
             }
             filtered.forEach { item ->
@@ -1470,10 +1470,7 @@ class MainActivity : Activity() {
                 }
                 card.addView(iconStrip)
                 card.addView(label("Icons  •  Widgets  •  Lock screen", 9f, Color.rgb(208, 193, 219)))
-                list.addView(card, GridLayout.LayoutParams().apply {
-                    width = 0
-                    height = ViewGroup.LayoutParams.WRAP_CONTENT
-                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                list.addView(card, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                     setMargins(dp(4), dp(4), dp(4), dp(8))
                 })
 
