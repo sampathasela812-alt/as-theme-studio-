@@ -219,7 +219,7 @@ class MainActivity : Activity() {
                     is Long -> restoreEditor.putLong(key, value)
                     is Float -> restoreEditor.putFloat(key, value)
                     is Boolean -> restoreEditor.putBoolean(key, value)
-                    is Set<*> -> restoreEditor.putStringSet(key, value.filterIsInstance<String>().toSet())
+                    is Set<*> -> restoreEditor.putStringSet(key, value.filterIsInstance<String>().toMutableSet())
                 }
             }
         }
@@ -234,7 +234,7 @@ class MainActivity : Activity() {
                 is Long -> editor.putLong(key, value)
                 is Float -> editor.putFloat(key, value)
                 is Boolean -> editor.putBoolean(key, value)
-                is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+                is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toMutableSet())
                 null -> editor.remove(key)
             }
             editor.apply()
@@ -2873,7 +2873,7 @@ class MainActivity : Activity() {
                     is Long -> editor.putLong(key, value)
                     is Float -> editor.putFloat(key, value)
                     is Boolean -> editor.putBoolean(key, value)
-                    is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+                    is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toMutableSet())
                 }
             }
             if (localWallpaperUri != null) editor.putString("wallpaper_uri", localWallpaperUri)
