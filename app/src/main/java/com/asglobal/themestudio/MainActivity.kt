@@ -1340,9 +1340,9 @@ class MainActivity : Activity() {
 
     private fun showThemes() {
         val root = pageRoot()
-        root.addView(header("Theme Packs"))
+        root.addView(header("Professional 4K Themes"))
         root.addView(gap(6))
-        root.addView(label("Choose a wallpaper with matching app-icon colours and a coordinated home-screen look.", 13f, Color.LTGRAY))
+        root.addView(label("Complete Smart 4K theme packs: ultra-high-resolution wallpaper, coordinated icons and a polished home-screen look.", 13f, Color.LTGRAY))
         root.addView(gap(12))
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -1353,9 +1353,9 @@ class MainActivity : Activity() {
                 setStroke(dp(1), Color.rgb(232, 190, 91))
             }
         }
-        hero.addView(label("✦  ALL-IN-ONE THEME PACKS", 11f, Color.rgb(232, 190, 91), true))
+        hero.addView(label("✦  PROFESSIONAL SMART 4K COLLECTION", 11f, Color.rgb(232, 190, 91), true))
         hero.addView(gap(6))
-        hero.addView(label("Wallpapers + Matching App Icons", 21f, Color.WHITE, true))
+        hero.addView(label("Complete 4K Smart Themes", 21f, Color.WHITE, true))
         hero.addView(label("One coordinated look for your home screen.", 12f, Color.rgb(220, 230, 245)))
         root.addView(hero)
         root.addView(gap(12))
@@ -1574,70 +1574,70 @@ class MainActivity : Activity() {
     private data class GalleryWallpaper(val title: String, val category: String, val imageUrl: String)
 
     private val galleryWallpapers = listOf(
-        GalleryWallpaper("Mountain Lake", "Nature", "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Ocean Horizon", "Nature", "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Night Sky", "Space", "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Golden Dunes", "Nature", "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Forest Path", "Nature", "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("City Lights", "City", "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Minimal Shapes", "Abstract", "https://images.unsplash.com/photo-1550859492-d5da9d8e45f3?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Blue Ocean", "Ocean", "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Mountain Road", "Cars", "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Wild Tiger", "Animals", "https://images.unsplash.com/photo-1561731216-c3a4d99437d5?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Modern Architecture", "Architecture", "https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Red Sports Car", "Cars", "https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Motorcycle Ride", "Bikes", "https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Cute Pastel Clouds", "Cute", "https://images.unsplash.com/photo-1490730141103-6cac27aaab94?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Pink Flowers", "Flowers", "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Street Fashion", "Fashion", "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Gaming Setup", "Gaming", "https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Football Stadium", "Sports", "https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Anime Inspired Sky", "Anime", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Clean Minimal Design", "Minimal", "https://images.unsplash.com/photo-1557683316-973673baf926?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Solo Mountain", "Alone", "https://images.unsplash.com/photo-1506752275558-8c81f7a4e62f?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Solo Sunset", "Alone", "https://images.unsplash.com/photo-1613713569041-60a40cf006d0?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Solo Forest", "Alone", "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Solo Sea", "Alone", "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Solo Night", "Alone", "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Solo Road", "Alone", "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Solo Blue", "Alone", "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Solo Dunes", "Alone", "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Solo Rain", "Alone", "https://images.unsplash.com/photo-1519692933481-e162a57d6721?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Solo Path", "Alone", "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Couple Sunset", "Couple", "https://images.unsplash.com/photo-1475503519167-aea5484afc93?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Couple Silhouette", "Couple", "https://images.unsplash.com/photo-1621311616825-1f49870825b8?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Couple Beach", "Couple", "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Couple Night", "Couple", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Couple Walk", "Couple", "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Couple Ocean", "Couple", "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Couple Roses", "Couple", "https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Couple Golden", "Couple", "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Couple Moon", "Couple", "https://images.unsplash.com/photo-1500534623283-312aade485b7?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Couple Pink", "Couple", "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Sakura Moon", "Flowers", "https://images.unsplash.com/photo-1522383225653-ed111181a951?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Sunset Paradise", "Nature", "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Neon City Ride", "Cars", "https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Purple Night Nature", "Nature", "https://images.unsplash.com/photo-1500534623283-312aade485b7?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Kawaii Cat Dream", "Cute", "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Blue Moon Phantom", "Ghost", "https://images.unsplash.com/photo-1511497584788-876760111969?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Golden Royal Luxe", "Fashion", "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Butterfly Glow", "Flowers", "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Cherry Blossom Night", "Flowers", "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Anime Scarlet Storm", "Anime", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Kawaii Lavender Kitty", "Cute", "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Moonlit Sakura Garden", "Flowers", "https://images.unsplash.com/photo-1522383225653-ed111181a951?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Ocean Aurora Dream", "Ocean", "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Crystal Butterfly Glow", "Flowers", "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Royal Midnight Gold", "Fashion", "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Crimson Dragon Anime", "Anime", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Dreamy Cloud Pastel", "Cute", "https://images.unsplash.com/photo-1490730141103-6cac27aaab94?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Phantom Blue Eclipse", "Ghost", "https://images.unsplash.com/photo-1511497584788-876760111969?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Ghost Mist", "Ghost", "https://images.unsplash.com/photo-1511497584788-876760111969?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Haunted Forest", "Ghost", "https://images.unsplash.com/photo-1448375240586-882707db888b?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Phantom Moon", "Ghost", "https://images.unsplash.com/photo-1500534623283-312aade485b7?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Dark Spirit", "Ghost", "https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Midnight Fog", "Dark", "https://images.unsplash.com/photo-1511497584788-876760111969?w=2160&auto=format&fit=crop&q=90"),
-        GalleryWallpaper("Shadow Realm", "Fantasy", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=2160&auto=format&fit=crop&q=90")
+        GalleryWallpaper("Mountain Lake", "Nature", "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Ocean Horizon", "Nature", "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Night Sky", "Space", "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Golden Dunes", "Nature", "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Forest Path", "Nature", "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("City Lights", "City", "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Minimal Shapes", "Abstract", "https://images.unsplash.com/photo-1550859492-d5da9d8e45f3?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Blue Ocean", "Ocean", "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Mountain Road", "Cars", "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Wild Tiger", "Animals", "https://images.unsplash.com/photo-1561731216-c3a4d99437d5?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Modern Architecture", "Architecture", "https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Red Sports Car", "Cars", "https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Motorcycle Ride", "Bikes", "https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Cute Pastel Clouds", "Cute", "https://images.unsplash.com/photo-1490730141103-6cac27aaab94?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Pink Flowers", "Flowers", "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Street Fashion", "Fashion", "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Gaming Setup", "Gaming", "https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Football Stadium", "Sports", "https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Anime Inspired Sky", "Anime", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Clean Minimal Design", "Minimal", "https://images.unsplash.com/photo-1557683316-973673baf926?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Solo Mountain", "Alone", "https://images.unsplash.com/photo-1506752275558-8c81f7a4e62f?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Solo Sunset", "Alone", "https://images.unsplash.com/photo-1613713569041-60a40cf006d0?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Solo Forest", "Alone", "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Solo Sea", "Alone", "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Solo Night", "Alone", "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Solo Road", "Alone", "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Solo Blue", "Alone", "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Solo Dunes", "Alone", "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Solo Rain", "Alone", "https://images.unsplash.com/photo-1519692933481-e162a57d6721?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Solo Path", "Alone", "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Couple Sunset", "Couple", "https://images.unsplash.com/photo-1475503519167-aea5484afc93?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Couple Silhouette", "Couple", "https://images.unsplash.com/photo-1621311616825-1f49870825b8?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Couple Beach", "Couple", "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Couple Night", "Couple", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Couple Walk", "Couple", "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Couple Ocean", "Couple", "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Couple Roses", "Couple", "https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Couple Golden", "Couple", "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Couple Moon", "Couple", "https://images.unsplash.com/photo-1500534623283-312aade485b7?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Couple Pink", "Couple", "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Sakura Moon", "Flowers", "https://images.unsplash.com/photo-1522383225653-ed111181a951?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Sunset Paradise", "Nature", "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Neon City Ride", "Cars", "https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Purple Night Nature", "Nature", "https://images.unsplash.com/photo-1500534623283-312aade485b7?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Kawaii Cat Dream", "Cute", "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Blue Moon Phantom", "Ghost", "https://images.unsplash.com/photo-1511497584788-876760111969?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Golden Royal Luxe", "Fashion", "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Butterfly Glow", "Flowers", "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Cherry Blossom Night", "Flowers", "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Anime Scarlet Storm", "Anime", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Kawaii Lavender Kitty", "Cute", "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Moonlit Sakura Garden", "Flowers", "https://images.unsplash.com/photo-1522383225653-ed111181a951?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Ocean Aurora Dream", "Ocean", "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Crystal Butterfly Glow", "Flowers", "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Royal Midnight Gold", "Fashion", "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Crimson Dragon Anime", "Anime", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Dreamy Cloud Pastel", "Cute", "https://images.unsplash.com/photo-1490730141103-6cac27aaab94?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Phantom Blue Eclipse", "Ghost", "https://images.unsplash.com/photo-1511497584788-876760111969?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Ghost Mist", "Ghost", "https://images.unsplash.com/photo-1511497584788-876760111969?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Haunted Forest", "Ghost", "https://images.unsplash.com/photo-1448375240586-882707db888b?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Phantom Moon", "Ghost", "https://images.unsplash.com/photo-1500534623283-312aade485b7?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Dark Spirit", "Ghost", "https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Midnight Fog", "Dark", "https://images.unsplash.com/photo-1511497584788-876760111969?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Shadow Realm", "Fantasy", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=3840&auto=format&fit=crop&q=95")
     )
 
     private fun galleryPlaceholder(title: String, accent: Int, base: Int): GradientDrawable {
@@ -1732,7 +1732,7 @@ class MainActivity : Activity() {
         val root = pageRoot()
         root.addView(header("Wallpapers"))
         root.addView(gap(6))
-        root.addView(label("Beautiful backgrounds to match every mood.", 13f, Color.LTGRAY))
+        root.addView(label("Premium Smart 4K wallpapers with coordinated theme previews.", 13f, Color.LTGRAY))
         root.addView(gap(12))
         root.addView(card("＋  Choose from your phone", "Use one of your own photos as wallpaper") { chooseWallpaper() })
         root.addView(gap(12))
