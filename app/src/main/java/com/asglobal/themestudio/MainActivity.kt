@@ -2221,6 +2221,13 @@ class MainActivity : Activity() {
                 java.nio.file.Files.move(tempFile.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
                 Uri.fromFile(file)
             }
+            // Remove partial downloads on the worker thread even if the Activity
+            // is destroyed before its UI callback can run.
+            result.onFailure {
+                val folder = getExternalFilesDir("wallpapers") ?: filesDir
+                val tempName = "wallpaper_" + item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_") + ".jpg.part"
+                runCatching { java.io.File(folder, tempName).delete() }
+            }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 progress.dismiss()
@@ -2251,9 +2258,6 @@ class MainActivity : Activity() {
                     }
                     Toast.makeText(this, message, Toast.LENGTH_LONG).show()
                 }.onFailure { error ->
-                    val folder = getExternalFilesDir("wallpapers") ?: filesDir
-                    val tempName = "wallpaper_" + item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_") + ".jpg.part"
-                    runCatching { java.io.File(folder, tempName).delete() }
                     Toast.makeText(this, "Could not apply wallpaper: " + (error.message ?: "download failed"), Toast.LENGTH_LONG).show()
                 }
             }
