@@ -1913,67 +1913,124 @@ class MainActivity : Activity() {
     }
 
     private fun loadGalleryBitmap(imageUrl: String, maxWidth: Int = 900, maxHeight: Int = 1400): android.graphics.Bitmap? {
-        val cacheKey = "$imageUrl|$maxWidth|$maxHeight"
+        val targetWidth = maxWidth.coerceIn(360, 1000)
+        val targetHeight = maxHeight.coerceIn(640, 1800)
+        // Request a phone-sized image from the CDN instead of downloading the original 4K file.
+        var optimizedUrl = Regex("([?&])w=\\d+").replace(imageUrl) {
+            it.groupValues[1] + "w=" + targetWidth
+        }
+        optimizedUrl = Regex("([?&])q=\\d+").replace(optimizedUrl) {
+            it.groupValues[1] + "q=78"
+        }
+        val cacheKey = "$optimizedUrl|$targetWidth|$targetHeight"
         galleryBitmapCache.get(cacheKey)?.let { return it }
-        val url = java.net.URL(imageUrl)
-        if (url.protocol != "https" || url.host != "images.unsplash.com") {
-            error("Wallpaper source is not trusted")
-        }
-        val connection = (url.openConnection() as java.net.HttpURLConnection).apply {
-            connectTimeout = 20000
-            readTimeout = 30000
-            // Unsplash may redirect image requests to its CDN. Follow safe HTTPS redirects
-            // and send normal image headers so Android gallery requests are not rejected.
-            instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "ASThemeStudio/${BuildConfig.VERSION_NAME} (Android)")
-            setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
-        }
-        val imageBytes = try {
-            connection.connect()
-            if (connection.responseCode !in 200..299) error("Wallpaper server returned HTTP " + connection.responseCode)
-            val finalUrl = connection.url
-            if (finalUrl.protocol != "https" ||
-                !(finalUrl.host == "images.unsplash.com" || finalUrl.host.endsWith(".unsplash.com"))
-            ) {
-                error("Wallpaper redirect destination is not trusted")
+
+        val cacheFolder = java.io.File(cacheDir, "wallpaper_gallery_cache").apply { mkdirs() }
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(cacheKey.toByteArray(Charsets.UTF_8))
+        val cacheName = digest.joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
+        val diskFile = java.io.File(cacheFolder, "$cacheName.img")
+
+        // Keep previously loaded wallpapers on the phone so they appear immediately next time.
+        var imageBytes: ByteArray? = if (diskFile.isFile && diskFile.length() in 1024..(20L * 1024 * 1024)) {
+            runCatching { diskFile.readBytes() }.getOrNull()
+        } else null
+        if (imageBytes == null) {
+            runCatching { diskFile.delete() }
+            val url = java.net.URL(optimizedUrl)
+            if (url.protocol != "https" || url.host != "images.unsplash.com") {
+                error("Wallpaper source is not trusted")
             }
-            val mimeType = connection.contentType?.substringBefore(";")?.trim()?.lowercase()
-            if (mimeType.isNullOrBlank() || !mimeType.startsWith("image/")) {
-                error("Wallpaper server did not confirm an image response")
+            val connection = (url.openConnection() as java.net.HttpURLConnection).apply {
+                connectTimeout = 15000
+                readTimeout = 22000
+                instanceFollowRedirects = true
+                setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome Mobile Safari/537.36")
+                setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
+                setRequestProperty("Cache-Control", "public, max-age=86400")
             }
-            if (connection.contentLengthLong > 20L * 1024 * 1024) {
-                error("Wallpaper image is too large (maximum 20 MB)")
-            }
-            connection.inputStream.use { input ->
-                val output = java.io.ByteArrayOutputStream()
-                val buffer = ByteArray(8192)
-                var total = 0
-                while (true) {
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    total += count
-                    if (total > 20 * 1024 * 1024) error("Wallpaper image is too large (maximum 20 MB)")
-                    output.write(buffer, 0, count)
+            imageBytes = try {
+                connection.connect()
+                if (connection.responseCode !in 200..299) error("Wallpaper server returned HTTP " + connection.responseCode)
+                val finalUrl = connection.url
+                if (finalUrl.protocol != "https" ||
+                    !(finalUrl.host == "images.unsplash.com" || finalUrl.host.endsWith(".unsplash.com"))
+                ) {
+                    error("Wallpaper redirect destination is not trusted")
                 }
-                output.toByteArray()
+                val mimeType = connection.contentType?.substringBefore(";")?.trim()?.lowercase()
+                if (mimeType.isNullOrBlank() || !mimeType.startsWith("image/")) {
+                    error("Wallpaper server did not confirm an image response")
+                }
+                if (connection.contentLengthLong > 20L * 1024 * 1024) {
+                    error("Wallpaper image is too large (maximum 20 MB)")
+                }
+                connection.inputStream.use { input ->
+                    val output = java.io.ByteArrayOutputStream()
+                    val buffer = ByteArray(8192)
+                    var total = 0
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        if (total > 20 * 1024 * 1024) error("Wallpaper image is too large (maximum 20 MB)")
+                        output.write(buffer, 0, count)
+                    }
+                    output.toByteArray()
+                }
+            } finally {
+                connection.disconnect()
             }
-        } finally {
-            connection.disconnect()
+            // Save the complete original response atomically for the next app launch.
+            runCatching {
+                val tempFile = java.io.File(cacheFolder, "$cacheName.part")
+                tempFile.outputStream().use { it.write(imageBytes!!) }
+                if (!tempFile.renameTo(diskFile)) {
+                    diskFile.outputStream().use { it.write(imageBytes!!) }
+                    tempFile.delete()
+                }
+            }
         }
+
+        val bytes = imageBytes ?: error("Wallpaper image could not be loaded")
         val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        android.graphics.BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size, bounds)
+        android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0 ||
             bounds.outWidth > 12000 || bounds.outHeight > 12000 ||
             bounds.outMimeType?.startsWith("image/") != true
-        ) error("Invalid or unsupported wallpaper image")
+        ) {
+            runCatching { diskFile.delete() }
+            error("Invalid or unsupported wallpaper image")
+        }
         var sampleSize = 1
-        while (bounds.outWidth / (sampleSize * 2) >= maxWidth ||
-            bounds.outHeight / (sampleSize * 2) >= maxHeight
+        while (bounds.outWidth / (sampleSize * 2) >= targetWidth ||
+            bounds.outHeight / (sampleSize * 2) >= targetHeight
         ) sampleSize *= 2
         val options = android.graphics.BitmapFactory.Options().apply { inSampleSize = sampleSize }
-        val bitmap = android.graphics.BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size, options)
+        val bitmap = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
         bitmap?.let { galleryBitmapCache.put(cacheKey, it) }
         return bitmap
+    }
+
+    private fun themeIconSamplesFor(category: String): List<String> = when (category.lowercase()) {
+        "anime" -> listOf("🎀", "🌸", "🦋", "✨")
+        "flowers", "flower", "aesthetic" -> listOf("🌺", "🌷", "🦋", "🌿")
+        "cute" -> listOf("🐱", "💗", "🍓", "⭐")
+        "couple" -> listOf("💕", "💌", "🌹", "💞")
+        "cars", "car" -> listOf("🏎️", "🚘", "🏁", "⚙️")
+        "bikes", "bike" -> listOf("🏍️", "🛞", "🏁", "🔧")
+        "gaming" -> listOf("🎮", "🕹️", "👾", "⚡")
+        "ghost", "dark" -> listOf("👻", "🌙", "🦇", "🕸️")
+        "fantasy" -> listOf("🐉", "✨", "🗡️", "🏰")
+        "nature" -> listOf("🌿", "🌲", "🌻", "🦋")
+        "ocean" -> listOf("🌊", "🐬", "🐚", "⚓")
+        "space" -> listOf("🌙", "🪐", "🚀", "⭐")
+        "animals" -> listOf("🐯", "🐾", "🦁", "🦊")
+        "architecture", "city" -> listOf("🏙️", "🏛️", "🌉", "🏢")
+        "fashion" -> listOf("💎", "👗", "👜", "💄")
+        "sports" -> listOf("⚽", "🏆", "🏀", "🏅")
+        "minimal" -> listOf("◻", "◇", "○", "✦")
+        else -> listOf("☎", "✉", "◎", "⚙")
     }
 
     private fun recommendedIconStyle(item: GalleryWallpaper): String = when (item.category.lowercase()) {
@@ -2010,6 +2067,7 @@ class MainActivity : Activity() {
         val grid = GridLayout(this).apply { columnCount = 2; useDefaultMargins = false; alignmentMode = GridLayout.ALIGN_BOUNDS }
         val scroll = ScrollView(this).apply { isFillViewport = false }
         val pendingWallpaperImages = mutableListOf<Triple<View, ImageView, GalleryWallpaper>>()
+        val imageRetryCounts = java.util.WeakHashMap<ImageView, Int>()
 
         fun loadVisibleWallpaperImages() {
             if (!scroll.isAttachedToWindow || scroll.height <= 0) return
@@ -2022,13 +2080,27 @@ class MainActivity : Activity() {
                         image.tag = "loading"
                         try {
                             galleryExecutor.execute {
-                                val bitmap = runCatching { loadGalleryBitmap(item.imageUrl, 500, 700) }.getOrNull()
+                                val bitmap = runCatching { loadGalleryBitmap(item.imageUrl, 500, 900) }.getOrNull()
                                 runOnUiThread {
                                     if (!isFinishing && !isDestroyed && image.isAttachedToWindow && bitmap != null) {
                                         image.setImageBitmap(bitmap)
                                         image.tag = "loaded"
-                                    } else {
-                                        image.tag = null
+                                        imageRetryCounts.remove(image)
+                                    } else if (image.isAttachedToWindow) {
+                                        val attempts = imageRetryCounts[image] ?: 0
+                                        if (attempts < 2) {
+                                            imageRetryCounts[image] = attempts + 1
+                                            image.tag = "retry_wait"
+                                            image.postDelayed({
+                                                if (image.isAttachedToWindow && image.tag == "retry_wait") {
+                                                    image.tag = null
+                                                    loadVisibleWallpaperImages()
+                                                }
+                                            }, 1200L * (attempts + 1))
+                                        } else {
+                                            image.tag = "failed"
+                                            image.contentDescription = item.title + " image could not load; reopen the gallery to retry"
+                                        }
                                     }
                                     galleryLoadsInFlight.remove(loadKey)
                                 }
@@ -2102,7 +2174,7 @@ class MainActivity : Activity() {
                     "glass" -> Color.rgb(225, 235, 250)
                     else -> Color.WHITE
                 }
-                listOf("☎", "✉", "◎", "⚙").forEach { symbol ->
+                themeIconSamplesFor(item.category).forEach { symbol ->
                     miniIcons.addView(TextView(this).apply {
                         text = symbol
                         textSize = 14f
@@ -2214,7 +2286,8 @@ class MainActivity : Activity() {
         app: ApplicationInfo,
         style: String,
         iconSize: Int,
-        showLabel: Boolean
+        showLabel: Boolean,
+        category: String = prefs.getString("selected_wallpaper_category", "").orEmpty()
     ): View {
         val frameColor = when (style) {
             "soft" -> Color.rgb(104, 43, 75)
@@ -2251,7 +2324,25 @@ class MainActivity : Activity() {
                 packageManager.getApplicationLabel(app).toString()
             }.getOrDefault("App")
         }
-        container.addView(icon, LinearLayout.LayoutParams(dp(iconSize), dp(iconSize)))
+        val iconFrame = android.widget.FrameLayout(this)
+        iconFrame.addView(icon, android.widget.FrameLayout.LayoutParams(-1, -1))
+        val categoryBadge = TextView(this).apply {
+            text = themeCharacterFor(category)
+            textSize = if (iconSize < 42) 7f else 9f
+            gravity = Gravity.CENTER
+            setTextColor(accentColor)
+            background = GradientDrawable().apply {
+                setColor(frameColor)
+                shape = GradientDrawable.OVAL
+                setStroke(dp(1), accentColor)
+            }
+            contentDescription = "Matching $category theme icon badge"
+        }
+        iconFrame.addView(categoryBadge, android.widget.FrameLayout.LayoutParams(
+            dp(if (iconSize < 42) 13 else 17), dp(if (iconSize < 42) 13 else 17),
+            Gravity.TOP or Gravity.END
+        ))
+        container.addView(iconFrame, LinearLayout.LayoutParams(dp(iconSize), dp(iconSize)))
         if (showLabel) {
             container.addView(gap(3))
             container.addView(label(
@@ -2422,7 +2513,7 @@ class MainActivity : Activity() {
             useDefaultMargins = false
         }
         previewApps.forEach { app ->
-            iconGrid.addView(buildThemedPreviewApp(app, selectedStyle, 45, true),
+            iconGrid.addView(buildThemedPreviewApp(app, selectedStyle, 45, true, item.category),
                 GridLayout.LayoutParams().apply {
                     width = 0
                     height = ViewGroup.LayoutParams.WRAP_CONTENT
@@ -2448,7 +2539,7 @@ class MainActivity : Activity() {
             }
         }
         previewApps.take(4).forEach { app ->
-            dock.addView(buildThemedPreviewApp(app, selectedStyle, 39, false),
+            dock.addView(buildThemedPreviewApp(app, selectedStyle, 39, false, item.category),
                 LinearLayout.LayoutParams(0, dp(43), 1f).apply {
                     marginStart = dp(3)
                     marginEnd = dp(3)
