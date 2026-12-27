@@ -518,8 +518,15 @@ class MainActivity : Activity() {
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
             setShadowLayer(dp(3).toFloat(), 0f, dp(2).toFloat(), Color.BLACK)
         })
-        content.addView(label(java.text.SimpleDateFormat("EEEE, d MMMM", java.util.Locale.getDefault()).format(java.util.Date()),
-            13f, Color.WHITE, true).apply { gravity = Gravity.CENTER })
+        content.addView(TextClock(this).apply {
+            format12Hour = "EEEE, d MMMM"
+            format24Hour = "EEEE, d MMMM"
+            textSize = 13f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            typeface = selectedTypeface(Typeface.BOLD)
+            contentDescription = "Current date"
+        })
         content.addView(View(this), LinearLayout.LayoutParams(1, dp(24)))
 
         val search = TextView(this).apply {
