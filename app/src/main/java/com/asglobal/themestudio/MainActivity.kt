@@ -785,7 +785,7 @@ class MainActivity : Activity() {
         content.addView(wallpaperCard)
 
         content.addView(label(
-            "Note: Android may require a compatible launcher to change app icons across the phone. AS Theme Studio previews and saves the matching icon style.",
+            "To see these matching app icons whenever you press Home, set AS Theme Studio as your phone Home app. Other launchers keep their own icon designs.",
             11f, Color.LTGRAY
         ))
         content.addView(gap(10))
