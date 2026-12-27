@@ -464,7 +464,29 @@ class MainActivity : Activity() {
 
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(18), dp(18), dp(14))
+            val horizontal = dp(18)
+            val top = dp(18)
+            val bottom = dp(14)
+            setPadding(horizontal, top, horizontal, bottom)
+            // Keep launcher controls clear of status/navigation bars and display cutouts
+            // while allowing the wallpaper image itself to remain edge-to-edge.
+            setOnApplyWindowInsetsListener { view, insets ->
+                val safeInsets = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    insets.getInsets(
+                        android.view.WindowInsets.Type.systemBars() or
+                            android.view.WindowInsets.Type.displayCutout()
+                    )
+                } else {
+                    null
+                }
+                view.setPadding(
+                    horizontal + (safeInsets?.left ?: insets.systemWindowInsetLeft),
+                    top + (safeInsets?.top ?: insets.systemWindowInsetTop),
+                    horizontal + (safeInsets?.right ?: insets.systemWindowInsetRight),
+                    bottom + (safeInsets?.bottom ?: insets.systemWindowInsetBottom)
+                )
+                insets
+            }
         }
         val top = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
