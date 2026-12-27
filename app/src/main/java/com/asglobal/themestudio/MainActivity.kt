@@ -510,7 +510,7 @@ class MainActivity : Activity() {
                 setStroke(dp(1), Color.argb(130, 255, 255, 255))
             }
         }
-        bottom.addView(label("Swipe up or tap Search to find all apps", 11f, Color.WHITE).apply {
+        bottom.addView(label("Tap Search to find all installed apps", 11f, Color.WHITE).apply {
             gravity = Gravity.CENTER
         })
         content.addView(bottom)
