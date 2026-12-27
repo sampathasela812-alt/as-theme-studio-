@@ -1887,7 +1887,7 @@ class MainActivity : Activity() {
         }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)))
         root.addView(gap(10))
-        val categories = listOf("All", "Favorites", "Anime", "Aesthetic", "Flowers", "Cute", "Couple", "Cars", "Bikes", "Gaming", "Joker", "Ghost", "Dark", "Fantasy", "Neon", "3D", "Luxury", "Nature", "Ocean", "Space", "Animals", "Architecture", "Fashion", "Sports", "Minimal", "Alone")
+        val categories = listOf("All", "Favorites", "Anime", "Flowers", "Cute", "Couple", "Cars", "Bikes", "Gaming", "Ghost", "Dark", "Fantasy", "Nature", "Ocean", "Space", "Animals", "Architecture", "Fashion", "Sports", "Minimal", "Alone", "City", "Abstract")
         var selectedCategory = initialCategory?.takeIf { it in categories } ?: "All"
         var searchText = ""
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
