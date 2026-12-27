@@ -2407,19 +2407,34 @@ class MainActivity : Activity() {
         showLabel: Boolean,
         category: String = prefs.getString("selected_wallpaper_category", "").orEmpty()
     ): View {
-        val frameColor = when (style) {
-            "soft" -> Color.rgb(104, 43, 75)
-            "neon" -> Color.rgb(10, 47, 76)
-            "gold" -> Color.rgb(59, 45, 24)
-            "glass" -> Color.rgb(65, 83, 110)
-            else -> Color.rgb(47, 58, 76)
+        val frameColor = when (category.lowercase()) {
+            "joker", "cards", "dark academia" -> Color.rgb(35, 23, 38)
+            "cyberpunk", "glitch" -> Color.rgb(8, 24, 48)
+            "y2k", "celestial", "cool blue" -> Color.rgb(24, 38, 70)
+            "vamp romantic" -> Color.rgb(48, 12, 28)
+            "gummy" -> Color.rgb(64, 22, 70)
+            else -> when (style) {
+                "soft" -> Color.rgb(104, 43, 75)
+                "neon" -> Color.rgb(10, 47, 76)
+                "gold" -> Color.rgb(59, 45, 24)
+                "glass" -> Color.rgb(65, 83, 110)
+                else -> Color.rgb(47, 58, 76)
+            }
         }
-        val accentColor = when (style) {
-            "soft" -> Color.rgb(255, 169, 207)
-            "neon" -> Color.rgb(75, 210, 250)
-            "gold" -> Color.rgb(238, 197, 110)
-            "glass" -> Color.WHITE
-            else -> Color.rgb(225, 235, 250)
+        val accentColor = when (category.lowercase()) {
+            "joker", "cards", "dark academia" -> Color.rgb(242, 193, 91)
+            "cyberpunk", "glitch" -> Color.rgb(50, 225, 255)
+            "y2k" -> Color.rgb(110, 245, 235)
+            "vamp romantic" -> Color.rgb(220, 75, 115)
+            "celestial", "cool blue" -> Color.rgb(170, 205, 255)
+            "gummy" -> Color.rgb(255, 155, 220)
+            else -> when (style) {
+                "soft" -> Color.rgb(255, 169, 207)
+                "neon" -> Color.rgb(75, 210, 250)
+                "gold" -> Color.rgb(238, 197, 110)
+                "glass" -> Color.WHITE
+                else -> Color.rgb(225, 235, 250)
+            }
         }
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -2491,7 +2506,15 @@ class MainActivity : Activity() {
         "fashion" -> "💎"
         "minimal" -> "✦"
         "alone" -> "🌙"
-        "joker" -> "🃏"
+        "joker", "cards" -> "🃏"
+        "cyberpunk", "glitch" -> "⚡"
+        "y2k" -> "💿"
+        "dark academia" -> "📚"
+        "vamp romantic" -> "🥀"
+        "celestial" -> "🪐"
+        "gummy" -> "🍬"
+        "cool blue" -> "❄️"
+        "surreal" -> "🔮"
         "neon" -> "💫"
         "3d" -> "🔮"
         else -> "✦"
@@ -4979,11 +5002,13 @@ class MainActivity : Activity() {
     private fun activeWallpaperAccent(): Int = when (
         prefs.getString("selected_wallpaper_category", "").orEmpty().lowercase()
     ) {
-        "anime", "flowers", "flower", "cute", "aesthetic", "couple" -> Color.rgb(255, 125, 195)
-        "cars", "car", "bikes", "bike", "gaming", "ocean" -> Color.rgb(80, 205, 245)
+        "anime", "flowers", "flower", "cute", "aesthetic", "couple", "gummy" -> Color.rgb(255, 125, 195)
+        "cars", "car", "bikes", "bike", "gaming", "ocean", "cyberpunk", "cool blue" -> Color.rgb(80, 205, 245)
         "nature", "animals" -> Color.rgb(132, 214, 140)
-        "ghost", "dark", "space", "fantasy" -> Color.rgb(160, 145, 255)
-        "architecture", "city", "luxury", "fashion" -> Color.rgb(232, 190, 91)
+        "ghost", "dark", "space", "fantasy", "celestial", "surreal" -> Color.rgb(160, 145, 255)
+        "architecture", "city", "luxury", "fashion", "joker", "cards", "dark academia" -> Color.rgb(232, 190, 91)
+        "vamp romantic" -> Color.rgb(190, 55, 95)
+        "y2k", "glitch" -> Color.rgb(90, 235, 230)
         "sports" -> Color.rgb(255, 152, 92)
         else -> theme.accent
     }
