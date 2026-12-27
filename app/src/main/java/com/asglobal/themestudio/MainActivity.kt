@@ -2164,6 +2164,10 @@ class MainActivity : Activity() {
                     if ((wallpaperFlags and WallpaperManager.FLAG_SYSTEM) != 0) {
                         wallpaperUri = uri
                         prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
+                    }
+                    if ((wallpaperFlags and WallpaperManager.FLAG_SYSTEM) != 0 ||
+                        themePreset != null || iconStyle != null
+                    ) {
                         showHome()
                     }
                     val targetName = when (wallpaperFlags) {
