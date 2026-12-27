@@ -1491,6 +1491,12 @@ class MainActivity : Activity() {
             .setPositiveButton("Apply theme", null)
             .create()
         dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                val saved = prefs.getStringSet("saved_theme_packs", emptySet())?.toMutableSet() ?: mutableSetOf()
+                saved.add(item.title)
+                prefs.edit().putStringSet("saved_theme_packs", saved).apply()
+                Toast.makeText(this, "Theme Pack saved: " + item.title, Toast.LENGTH_SHORT).show()
+            }
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 dialog.dismiss()
                 val matchingWallpaper = galleryWallpapers.firstOrNull { it.title == item.wallpaperTitle }
@@ -1992,7 +1998,7 @@ class MainActivity : Activity() {
         }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)))
         root.addView(gap(10))
-        val categories = listOf("All", "Favorites", "Anime", "Flowers", "Cute", "Couple", "Cars", "Bikes", "Gaming", "Ghost", "Dark", "Fantasy", "Nature", "Ocean", "Space", "Animals", "Architecture", "Fashion", "Sports", "Minimal", "Alone", "City", "Abstract")
+        val categories = listOf("All", "Saved Packs", "Favorites", "Anime", "Flowers", "Cute", "Couple", "Cars", "Bikes", "Gaming", "Ghost", "Dark", "Fantasy", "Nature", "Ocean", "Space", "Animals", "Architecture", "Fashion", "Sports", "Minimal", "Alone", "City", "Abstract")
         var selectedCategory = initialCategory?.takeIf { it in categories } ?: "All"
         var searchText = ""
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -2037,14 +2043,16 @@ class MainActivity : Activity() {
             grid.removeAllViews()
             pendingWallpaperImages.clear()
             val favorites = prefs.getStringSet("wallpaper_favorites", emptySet())?.toSet() ?: emptySet()
+            val savedPacks = prefs.getStringSet("saved_theme_packs", emptySet())?.toSet() ?: emptySet()
             val filtered = galleryWallpapers.filter { item ->
                 (selectedCategory == "All" ||
+                    (selectedCategory == "Saved Packs" && savedPacks.contains(item.title)) ||
                     (selectedCategory == "Favorites" && favorites.contains(item.title)) ||
                     item.category == selectedCategory) &&
                     (searchText.isBlank() || item.title.contains(searchText, true) || item.category.contains(searchText, true))
             }
             if (filtered.isEmpty()) {
-                grid.addView(label(if (selectedCategory == "Favorites") "No saved wallpapers yet" else "No wallpapers found", 13f, Color.LTGRAY).apply {
+                grid.addView(label(if (selectedCategory == "Saved Packs") "No saved theme packs yet" else if (selectedCategory == "Favorites") "No saved wallpapers yet" else "No wallpapers found", 13f, Color.LTGRAY).apply {
                     gravity = Gravity.CENTER; setPadding(dp(16), dp(28), dp(16), dp(28))
                 }, GridLayout.LayoutParams().apply { width = ViewGroup.LayoutParams.MATCH_PARENT; height = -2; columnSpec = GridLayout.spec(0, 2) })
                 return
@@ -2429,8 +2437,9 @@ class MainActivity : Activity() {
         val dialog = AlertDialog.Builder(this)
             .setTitle("Preview your complete home screen")
             .setView(ScrollView(this).apply { addView(previewRoot) })
+            .setNeutralButton("Save Theme Pack", null)
             .setNegativeButton("Back", null)
-            .setPositiveButton("Apply this look", null)
+            .setPositiveButton("Apply complete pack", null)
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
