@@ -2186,11 +2186,15 @@ class MainActivity : Activity() {
                 }
                 try {
                     connection.connect()
+                    if (connection.responseCode !in 200..299) error("Wallpaper download failed (HTTP " + connection.responseCode + ")")
                     val finalUrl = connection.url
                     if (finalUrl.protocol != "https" || !(finalUrl.host == "images.unsplash.com" || finalUrl.host.endsWith(".unsplash.com"))) {
                         error("Wallpaper redirect destination is not trusted")
                     }
-                    if (connection.responseCode !in 200..299) error("Wallpaper download failed (HTTP " + connection.responseCode + ")")
+                    val mimeType = connection.contentType?.substringBefore(";")?.trim()?.lowercase()
+                    if (mimeType != null && !mimeType.startsWith("image/")) {
+                        error("Wallpaper server did not return an image")
+                    }
                     val declaredLength = connection.contentLengthLong
                     if (declaredLength > 20L * 1024 * 1024) error("Wallpaper image is too large (maximum 20 MB)")
                     connection.inputStream.use { input ->
