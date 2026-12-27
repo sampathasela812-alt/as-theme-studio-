@@ -2170,6 +2170,60 @@ class MainActivity : Activity() {
         }.start()
     }
 
+    private fun applyLocalWallpaperToBothScreens(uri: Uri) {
+        val flags = WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
+        val progress = android.app.ProgressDialog(this).apply {
+            setMessage("Wallpaper එක Home සහ Lock Screens දෙකටම යොදමින්…")
+            setCancelable(false)
+            setProgressStyle(android.app.ProgressDialog.STYLE_SPINNER)
+            show()
+        }
+        Thread {
+            val applied = runCatching {
+                contentResolver.openInputStream(uri)?.use { input ->
+                    WallpaperManager.getInstance(this).setStream(input, null, true, flags)
+                } ?: error("Selected image could not be opened")
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) {
+                    progress.dismiss()
+                    return@runOnUiThread
+                }
+                progress.dismiss()
+                applied.onSuccess {
+                    wallpaperUri?.takeIf { it != uri }?.let { previousUri ->
+                        runCatching {
+                            contentResolver.releasePersistableUriPermission(
+                                previousUri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            )
+                        }
+                    }
+                    wallpaperUri = uri
+                    prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
+                    showHome()
+                    Toast.makeText(
+                        this,
+                        "Wallpaper and matching icon style applied to Home and Lock screens",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }.onFailure { error ->
+                    if (uri != wallpaperUri) {
+                        runCatching {
+                            contentResolver.releasePersistableUriPermission(
+                                uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            )
+                        }
+                    }
+                    Toast.makeText(
+                        this,
+                        "Could not apply wallpaper: " + (error.message ?: "Android rejected the image"),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }.start()
+    }
+
     private fun chooseWallpaper() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
@@ -2253,71 +2307,7 @@ class MainActivity : Activity() {
                                 .putString("icon_shape", "rounded").apply()
                             loadedIconPackPackage = null
                             iconPackMap = emptyMap()
-                            showWallpaperTargetDialog(
-                                onCancelled = {
-                                    if (uri != wallpaperUri) {
-                                        runCatching {
-                                            contentResolver.releasePersistableUriPermission(
-                                                uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
-                                            )
-                                        }
-                                    }
-                                }
-                            ) { wallpaperFlags ->
-                            val progress = android.app.ProgressDialog(this).apply {
-                                setMessage("Wallpaper එක සකස් කරමින්…")
-                                setCancelable(false)
-                                setProgressStyle(android.app.ProgressDialog.STYLE_SPINNER)
-                                show()
-                            }
-                            Thread {
-                                val applied = runCatching {
-                                    contentResolver.openInputStream(uri)?.use { input ->
-                                        WallpaperManager.getInstance(this).setStream(input, null, true, wallpaperFlags)
-                                    } ?: error("Selected image could not be opened")
-                                }
-                                runOnUiThread {
-                                    if (isFinishing || isDestroyed) {
-                                        progress.dismiss()
-                                        return@runOnUiThread
-                                    }
-                                    progress.dismiss()
-                                    applied.onSuccess {
-                                        if ((wallpaperFlags and WallpaperManager.FLAG_SYSTEM) != 0) {
-                                            wallpaperUri?.takeIf { it != uri }?.let { previousUri ->
-                                                runCatching { contentResolver.releasePersistableUriPermission(previousUri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-                                            }
-                                            wallpaperUri = uri
-                                            prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
-                                            showHome()
-                                        } else if (uri != wallpaperUri) {
-                                            // A lock-screen-only image is applied by Android and is not
-                                            // retained by this launcher, so release its temporary grant.
-                                            runCatching {
-                                                contentResolver.releasePersistableUriPermission(
-                                                    uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
-                                                )
-                                            }
-                                        }
-                                        val targetName = when (wallpaperFlags) {
-                                            WallpaperManager.FLAG_SYSTEM -> "Home screen"
-                                            WallpaperManager.FLAG_LOCK -> "Lock screen"
-                                            else -> "Home and Lock screens"
-                                        }
-                                        Toast.makeText(this, "$targetName wallpaper applied", Toast.LENGTH_LONG).show()
-                                    }.onFailure { error ->
-                                        if (uri != wallpaperUri) {
-                                            runCatching {
-                                                contentResolver.releasePersistableUriPermission(
-                                                    uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
-                                                )
-                                            }
-                                        }
-                                        Toast.makeText(this, "Could not apply wallpaper: " + (error.message ?: "Android rejected the image"), Toast.LENGTH_LONG).show()
-                                    }
-                                }
-                            }.start()
-                        }
+                            applyLocalWallpaperToBothScreens(uri)
                         }
                     } else {
                         runCatching { contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
