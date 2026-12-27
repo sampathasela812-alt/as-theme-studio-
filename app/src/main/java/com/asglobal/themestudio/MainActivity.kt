@@ -820,7 +820,7 @@ class MainActivity : Activity() {
             Triple("Fantastic Design", "Blue glow • Butterflies • Galaxy", "Ocean Aurora Dream"),
             Triple("Cool Vibes Themes", "Fire • Dark • Neon • Bold", "Crimson Dragon Anime"),
             Triple("Customized For You", "Anime • Couple • Aesthetic", "Kawaii Lavender Kitty"),
-            Triple("Trendy 4K Themes", "Luxury • Cars • Nature • More", "Golden Royal Luxe")
+            Triple("Trendy Smart Themes", "Luxury • Cars • Nature • More", "Golden Royal Luxe")
         )
         collections.forEachIndexed { index, collection ->
             val themeItem = themes.firstOrNull { it.name == collection.third }
@@ -1420,33 +1420,36 @@ class MainActivity : Activity() {
 
     private fun themePackCategory(item: Theme): String {
         val declared = item.category.trim()
-        return when (declared) {
-            "Car", "Cars" -> "Cars"
-            "Flower", "Flowers" -> "Flowers"
-            "Ocean" -> "Ocean"
-            "Aesthetic", "Anime", "Cute", "Ghost", "Nature", "Luxury" -> declared
-            else -> {
-                val value = (item.name + " " + item.wallpaperTitle).lowercase()
-                when {
-                    "anime" in value -> "Anime"
-                    "ghost" in value || "phantom" in value -> "Ghost"
-                    "flower" in value || "blossom" in value || "sakura" in value -> "Flowers"
-                    "car" in value || "ride" in value -> "Cars"
-                    "ocean" in value || "sea" in value -> "Ocean"
-                    "forest" in value || "nature" in value || "green" in value -> "Nature"
-                    "gold" in value || "royal" in value || "luxury" in value -> "Luxury"
-                    "cute" in value || "kitty" in value || "cloud" in value -> "Cute"
-                    else -> "Aesthetic"
-                }
-            }
+        val value = (item.name + " " + item.wallpaperTitle + " " + declared).lowercase()
+        return when {
+            declared.equals("Car", true) || declared.equals("Cars", true) -> "Cars"
+            declared.equals("Bike", true) || declared.equals("Bikes", true) -> "Bikes"
+            declared.equals("Flower", true) || declared.equals("Flowers", true) -> "Flowers"
+            declared.equals("Ocean", true) -> "Ocean"
+            declared.equals("Alone", true) || "solo " in value -> "Alone"
+            declared.equals("Couple", true) || "couple" in value -> "Couple"
+            declared.equals("Minimal", true) || "minimal" in value -> "Minimal"
+            "gaming" in value || "circuit" in value -> "Gaming"
+            "space" in value || "cosmic" in value -> "Space"
+            declared in listOf("Aesthetic", "Anime", "Cute", "Ghost", "Nature", "Luxury") -> declared
+            "anime" in value -> "Anime"
+            "ghost" in value || "phantom" in value -> "Ghost"
+            "flower" in value || "blossom" in value || "sakura" in value -> "Flowers"
+            "car" in value || "ride" in value -> "Cars"
+            "bike" in value || "motorcycle" in value -> "Bikes"
+            "ocean" in value || "sea" in value -> "Ocean"
+            "forest" in value || "nature" in value || "green" in value -> "Nature"
+            "gold" in value || "royal" in value || "luxury" in value -> "Luxury"
+            "cute" in value || "kitty" in value || "cloud" in value -> "Cute"
+            else -> "Aesthetic"
         }
     }
 
     private fun showThemes() {
         val root = pageRoot()
-        root.addView(header("Professional 4K Themes"))
+        root.addView(header("Professional Theme Packs"))
         root.addView(gap(6))
-        root.addView(label("Complete Smart 4K theme packs: ultra-high-resolution wallpaper, coordinated icons and a polished home-screen look.", 13f, Color.LTGRAY))
+        root.addView(label("Complete theme packs with coordinated wallpaper, matching icons and a polished home-screen look.", 13f, Color.LTGRAY))
         root.addView(gap(12))
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -1457,9 +1460,9 @@ class MainActivity : Activity() {
                 setStroke(dp(1), Color.rgb(232, 190, 91))
             }
         }
-        hero.addView(label("✦  PROFESSIONAL SMART 4K COLLECTION", 11f, Color.rgb(232, 190, 91), true))
+        hero.addView(label("✦  PROFESSIONAL SMART THEME COLLECTION", 11f, Color.rgb(232, 190, 91), true))
         hero.addView(gap(6))
-        hero.addView(label("Complete 4K Smart Themes", 21f, Color.WHITE, true))
+        hero.addView(label("Complete Smart Theme Packs", 21f, Color.WHITE, true))
         hero.addView(label("One coordinated look for your home screen.", 12f, Color.rgb(220, 230, 245)))
         root.addView(hero)
         root.addView(gap(12))
@@ -1475,7 +1478,7 @@ class MainActivity : Activity() {
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)))
         root.addView(gap(10))
 
-        val categories = listOf("All", "Girls", "Boys", "Couple", "Anime", "Cute", "Cars", "Bikes", "Flowers", "Nature", "Gaming", "Luxury", "Aesthetic", "Ghost", "Alone", "Ocean", "Space")
+        val categories = listOf("All") + themes.map { themePackCategory(it) }.distinct().sorted()
         var selectedCategory = "All"
         var searchText = ""
         val categoryRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -1539,7 +1542,7 @@ class MainActivity : Activity() {
             val filtered = themes.filter { item ->
                 val category = themePackCategory(item)
                 (selectedCategory == "All" || category == selectedCategory) &&
-                    (searchText.isBlank() || item.name.contains(searchText, true) || category.contains(searchText, true))
+                    (searchText.isBlank() || item.name.contains(searchText, true) || item.wallpaperTitle.contains(searchText, true) || category.contains(searchText, true))
             }
             if (filtered.isEmpty()) {
                 list.addView(label("No theme packs found. Try another category.", 13f, Color.LTGRAY).apply {
