@@ -1297,7 +1297,7 @@ class MainActivity : Activity() {
         val root = pageRoot()
         root.addView(header("Theme Packs"))
         root.addView(gap(6))
-        root.addView(label("Complete themes with matching wallpapers, app icons, widgets and lock-screen style.", 13f, Color.LTGRAY))
+        root.addView(label("Choose a wallpaper with matching app-icon colours and a coordinated home-screen look.", 13f, Color.LTGRAY))
         root.addView(gap(12))
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -1310,8 +1310,8 @@ class MainActivity : Activity() {
         }
         hero.addView(label("✦  ALL-IN-ONE THEME PACKS", 11f, Color.rgb(232, 190, 91), true))
         hero.addView(gap(6))
-        hero.addView(label("Wallpapers + Icons + Widgets", 21f, Color.WHITE, true))
-        hero.addView(label("One coordinated look for your whole phone.", 12f, Color.rgb(220, 230, 245)))
+        hero.addView(label("Wallpapers + Matching App Icons", 21f, Color.WHITE, true))
+        hero.addView(label("One coordinated look for your home screen.", 12f, Color.rgb(220, 230, 245)))
         root.addView(hero)
         root.addView(gap(12))
 
@@ -1469,7 +1469,7 @@ class MainActivity : Activity() {
                     }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginEnd = dp(5) })
                 }
                 card.addView(iconStrip)
-                card.addView(label("Icons  •  Widgets  •  Lock screen", 9f, Color.rgb(208, 193, 219)))
+                card.addView(label("Wallpaper  •  App icons  •  Colours", 9f, Color.rgb(208, 193, 219)))
                 list.addView(card, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                     setMargins(dp(4), dp(4), dp(4), dp(8))
                 })
