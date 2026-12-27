@@ -2289,11 +2289,13 @@ class MainActivity : Activity() {
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 dialog.dismiss()
-                applyGalleryWallpaper(
-                    item,
-                    WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK,
-                    iconStyle = selectedStyle
-                )
+                showWallpaperTargetDialog { wallpaperFlags ->
+                    applyGalleryWallpaper(
+                        item,
+                        wallpaperFlags,
+                        iconStyle = selectedStyle
+                    )
+                }
             }
         }
         dialog.show()
@@ -2359,7 +2361,7 @@ class MainActivity : Activity() {
                     connectTimeout = 12000
                     readTimeout = 18000
                     instanceFollowRedirects = true
-                    setRequestProperty("User-Agent", "ASThemeStudio/1.8 (Android)")
+                    setRequestProperty("User-Agent", "ASThemeStudio/${BuildConfig.VERSION_NAME} (Android)")
                     setRequestProperty("Accept", "image/*")
                 }
                 try {
