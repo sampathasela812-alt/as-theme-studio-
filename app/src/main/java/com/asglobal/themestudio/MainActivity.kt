@@ -6,6 +6,7 @@ import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.IntentFilter
 import android.content.ClipData
 import android.content.pm.ApplicationInfo
@@ -176,6 +177,12 @@ class MainActivity : Activity() {
     private var wallpaperUri: Uri? = null
     private var openedAsHome = false
     private val prefs by lazy { getSharedPreferences("theme_studio", MODE_PRIVATE) }
+    private val backupPrefs by lazy { getSharedPreferences("as_theme_studio_backup", MODE_PRIVATE) }
+    private var backupPreferenceListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+    private val backupablePreferenceKeys = setOf(
+        "theme", "has_custom_accent", "custom_accent",
+        "icon_style", "icon_shape", "wallpaper_favorites", "selected_icon_pack"
+    )
     private val widgetHostId = 8246
     private lateinit var appWidgetHost: AppWidgetHost
     private lateinit var widgetContainer: LinearLayout
@@ -199,12 +206,55 @@ class MainActivity : Activity() {
     private var loadedIconPackPackage: String? = null
     private var iconPackMap: Map<String, String> = emptyMap()
 
+    private fun restoreAndSyncBackupPreferences() {
+        // Keep only small, reusable theme choices in Android Auto Backup.
+        // Wallpaper files remain managed by Android's WallpaperManager; document URIs
+        // and widget host IDs are deliberately excluded because they are device-local.
+        val restoreEditor = prefs.edit()
+        backupablePreferenceKeys.forEach { key ->
+            if (!prefs.contains(key) && backupPrefs.contains(key)) {
+                when (val value = backupPrefs.all[key]) {
+                    is String -> restoreEditor.putString(key, value)
+                    is Int -> restoreEditor.putInt(key, value)
+                    is Long -> restoreEditor.putLong(key, value)
+                    is Float -> restoreEditor.putFloat(key, value)
+                    is Boolean -> restoreEditor.putBoolean(key, value)
+                    is Set<*> -> restoreEditor.putStringSet(key, value.filterIsInstance<String>().toSet())
+                }
+            }
+        }
+        restoreEditor.apply()
+
+        fun mirrorPreference(key: String) {
+            if (key !in backupablePreferenceKeys) return
+            val editor = backupPrefs.edit()
+            when (val value = prefs.all[key]) {
+                is String -> editor.putString(key, value)
+                is Int -> editor.putInt(key, value)
+                is Long -> editor.putLong(key, value)
+                is Float -> editor.putFloat(key, value)
+                is Boolean -> editor.putBoolean(key, value)
+                is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+                null -> editor.remove(key)
+            }
+            editor.apply()
+        }
+
+        backupablePreferenceKeys.forEach(::mirrorPreference)
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key != null) mirrorPreference(key)
+        }
+        backupPreferenceListener = listener
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Keep in-progress widget picker/binding/configuration IDs if Android recreates
         // this Activity while an external widget screen is in the foreground.
         pendingWidgetId = savedInstanceState?.getInt("pending_widget_id", -1) ?: -1
         activeWidgetId = savedInstanceState?.getInt("active_widget_id", -1) ?: -1
+        restoreAndSyncBackupPreferences()
         val savedTheme = prefs.getString("theme", themes[0].name)
         theme = themes.firstOrNull { it.name == savedTheme } ?: themes[0]
         if (prefs.getBoolean("has_custom_accent", false)) {
@@ -273,6 +323,8 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        backupPreferenceListener?.let { prefs.unregisterOnSharedPreferenceChangeListener(it) }
+        backupPreferenceListener = null
         galleryExecutor.shutdownNow()
         super.onDestroy()
     }
