@@ -1047,7 +1047,11 @@ class MainActivity : Activity() {
         }
         val style = prefs.getString("status_panel_style", "glass")
         val characterStyle = prefs.getString("status_character_style", "owl")
-        val panelColor = when (style) {
+        val selectedWallpaperCategory = prefs.getString("selected_wallpaper_category", "").orEmpty()
+        val wallpaperAccent = activeWallpaperAccent()
+        val panelColor = if (selectedWallpaperCategory.isNotBlank()) {
+            Color.argb(205, Color.red(theme.panel), Color.green(theme.panel), Color.blue(theme.panel))
+        } else when (style) {
             "pink" -> Color.rgb(75, 42, 61)
             "lavender" -> Color.rgb(54, 45, 78)
             "minimal" -> Color.TRANSPARENT
@@ -1055,7 +1059,6 @@ class MainActivity : Activity() {
         }
         // The selected wallpaper supplies the decorative mascot beside the battery
         // readout; it never replaces or overlays Android's actual system status icon.
-        val selectedWallpaperCategory = prefs.getString("selected_wallpaper_category", "").orEmpty()
         val batteryCharacter = if (selectedWallpaperCategory.isNotBlank()) {
             themeCharacterFor(selectedWallpaperCategory)
         } else when (characterStyle) {
@@ -1085,14 +1088,14 @@ class MainActivity : Activity() {
                 startThemeCharacterAnimation(batteryFace, selectedWallpaperCategory)
             }
             val batteryText = label(if (percent >= 0) "$percent%" else "Battery", 13f,
-                if (percent in 0..20) Color.rgb(255, 125, 125) else theme.accent, true)
+                if (percent in 0..20) Color.rgb(255, 125, 125) else wallpaperAccent, true)
             batteryGroup.addView(batteryText)
             addView(batteryGroup, LinearLayout.LayoutParams(0, -2, 1f))
             val networkGroup = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
             }
-            val networkFace = label(networkCharacter, 22f, Color.WHITE, true)
+            val networkFace = label(networkCharacter, 22f, wallpaperAccent, true)
             networkFace.contentDescription = "Network connection character"
             networkGroup.addView(networkFace)
             networkGroup.addView(label(" $connection", 11f, Color.WHITE, true))
@@ -2845,6 +2848,36 @@ class MainActivity : Activity() {
         iconPackMap = emptyMap()
     }
 
+    private fun createScreenFittedWallpaperBitmap(
+        source: android.graphics.Bitmap,
+        width: Int,
+        height: Int,
+        category: String
+    ): android.graphics.Bitmap {
+        val output = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(output)
+        val accent = when (category.lowercase()) {
+            "joker", "cards", "dark academia" -> Color.rgb(48, 23, 58)
+            "cyberpunk", "glitch", "cool blue" -> Color.rgb(5, 25, 48)
+            "vamp romantic" -> Color.rgb(42, 8, 23)
+            "gummy", "anime", "flowers", "cute" -> Color.rgb(55, 15, 55)
+            "nature", "animals" -> Color.rgb(10, 43, 35)
+            else -> Color.rgb(14, 18, 48)
+        }
+        canvas.drawColor(accent)
+        // Fit the complete 9:16 artwork inside the actual screen bounds.
+        // Any aspect-ratio difference is filled with a coordinated background,
+        // never by cutting off the subject at the left/right or top/bottom edges.
+        val scale = minOf(width.toFloat() / source.width, height.toFloat() / source.height)
+        val drawWidth = source.width * scale
+        val drawHeight = source.height * scale
+        val left = (width - drawWidth) / 2f
+        val top = (height - drawHeight) / 2f
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG)
+        canvas.drawBitmap(source, null, android.graphics.RectF(left, top, left + drawWidth, top + drawHeight), paint)
+        return output
+    }
+
     private fun createLockScreenPackBitmap(source: android.graphics.Bitmap, category: String): android.graphics.Bitmap {
         val result = source.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
             ?: error("Could not prepare lock-screen theme image")
@@ -2968,22 +3001,10 @@ class MainActivity : Activity() {
                 val decodeOptions = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
                 val sourceBitmap = android.graphics.BitmapFactory.decodeFile(tempFile.absolutePath, decodeOptions)
                     ?: error("Wallpaper image could not be decoded")
-                val scale = maxOf(
-                    screenWidth.toFloat() / sourceBitmap.width,
-                    screenHeight.toFloat() / sourceBitmap.height
+                val screenBitmap = createScreenFittedWallpaperBitmap(
+                    sourceBitmap, screenWidth, screenHeight, item.category
                 )
-                val scaledWidth = (sourceBitmap.width * scale).toInt().coerceAtLeast(screenWidth)
-                val scaledHeight = (sourceBitmap.height * scale).toInt().coerceAtLeast(screenHeight)
-                val scaledBitmap = android.graphics.Bitmap.createScaledBitmap(
-                    sourceBitmap, scaledWidth, scaledHeight, true
-                )
-                val left = ((scaledWidth - screenWidth) / 2).coerceAtLeast(0)
-                val top = ((scaledHeight - screenHeight) / 2).coerceAtLeast(0)
-                val screenBitmap = android.graphics.Bitmap.createBitmap(
-                    scaledBitmap, left, top, screenWidth, screenHeight
-                )
-                if (screenBitmap !== scaledBitmap) scaledBitmap.recycle()
-                if (sourceBitmap !== screenBitmap && sourceBitmap !== scaledBitmap) sourceBitmap.recycle()
+                sourceBitmap.recycle()
                 val wallpaperManager = WallpaperManager.getInstance(this)
                 runCatching { wallpaperManager.setWallpaperOffsetSteps(1f, 1f) }
                 val applyingBoth = (wallpaperFlags and WallpaperManager.FLAG_SYSTEM) != 0 &&
