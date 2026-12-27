@@ -461,16 +461,23 @@ class MainActivity : Activity() {
             }
         val frame = android.widget.FrameLayout(this)
         val wallpaper = ImageView(this).apply {
-            // Use the saved Home pack image as a stable fallback if the system
-            // wallpaper drawable is temporarily unavailable during launcher start.
+            // Prefer the exact image saved by AS Theme Studio. Android can return a
+            // non-null default/system drawable while its wallpaper service is still
+            // catching up, so a null-only fallback can otherwise show the wrong pack.
             scaleType = ImageView.ScaleType.CENTER_CROP
             contentDescription = "Current phone wallpaper"
-            val systemWallpaper = runCatching { WallpaperManager.getInstance(this@MainActivity).drawable }.getOrNull()
             val savedHomeUri = prefs.getString("home_wallpaper_uri", null)?.let { runCatching { Uri.parse(it) }.getOrNull() }
             val savedHomeDrawable = savedHomeUri?.let { uri ->
-                runCatching { contentResolver.openInputStream(uri)?.use { stream -> Drawable.createFromStream(stream, null) } }.getOrNull()
+                runCatching {
+                    contentResolver.openInputStream(uri)?.use { stream ->
+                        Drawable.createFromStream(stream, null)
+                    }
+                }.getOrNull()
             }
-            setImageDrawable(systemWallpaper ?: savedHomeDrawable)
+            val systemWallpaper = runCatching {
+                WallpaperManager.getInstance(this@MainActivity).drawable
+            }.getOrNull()
+            setImageDrawable(savedHomeDrawable ?: systemWallpaper)
         }
         frame.addView(wallpaper, android.widget.FrameLayout.LayoutParams(-1, -1))
         val scrim = View(this).apply {
