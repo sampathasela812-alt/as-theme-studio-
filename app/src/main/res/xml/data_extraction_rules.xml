@@ -2,8 +2,10 @@
 <data-extraction-rules>
     <cloud-backup>
         <include domain="sharedpref" path="as_theme_studio_backup.xml" />
+        <include domain="external" path="wallpapers/" />
     </cloud-backup>
     <device-transfer>
         <include domain="sharedpref" path="as_theme_studio_backup.xml" />
+        <include domain="external" path="wallpapers/" />
     </device-transfer>
 </data-extraction-rules>
