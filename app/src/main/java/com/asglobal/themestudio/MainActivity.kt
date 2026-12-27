@@ -5442,16 +5442,15 @@ class MainActivity : Activity() {
     private fun activeWallpaperAccent(): Int = when (
         prefs.getString("selected_wallpaper_category", "").orEmpty().lowercase()
     ) {
-        "anime", "flowers", "flower", "cute", "aesthetic", "couple", "gummy" -> Color.rgb(255, 125, 195)
+        "anime", "flowers", "flower", "cute", "aesthetic", "couple" -> Color.rgb(255, 125, 195)
         "cars", "car", "bikes", "bike", "gaming", "ocean", "cyberpunk", "cool blue" -> Color.rgb(80, 205, 245)
         "nature", "animals" -> Color.rgb(132, 214, 140)
-        "ghost", "dark", "space", "fantasy", "celestial", "surreal" -> Color.rgb(160, 145, 255)
+        "ghost", "dark", "space", "fantasy", "surreal" -> Color.rgb(160, 145, 255)
         "architecture", "city", "luxury", "fashion", "joker", "cards", "dark academia" -> Color.rgb(232, 190, 91)
         "vamp romantic" -> Color.rgb(190, 55, 95)
         "y2k", "glitch" -> Color.rgb(90, 235, 230)
         "gummy" -> Color.rgb(255, 155, 220)
-        "celestial", "cool blue" -> Color.rgb(170, 205, 255)
-        "y2k", "glitch" -> Color.rgb(90, 235, 230)
+        "celestial" -> Color.rgb(170, 205, 255)
         "sports" -> Color.rgb(255, 152, 92)
         else -> theme.accent
     }
