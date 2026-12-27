@@ -173,7 +173,7 @@ class MainActivity : Activity() {
         Theme("White Space", Color.rgb(45, 48, 54), Color.rgb(76, 81, 90), Color.rgb(232, 235, 240), "soft", "Clean Minimal Design", "Minimal"),
         Theme("Minimal Blue", Color.rgb(18, 33, 52), Color.rgb(36, 56, 80), Color.rgb(132, 185, 237), "neon", "Blue Ocean", "Minimal")
     )
-    private val defaultTheme = themes.firstOrNull { it.name == "Midnight Gold" } ?: defaultTheme
+    private val defaultTheme = themes.firstOrNull { it.name == "Midnight Gold" } ?: themes[0]
     private var theme = defaultTheme
     private var wallpaperUri: Uri? = null
     private var openedAsHome = false
