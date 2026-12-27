@@ -2234,6 +2234,65 @@ class MainActivity : Activity() {
                 paint.color = glowColor
                 canvas.drawCircle(w * .50f, h * .66f, w * .11f, paint)
             }
+            key.startsWith("luxury") -> {
+                paint.style = android.graphics.Paint.Style.STROKE
+                paint.strokeWidth = w * .006f
+                paint.color = Color.argb(170, 245, 205, 115)
+                for (i in 0..5) {
+                    val inset = w * (.10f + i * .055f)
+                    canvas.drawRoundRect(inset, h * (.28f + i * .025f), w - inset, h * (.72f - i * .025f), w * .08f, w * .08f, paint)
+                }
+                paint.style = android.graphics.Paint.Style.FILL
+                paint.textAlign = android.graphics.Paint.Align.CENTER
+                paint.textSize = w * .26f
+                paint.color = Color.rgb(255, 220, 145)
+                canvas.drawText("♛", cx, h * .61f, paint)
+                paint.textSize = w * .045f
+                canvas.drawText("SIGNATURE EDITION", cx, h * .78f, paint)
+            }
+            key.startsWith("phantom") || key.startsWith("ghost") || key.startsWith("dark") -> {
+                paint.color = Color.argb(145, 2, 4, 18)
+                canvas.drawRect(0f, h * .65f, w.toFloat(), h.toFloat(), paint)
+                paint.color = Color.argb(90, 190, 205, 255)
+                canvas.drawCircle(w * .72f, h * .32f, w * .13f, paint)
+                paint.color = Color.argb(160, 8, 10, 35)
+                val mist = android.graphics.Path().apply {
+                    moveTo(0f, h * .72f); cubicTo(w * .25f, h * .58f, w * .55f, h * .82f, w, h * .65f)
+                    lineTo(w.toFloat(), h.toFloat()); lineTo(0f, h.toFloat()); close()
+                }
+                canvas.drawPath(mist, paint)
+                paint.color = glowColor
+                paint.alpha = 175
+                canvas.drawCircle(w * .50f, h * .53f, w * .065f, paint)
+                paint.alpha = 255
+            }
+            key.startsWith("celestial") || key.startsWith("space") -> {
+                paint.color = Color.argb(190, 225, 230, 255)
+                canvas.drawCircle(w * .73f, h * .38f, w * .095f, paint)
+                paint.color = Color.argb(120, 145, 190, 255)
+                canvas.drawCircle(w * .73f, h * .38f, w * .145f, paint)
+                paint.style = android.graphics.Paint.Style.STROKE
+                paint.strokeWidth = w * .012f
+                paint.color = glowColor
+                canvas.save()
+                canvas.rotate(-24f, w * .73f, h * .38f)
+                canvas.drawOval(w * .48f, h * .30f, w * .98f, h * .46f, paint)
+                canvas.restore()
+                paint.style = android.graphics.Paint.Style.FILL
+            }
+            key.startsWith("bike") || key.startsWith("gaming") -> {
+                paint.color = Color.argb(180, 3, 10, 24)
+                canvas.drawRect(0f, h * .72f, w.toFloat(), h.toFloat(), paint)
+                paint.color = glowColor
+                paint.style = android.graphics.Paint.Style.STROKE
+                paint.strokeWidth = w * .018f
+                canvas.drawCircle(w * .28f, h * .78f, w * .10f, paint)
+                canvas.drawCircle(w * .72f, h * .78f, w * .10f, paint)
+                canvas.drawLine(w * .28f, h * .78f, w * .48f, h * .66f, paint)
+                canvas.drawLine(w * .48f, h * .66f, w * .72f, h * .78f, paint)
+                canvas.drawLine(w * .48f, h * .66f, w * .60f, h * .64f, paint)
+                paint.style = android.graphics.Paint.Style.FILL
+            }
             key.startsWith("gummy") -> {
                 val orbColors = intArrayOf(Color.rgb(255, 120, 210), Color.rgb(75, 225, 255), Color.rgb(255, 205, 90), Color.rgb(150, 130, 255))
                 for (i in 0..11) {
