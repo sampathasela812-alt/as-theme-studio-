@@ -1688,8 +1688,43 @@ class MainActivity : Activity() {
         val chipScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) }
         root.addView(chipScroll); root.addView(gap(10))
         val grid = GridLayout(this).apply { columnCount = 2; useDefaultMargins = false }
+        val scroll = ScrollView(this).apply { isFillViewport = false }
+        val pendingWallpaperImages = mutableListOf<Triple<View, ImageView, GalleryWallpaper>>()
+
+        fun loadVisibleWallpaperImages() {
+            if (!scroll.isAttachedToWindow || scroll.height <= 0) return
+            val visibleTop = scroll.scrollY
+            val visibleBottom = visibleTop + scroll.height
+            pendingWallpaperImages.forEach { (tile, image, item) ->
+                if (tile.bottom >= visibleTop && tile.top <= visibleBottom && image.tag == null) {
+                    val loadKey = item.imageUrl + "|visible-wallpaper|" + System.identityHashCode(image)
+                    if (galleryLoadsInFlight.add(loadKey)) {
+                        image.tag = "loading"
+                        try {
+                            galleryExecutor.execute {
+                                val bitmap = runCatching { loadGalleryBitmap(item.imageUrl, 500, 700) }.getOrNull()
+                                runOnUiThread {
+                                    if (!isFinishing && !isDestroyed && image.isAttachedToWindow && bitmap != null) {
+                                        image.setImageBitmap(bitmap)
+                                        image.tag = "loaded"
+                                    } else {
+                                        image.tag = null
+                                    }
+                                    galleryLoadsInFlight.remove(loadKey)
+                                }
+                            }
+                        } catch (_: java.util.concurrent.RejectedExecutionException) {
+                            image.tag = null
+                            galleryLoadsInFlight.remove(loadKey)
+                        }
+                    }
+                }
+            }
+        }
+
         fun renderGrid() {
             grid.removeAllViews()
+            pendingWallpaperImages.clear()
             val favorites = prefs.getStringSet("wallpaper_favorites", emptySet())?.toSet() ?: emptySet()
             val filtered = galleryWallpapers.filter { item ->
                 (selectedCategory == "All" ||
@@ -1771,21 +1806,7 @@ class MainActivity : Activity() {
                     columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
                     setMargins(dp(4), dp(4), dp(4), dp(8))
                 })
-                val wallpaperTileLoadKey = item.imageUrl + "|wallpaper-tile|" + System.identityHashCode(image)
-                if (galleryLoadsInFlight.add(wallpaperTileLoadKey)) {
-                    try {
-                        galleryExecutor.execute {
-                            try {
-                                val bitmap = runCatching { loadGalleryBitmap(item.imageUrl, 500, 700) }.getOrNull()
-                                if (bitmap != null) runOnUiThread {
-                                    if (!isFinishing && !isDestroyed && image.isAttachedToWindow) image.setImageBitmap(bitmap)
-                                }
-                            } finally { galleryLoadsInFlight.remove(wallpaperTileLoadKey) }
-                        }
-                    } catch (_: java.util.concurrent.RejectedExecutionException) {
-                        galleryLoadsInFlight.remove(wallpaperTileLoadKey)
-                    }
-                }
+                pendingWallpaperImages.add(Triple(tile, image, item))
             }
         }
         fun renderChips() {
@@ -1796,20 +1817,31 @@ class MainActivity : Activity() {
                     textSize = 11f
                     setTextColor(if (selectedCategory == category) Color.rgb(8, 18, 36) else Color.WHITE)
                     background = rounded(if (selectedCategory == category) Color.rgb(232, 190, 91) else theme.panel, 18)
-                    setOnClickListener { selectedCategory = category; renderChips(); renderGrid() }
+                    setOnClickListener {
+                        selectedCategory = category
+                        renderChips()
+                        renderGrid()
+                        scroll.post { loadVisibleWallpaperImages() }
+                    }
                 })
             }
         }
         search.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                searchText = s?.toString()?.trim().orEmpty(); renderGrid()
+                searchText = s?.toString()?.trim().orEmpty()
+                renderGrid()
+                scroll.post { loadVisibleWallpaperImages() }
             }
             override fun afterTextChanged(s: android.text.Editable?) = Unit
         })
-        renderChips(); renderGrid()
-        val scroll = ScrollView(this).apply { addView(grid) }
+        renderChips()
+        renderGrid()
+        scroll.addView(grid)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        scroll.viewTreeObserver.addOnGlobalLayoutListener { loadVisibleWallpaperImages() }
+        scroll.setOnScrollChangeListener { _, _, _, _, _ -> loadVisibleWallpaperImages() }
+        scroll.post { loadVisibleWallpaperImages() }
         root.addView(card("Back to discover", "Return to AS Theme Studio") { showCustomize() })
         setContentView(root)
     }
