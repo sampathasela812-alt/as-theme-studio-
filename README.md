@@ -12,7 +12,7 @@ A premium Android personalization discovery app by AS GLOBAL. Explore curated th
 
 ## Additional implemented capabilities
 - In-app update checker queries the latest GitHub Release, compares its tag with the installed version, and downloads an attached APK through Android Download Manager. Repeated taps while a check is already running are ignored with a clear message, preventing duplicate concurrent release requests. Before downloading, Android 8+ devices are guided to enable the per-app install permission if it is not already granted. Users open the completed-download notification to continue Android's normal update/install confirmation. Updating the same application ID with the same signing certificate preserves app data and settings.
-- Updates are distributed through GitHub Releases. Publish each new APK as a release asset (with a version tag such as v1.5.0) for the in-app checker to find it.
+- Updates are distributed through GitHub Releases. The Android workflow now builds automatically after relevant changes are pushed to main, reads the versionName from Gradle, and publishes a matching version tag for the in-app checker.
 - Wallpaper discovery gallery with curated Nature, Ocean, Space, Abstract, City, Cars, Bikes, Animals, Architecture, Anime, Cute, Fashion, Gaming, Sports, Flowers and Minimal categories, searchable titles/categories, full-image previews, saved favourites and download/apply flow. Gallery images are fetched over the internet; a device photo picker remains available as an offline alternative.
 - Wallpaper gallery preview bitmaps are kept in a bounded 12 MB in-memory cache to reduce repeated downloads and decoding when users change categories, search, or revisit previews. Gallery thumbnail downloads use a bounded two-worker queue, deduplicate simultaneous requests for the same image, and shut down when the Activity is destroyed. If the queue is full, rejected requests can be retried on a later gallery render rather than leaving stale in-flight request entries. Gallery category/search results now show an empty-state message when no wallpapers match, and failed preview loads display a clear connection/error message. Downloaded files are checked for valid image dimensions before applying; Android wallpaper application is attempted from the temporary download before replacing the previously saved image. Failed downloads clean up their incomplete temporary files.
 - 90 coordinated preset themes: 50 mixed everyday themes, 10 Alone / Single, 10 Couple, 5 Car, 5 Bike, 5 Flower and 5 Minimal. Each preset applies matching launcher colors and an app-icon frame, then opens its paired wallpaper preview; users can apply the wallpaper to the Home screen, Lock screen or both. Original installed app icons remain visible inside the coordinated frames. Theme choices are grouped by category.
@@ -145,7 +145,7 @@ Application ID: `com.asglobal.themestudio`
 - [ ] Test on a second Android version/device where possible and fix any device-specific issues.
 - [ ] Confirm the final version name, release notes and APK distribution page before public release.
 
-Current source version: 1.8.0 (versionCode 8). This version label does not indicate that an APK has been built or tested.
+Current source version: 1.9.0 (versionCode 9).
 
 ## In-place Android updates
 - Keep the application ID `com.asglobal.themestudio` unchanged and increase `versionCode` for every update.
