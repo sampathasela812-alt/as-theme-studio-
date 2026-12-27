@@ -752,7 +752,7 @@ class MainActivity : Activity() {
         content.addView(gap(7))
         content.addView(label("Make every screen\nyour signature.", 28f, Color.WHITE, true))
         content.addView(gap(6))
-        content.addView(label("Discover premium Smart Themes with coordinated 4K wallpapers, icons and widgets.", 13f, Color.rgb(205, 213, 229)))
+        content.addView(label("Discover premium Smart Themes with coordinated wallpapers, matching icons and widgets.", 13f, Color.rgb(205, 213, 229)))
         content.addView(gap(16))
 
         val hero = LinearLayout(this).apply {
@@ -1868,7 +1868,7 @@ class MainActivity : Activity() {
         val root = pageRoot()
         root.addView(header("Wallpapers"))
         root.addView(gap(6))
-        root.addView(label("Premium Smart 4K wallpapers with coordinated theme previews.", 13f, Color.LTGRAY))
+        root.addView(label("Premium wallpapers shown as part of coordinated theme previews.", 13f, Color.LTGRAY))
         root.addView(gap(12))
         root.addView(card("＋  Choose from your phone", "Use one of your own photos as wallpaper") { chooseWallpaper() })
         root.addView(gap(12))
