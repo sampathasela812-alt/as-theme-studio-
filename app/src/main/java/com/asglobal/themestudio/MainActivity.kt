@@ -1940,7 +1940,7 @@ class MainActivity : Activity() {
         paint.alpha = 255
         paint.style = android.graphics.Paint.Style.STROKE
         paint.strokeWidth = w * 0.008f
-        paint.color = Color.argb(150, glowColor)
+        paint.color = Color.argb(150, Color.red(glowColor), Color.green(glowColor), Color.blue(glowColor))
         canvas.drawRoundRect(w * .07f, h * .12f, w * .93f, h * .88f, w * .07f, w * .07f, paint)
         paint.style = android.graphics.Paint.Style.FILL
         if (key in setOf("jester", "cards", "ace")) {
@@ -1975,7 +1975,7 @@ class MainActivity : Activity() {
             for (i in 0 until count) {
                 val x = ((i * 137) % w).toFloat()
                 val y = ((i * 251) % h).toFloat()
-                paint.color = Color.argb(80 + (i % 5) * 25, glowColor)
+                paint.color = Color.argb(80 + (i % 5) * 25, Color.red(glowColor), Color.green(glowColor), Color.blue(glowColor))
                 canvas.drawCircle(x, y, w * (0.006f + (i % 4) * .003f), paint)
             }
             paint.color = Color.WHITE
@@ -2795,13 +2795,13 @@ class MainActivity : Activity() {
             }
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 dialog.dismiss()
-                showWallpaperTargetDialog { wallpaperFlags ->
-                    applyGalleryWallpaper(
-                        item,
-                        wallpaperFlags,
-                        iconStyle = selectedStyle
-                    )
-                }
+                // A Theme Pack is a paired Home + Lock experience, so apply both
+                // matching screen treatments together instead of asking for one.
+                applyGalleryWallpaper(
+                    item,
+                    WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK,
+                    iconStyle = selectedStyle
+                )
             }
         }
         dialog.show()
@@ -2993,6 +2993,21 @@ class MainActivity : Activity() {
                 val lockScreenBitmap = if (applyingBoth || applyingLockOnly) {
                     createLockScreenPackBitmap(screenBitmap, item.category)
                 } else null
+                var lockScreenUri: Uri? = null
+                if (lockScreenBitmap != null) {
+                    val lockFile = java.io.File(folder, "lock_" + file.name)
+                    val lockTempFile = java.io.File(folder, lockFile.name + ".part")
+                    lockTempFile.outputStream().use { output ->
+                        if (!lockScreenBitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 94, output)) {
+                            error("Could not save matching lock-screen wallpaper")
+                        }
+                    }
+                    java.nio.file.Files.move(
+                        lockTempFile.toPath(), lockFile.toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING
+                    )
+                    lockScreenUri = Uri.fromFile(lockFile)
+                }
                 if (applyingBoth) {
                     wallpaperManager.setBitmap(screenBitmap, null, true, WallpaperManager.FLAG_SYSTEM)
                     wallpaperManager.setBitmap(lockScreenBitmap!!, null, true, WallpaperManager.FLAG_LOCK)
@@ -3002,6 +3017,9 @@ class MainActivity : Activity() {
                     wallpaperManager.setBitmap(screenBitmap, null, true, WallpaperManager.FLAG_SYSTEM)
                 }
                 lockScreenBitmap?.recycle()
+                if (lockScreenUri != null) {
+                    prefs.edit().putString("lock_wallpaper_uri", lockScreenUri.toString()).apply()
+                }
                 if (screenBitmap !== sourceBitmap) screenBitmap.recycle()
                 java.nio.file.Files.move(tempFile.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
                 Uri.fromFile(file)
@@ -3069,7 +3087,6 @@ class MainActivity : Activity() {
                         else -> "Home and Lock screens"
                     }
                     if ((wallpaperFlags and WallpaperManager.FLAG_LOCK) != 0) {
-                        prefs.edit().putString("lock_wallpaper_uri", uri.toString()).apply()
                     }
                     val message = if (homeWallpaperApplied &&
                         (wallpaperFlags and WallpaperManager.FLAG_LOCK) != 0
