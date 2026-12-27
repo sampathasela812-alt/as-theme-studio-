@@ -621,39 +621,40 @@ class MainActivity : Activity() {
             addView(grid)
         }
         content.addView(gridScroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        // The bottom dock contains ordinary installed app icons, not extra navigation buttons.
+        val dockApps = apps.filter { app ->
+            val pkg = app.packageName.lowercase()
+            pkg.contains("phone") || pkg.contains("dialer") || pkg.contains("messaging") ||
+                pkg.contains("camera") || pkg.contains("gallery") || pkg.contains("chrome") ||
+                pkg.contains("whatsapp")
+        }.distinctBy { it.packageName }.take(5).ifEmpty { apps.take(5) }
         val bottom = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(6), dp(7), dp(6), dp(7))
+            setPadding(dp(8), dp(8), dp(8), dp(8))
             background = GradientDrawable().apply {
-                setColor(Color.argb(205, Color.red(theme.panel), Color.green(theme.panel), Color.blue(theme.panel)))
-                cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), Color.argb(220, Color.red(theme.accent), Color.green(theme.accent), Color.blue(theme.accent)))
+                setColor(Color.argb(175, Color.red(theme.panel), Color.green(theme.panel), Color.blue(theme.panel)))
+                cornerRadius = dp(24).toFloat()
+                setStroke(dp(1), Color.argb(190, Color.red(theme.accent), Color.green(theme.accent), Color.blue(theme.accent)))
             }
         }
-        fun addDockAction(symbol: String, title: String, action: () -> Unit) {
-            val dockItem = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
+        dockApps.forEach { app ->
+            val dockIcon = ImageView(this).apply {
+                setImageDrawable(runCatching { iconForPackage(app.packageName) }.getOrNull()
+                    ?: runCatching { packageManager.getApplicationIcon(app) }.getOrNull())
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                background = iconShapeBackground()
+                setPadding(dp(8), dp(8), dp(8), dp(8))
+                contentDescription = runCatching { packageManager.getApplicationLabel(app).toString() }.getOrDefault("App")
                 isClickable = true
                 isFocusable = true
-                setPadding(dp(5), dp(3), dp(5), dp(3))
-                setOnClickListener(action)
-                contentDescription = title
+                setOnClickListener { launchInstalledApp(app.packageName) }
+                setOnLongClickListener { showAppActions(app.packageName); true }
             }
-            dockItem.addView(TextView(this).apply {
-                text = symbol
-                textSize = 21f
-                gravity = Gravity.CENTER
-                setTextColor(theme.accent)
+            bottom.addView(dockIcon, LinearLayout.LayoutParams(0, dp(52), 1f).apply {
+                marginStart = dp(3); marginEnd = dp(3)
             })
-            dockItem.addView(label(title, 9f, Color.WHITE, true).apply { gravity = Gravity.CENTER })
-            bottom.addView(dockItem, LinearLayout.LayoutParams(0, -2, 1f))
         }
-        addDockAction("▦", "Apps") { showingLauncherHome = false; showApps() }
-        addDockAction("▧", "Wallpapers") { showingLauncherHome = false; showWallpaperGallery() }
-        addDockAction("✦", "Themes") { showingLauncherHome = false; showCustomize() }
-        addDockAction("⚙", "Settings") { showingLauncherHome = false; showCustomize() }
         content.addView(bottom)
         frame.addView(content, android.widget.FrameLayout.LayoutParams(-1, -1))
         setContentView(frame)
@@ -2572,10 +2573,24 @@ class MainActivity : Activity() {
                         // Persist the selected category only when the Home screen wallpaper
                         // is applied, so the launcher mascot follows the chosen theme.
                         if (themePreset == null && iconStyle != null) {
+                            val panelStyle = when (iconStyle) {
+                                "soft" -> "pink"
+                                "glass" -> "lavender"
+                                "gold", "neon" -> "glass"
+                                else -> "glass"
+                            }
+                            val signalStyle = when (iconStyle) {
+                                "neon" -> "wave"
+                                "soft" -> "dots"
+                                "gold" -> "bars"
+                                else -> "bars"
+                            }
                             prefs.edit()
                                 .putString("selected_wallpaper_category", item.category)
                                 .putString("selected_wallpaper_title", item.title)
                                 .putString("selected_wallpaper_icon_style", iconStyle)
+                                .putString("status_panel_style", panelStyle)
+                                .putString("signal_bar_style", signalStyle)
                                 .apply()
                         }
                         wallpaperUri = uri
