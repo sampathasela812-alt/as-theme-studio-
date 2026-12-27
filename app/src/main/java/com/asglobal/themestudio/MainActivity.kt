@@ -1157,10 +1157,27 @@ class MainActivity : Activity() {
                 animate(View.ALPHA, floatArrayOf(0.72f, 1f, 0.72f), 1600L)
             }
             normalized.contains("flower") || normalized.contains("anime") ||
-                normalized.contains("aesthetic") -> {
-                // A gentle petal-like sway.
+                normalized.contains("aesthetic") || normalized.contains("gummy") -> {
+                // A gentle petal or candy-like sway.
                 animate(View.TRANSLATION_Y, floatArrayOf(0f, -dp(3).toFloat(), 0f), 1450L)
                 animate(View.ROTATION, floatArrayOf(-9f, 9f, -9f), 2100L)
+            }
+            normalized.contains("joker") || normalized.contains("cards") ||
+                normalized.contains("dark academia") || normalized.contains("vamp") -> {
+                // A restrained card/rose tilt for premium dark packs.
+                animate(View.ROTATION, floatArrayOf(-5f, 5f, -5f), 2600L)
+                animate(View.ALPHA, floatArrayOf(0.82f, 1f, 0.82f), 1900L)
+            }
+            normalized.contains("cyberpunk") || normalized.contains("glitch") ||
+                normalized.contains("y2k") -> {
+                // Small electronic pulse for neon and chrome themes.
+                animate(View.SCALE_X, floatArrayOf(0.94f, 1.08f, 0.94f), 900L)
+                animate(View.SCALE_Y, floatArrayOf(0.94f, 1.08f, 0.94f), 900L)
+            }
+            normalized.contains("celestial") || normalized.contains("surreal") ||
+                normalized.contains("cool blue") -> {
+                animate(View.TRANSLATION_Y, floatArrayOf(0f, -dp(4).toFloat(), 0f), 2100L)
+                animate(View.ALPHA, floatArrayOf(0.7f, 1f, 0.7f), 1800L)
             }
             normalized.contains("ocean") || normalized.contains("nature") ||
                 normalized.contains("animal") || normalized.contains("cute") -> {
@@ -1178,7 +1195,7 @@ class MainActivity : Activity() {
 
     private fun buildSignalBars(connected: Boolean): View {
         val design = prefs.getString("signal_bar_style", "bars")
-        val activeColor = if (connected) theme.accent else Color.GRAY
+        val activeColor = if (connected) activeWallpaperAccent() else Color.GRAY
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.BOTTOM or Gravity.CENTER_VERTICAL
@@ -5150,21 +5167,36 @@ class MainActivity : Activity() {
         val shape = GradientDrawable()
         val style = prefs.getString("icon_style", "classic")
         // Keep the icon frame coordinated with the active wallpaper/theme palette.
-        shape.setColor(when (style) {
+        val category = prefs.getString("selected_wallpaper_category", "").orEmpty().lowercase()
+        val accent = activeWallpaperAccent()
+        val categoryBase = when (category) {
+            "joker", "cards", "dark academia" -> Color.rgb(37, 22, 42)
+            "cyberpunk", "glitch" -> Color.rgb(7, 25, 48)
+            "y2k" -> Color.rgb(25, 48, 72)
+            "vamp romantic" -> Color.rgb(49, 13, 30)
+            "celestial", "cool blue" -> Color.rgb(22, 35, 67)
+            "gummy" -> Color.rgb(65, 23, 70)
+            "nature", "animals" -> Color.rgb(20, 52, 40)
+            else -> theme.panel
+        }
+        shape.setColor(if (category.isNotBlank()) categoryBase else when (style) {
             "gold" -> blendThemeColor(Color.rgb(45, 39, 27), 0.28f)
             "neon" -> blendThemeColor(Color.rgb(20, 34, 52), 0.24f)
             "soft" -> blendThemeColor(Color.rgb(42, 49, 66), 0.22f)
             "glass" -> Color.argb(155, Color.red(theme.panel), Color.green(theme.panel), Color.blue(theme.panel))
             else -> theme.panel
         })
-        shape.cornerRadius = when (prefs.getString("icon_shape", "rounded")) {
-            "circle" -> dp(50).toFloat()
-            "square" -> dp(8).toFloat()
+        shape.cornerRadius = when {
+            category == "y2k" || category == "celestial" -> dp(50).toFloat()
+            category == "joker" || category == "cards" || category == "cyberpunk" -> dp(9).toFloat()
+            category == "gummy" || category == "cute" || category == "flowers" -> dp(22).toFloat()
+            prefs.getString("icon_shape", "rounded") == "circle" -> dp(50).toFloat()
+            prefs.getString("icon_shape", "rounded") == "square" -> dp(8).toFloat()
             else -> dp(17).toFloat()
         }
-        val strokeColor = if (style == "glass") Color.argb(210, 255, 255, 255)
-            else activeWallpaperAccent()
-        shape.setStroke(dp(if (style == "neon" || style == "gold") 2 else 1), strokeColor)
+        val strokeColor = if (style == "glass" && category.isBlank()) Color.argb(210, 255, 255, 255)
+            else accent
+        shape.setStroke(dp(if (style == "neon" || style == "gold" || category.isNotBlank()) 2 else 1), strokeColor)
         return shape
     }
 
