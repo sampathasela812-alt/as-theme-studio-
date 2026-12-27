@@ -2192,8 +2192,8 @@ class MainActivity : Activity() {
                         error("Wallpaper redirect destination is not trusted")
                     }
                     val mimeType = connection.contentType?.substringBefore(";")?.trim()?.lowercase()
-                    if (mimeType != null && !mimeType.startsWith("image/")) {
-                        error("Wallpaper server did not return an image")
+                    if (mimeType.isNullOrBlank() || !mimeType.startsWith("image/")) {
+                        error("Wallpaper server did not confirm an image response")
                     }
                     val declaredLength = connection.contentLengthLong
                     if (declaredLength > 20L * 1024 * 1024) error("Wallpaper image is too large (maximum 20 MB)")
