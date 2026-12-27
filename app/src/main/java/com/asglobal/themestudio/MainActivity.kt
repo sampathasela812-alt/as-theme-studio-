@@ -1435,6 +1435,8 @@ class MainActivity : Activity() {
             declared.equals("Alone", true) || "solo " in value -> "Alone"
             declared.equals("Couple", true) || "couple" in value -> "Couple"
             declared.equals("Minimal", true) || "minimal" in value -> "Minimal"
+            declared.equals("Boys", true) -> "Boys"
+            declared.equals("Girls", true) -> "Girls"
             "gaming" in value || "circuit" in value -> "Gaming"
             "space" in value || "cosmic" in value -> "Space"
             declared in listOf("Aesthetic", "Anime", "Cute", "Ghost", "Nature", "Luxury") -> declared
