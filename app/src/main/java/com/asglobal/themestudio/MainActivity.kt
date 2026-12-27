@@ -1924,11 +1924,11 @@ class MainActivity : Activity() {
         return bitmap
     }
 
-    private fun recommendedIconStyle(item: GalleryWallpaper): String = when (item.category) {
-        "Flowers", "Cute", "Couple" -> "soft"
-        "Cars", "Car", "Bikes", "Bike", "Architecture", "Nature", "Fashion" -> "gold"
-        "Ghost", "Dark", "Fantasy", "Space", "Gaming", "Anime", "Animals", "Sports" -> "neon"
-        "Ocean", "Alone", "City", "Minimal", "Abstract" -> "glass"
+    private fun recommendedIconStyle(item: GalleryWallpaper): String = when (item.category.lowercase()) {
+        "flowers", "flower", "cute", "couple", "aesthetic", "fashion" -> "soft"
+        "cars", "car", "bikes", "bike", "architecture", "luxury", "city" -> "gold"
+        "ghost", "dark", "fantasy", "space", "gaming", "anime", "animals", "sports", "neon" -> "neon"
+        "ocean", "alone", "nature", "minimal", "abstract", "3d" -> "glass"
         else -> "classic"
     }
 
@@ -2522,7 +2522,8 @@ class MainActivity : Activity() {
                             saveThemePreset(themePreset)
                         } else if (iconStyle != null) {
                             prefs.edit().putString("icon_style", iconStyle)
-                                .putString("icon_shape", "rounded").apply()
+                                .putString("selected_wallpaper_icon_style", iconStyle)
+                                .putString("icon_shape", if (iconStyle == "soft") "circle" else "rounded").apply()
                             loadedIconPackPackage = null
                             iconPackMap = emptyMap()
                         }
@@ -2532,6 +2533,7 @@ class MainActivity : Activity() {
                             prefs.edit()
                                 .putString("selected_wallpaper_category", item.category)
                                 .putString("selected_wallpaper_title", item.title)
+                                .putString("selected_wallpaper_icon_style", iconStyle)
                                 .apply()
                         }
                         wallpaperUri = uri
