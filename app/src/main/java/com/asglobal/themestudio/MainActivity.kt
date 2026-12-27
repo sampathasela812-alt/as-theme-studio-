@@ -173,7 +173,8 @@ class MainActivity : Activity() {
         Theme("White Space", Color.rgb(45, 48, 54), Color.rgb(76, 81, 90), Color.rgb(232, 235, 240), "soft", "Clean Minimal Design", "Minimal"),
         Theme("Minimal Blue", Color.rgb(18, 33, 52), Color.rgb(36, 56, 80), Color.rgb(132, 185, 237), "neon", "Blue Ocean", "Minimal")
     )
-    private var theme = themes[0]
+    private val defaultTheme = themes.firstOrNull { it.name == "Midnight Gold" } ?: defaultTheme
+    private var theme = defaultTheme
     private var wallpaperUri: Uri? = null
     private var openedAsHome = false
     private val prefs by lazy { getSharedPreferences("theme_studio", MODE_PRIVATE) }
@@ -199,7 +200,7 @@ class MainActivity : Activity() {
     // Keep wallpaper downloads bounded so rapid category/search changes cannot spawn unlimited threads.
     private val galleryExecutor = java.util.concurrent.ThreadPoolExecutor(
         2, 2, 0L, java.util.concurrent.TimeUnit.MILLISECONDS,
-        java.util.concurrent.ArrayBlockingQueue(24),
+        java.util.concurrent.ArrayBlockingQueue(64),
         java.util.concurrent.ThreadPoolExecutor.AbortPolicy()
     )
     private val galleryLoadsInFlight = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
@@ -255,8 +256,8 @@ class MainActivity : Activity() {
         pendingWidgetId = savedInstanceState?.getInt("pending_widget_id", -1) ?: -1
         activeWidgetId = savedInstanceState?.getInt("active_widget_id", -1) ?: -1
         restoreAndSyncBackupPreferences()
-        val savedTheme = prefs.getString("theme", themes[0].name)
-        theme = themes.firstOrNull { it.name == savedTheme } ?: themes[0]
+        val savedTheme = prefs.getString("theme", defaultTheme.name)
+        theme = themes.firstOrNull { it.name == savedTheme } ?: defaultTheme
         if (prefs.getBoolean("has_custom_accent", false)) {
             theme = theme.copy(accent = prefs.getInt("custom_accent", theme.accent), name = "Custom")
         }
@@ -2958,7 +2959,7 @@ class MainActivity : Activity() {
                 .apply()
             currentHomePage = prefs.getInt("current_home_page", 0).coerceIn(0, pageCount() - 1)
             prefs.edit().putInt("current_home_page", currentHomePage).apply()
-            theme = themes.firstOrNull { it.name == prefs.getString("theme", themes[0].name) } ?: themes[0]
+            theme = themes.firstOrNull { it.name == prefs.getString("theme", defaultTheme.name) } ?: defaultTheme
             if (prefs.getBoolean("has_custom_accent", false)) {
                 theme = theme.copy(accent = prefs.getInt("custom_accent", theme.accent), name = "Custom")
             }
