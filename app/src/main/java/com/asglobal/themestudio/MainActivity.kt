@@ -2542,8 +2542,33 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(8), dp(14), dp(12))
         }
-        previewRoot.addView(label("THIS IS HOW YOUR HOME SCREEN WILL LOOK", 11f, theme.accent, true))
+        previewRoot.addView(label("COMPLETE TWO-SCREEN THEME PACK", 11f, theme.accent, true))
+        previewRoot.addView(label("One matching design for Home Screen + Lock Screen", 10f, Color.LTGRAY))
         previewRoot.addView(gap(8))
+        val pairedPreviewRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        listOf("HOME SCREEN", "LOCK SCREEN").forEach { screenName ->
+            val previewCard = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                background = rounded(styleColor, 12)
+                setPadding(dp(8), dp(7), dp(8), dp(7))
+            }
+            previewCard.addView(label(screenName, 9f, styleAccent, true))
+            previewCard.addView(label(
+                if (screenName == "HOME SCREEN") "Wallpaper + app icons" else "Matching wallpaper + clock space",
+                8f, Color.WHITE
+            ))
+            pairedPreviewRow.addView(previewCard, LinearLayout.LayoutParams(0, dp(58), 1f).apply {
+                marginEnd = dp(5); marginStart = dp(5)
+            })
+        }
+        previewRoot.addView(pairedPreviewRow)
+        previewRoot.addView(gap(10))
+        previewRoot.addView(label("HOME SCREEN PREVIEW", 10f, styleAccent, true))
+        previewRoot.addView(gap(5))
 
         // A phone-shaped live composition: wallpaper underneath, with clock and matching
         // app icons layered on top so the user sees the finished result before applying.
@@ -2774,6 +2799,43 @@ class MainActivity : Activity() {
         iconPackMap = emptyMap()
     }
 
+    private fun createLockScreenPackBitmap(source: android.graphics.Bitmap, category: String): android.graphics.Bitmap {
+        val result = source.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
+            ?: error("Could not prepare lock-screen theme image")
+        val canvas = android.graphics.Canvas(result)
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        // Keep the upper third calmer for Android's lock-screen clock and notifications.
+        paint.shader = android.graphics.LinearGradient(
+            0f, 0f, 0f, result.height * 0.58f,
+            intArrayOf(Color.argb(175, 3, 5, 16), Color.argb(55, 3, 5, 16), Color.TRANSPARENT),
+            null, android.graphics.Shader.TileMode.CLAMP
+        )
+        canvas.drawRect(0f, 0f, result.width.toFloat(), result.height * 0.62f, paint)
+        paint.shader = null
+        val accent = when (category.lowercase()) {
+            "joker", "cards", "dark academia" -> Color.rgb(238, 190, 90)
+            "cyberpunk", "glitch", "cool blue" -> Color.rgb(65, 210, 255)
+            "vamp romantic" -> Color.rgb(215, 65, 105)
+            "gummy", "anime", "flowers", "cute" -> Color.rgb(255, 135, 205)
+            "nature", "animals" -> Color.rgb(135, 220, 150)
+            else -> Color.rgb(165, 155, 255)
+        }
+        // Subtle pack emblem near the lower edge makes the lock variant distinct,
+        // while leaving the clock and notification area unobstructed.
+        paint.color = Color.argb(145, accent)
+        paint.textAlign = android.graphics.Paint.Align.CENTER
+        paint.textSize = result.width * 0.12f
+        canvas.drawText(themeCharacterFor(category), result.width / 2f, result.height * 0.91f, paint)
+        paint.color = Color.argb(85, 255, 255, 255)
+        paint.style = android.graphics.Paint.Style.STROKE
+        paint.strokeWidth = result.width * 0.003f
+        val inset = result.width * 0.055f
+        canvas.drawRoundRect(inset, inset, result.width - inset, result.height - inset,
+            result.width * 0.04f, result.width * 0.04f, paint)
+        paint.style = android.graphics.Paint.Style.FILL
+        return result
+    }
+
     private fun applyGalleryWallpaper(
         item: GalleryWallpaper,
         wallpaperFlags: Int,
@@ -2878,7 +2940,22 @@ class MainActivity : Activity() {
                 if (sourceBitmap !== screenBitmap && sourceBitmap !== scaledBitmap) sourceBitmap.recycle()
                 val wallpaperManager = WallpaperManager.getInstance(this)
                 runCatching { wallpaperManager.setWallpaperOffsetSteps(1f, 1f) }
-                wallpaperManager.setBitmap(screenBitmap, null, true, wallpaperFlags)
+                val applyingBoth = (wallpaperFlags and WallpaperManager.FLAG_SYSTEM) != 0 &&
+                    (wallpaperFlags and WallpaperManager.FLAG_LOCK) != 0
+                val applyingLockOnly = (wallpaperFlags and WallpaperManager.FLAG_LOCK) != 0 &&
+                    (wallpaperFlags and WallpaperManager.FLAG_SYSTEM) == 0
+                val lockScreenBitmap = if (applyingBoth || applyingLockOnly) {
+                    createLockScreenPackBitmap(screenBitmap, item.category)
+                } else null
+                if (applyingBoth) {
+                    wallpaperManager.setBitmap(screenBitmap, null, true, WallpaperManager.FLAG_SYSTEM)
+                    wallpaperManager.setBitmap(lockScreenBitmap!!, null, true, WallpaperManager.FLAG_LOCK)
+                } else if (applyingLockOnly) {
+                    wallpaperManager.setBitmap(lockScreenBitmap!!, null, true, WallpaperManager.FLAG_LOCK)
+                } else {
+                    wallpaperManager.setBitmap(screenBitmap, null, true, WallpaperManager.FLAG_SYSTEM)
+                }
+                lockScreenBitmap?.recycle()
                 if (screenBitmap !== sourceBitmap) screenBitmap.recycle()
                 java.nio.file.Files.move(tempFile.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
                 Uri.fromFile(file)
@@ -2896,6 +2973,7 @@ class MainActivity : Activity() {
                 result.onSuccess { uri ->
                     val homeWallpaperApplied = (wallpaperFlags and WallpaperManager.FLAG_SYSTEM) != 0
                     if (homeWallpaperApplied) {
+                        prefs.edit().putString("home_wallpaper_uri", uri.toString()).apply()
                         if (themePreset != null) {
                             saveThemePreset(themePreset)
                         } else {
@@ -2944,10 +3022,17 @@ class MainActivity : Activity() {
                         WallpaperManager.FLAG_LOCK -> "Lock screen"
                         else -> "Home and Lock screens"
                     }
-                    val message = if (homeWallpaperApplied) {
-                        "$targetName wallpaper and matching icon style applied"
+                    if ((wallpaperFlags and WallpaperManager.FLAG_LOCK) != 0) {
+                        prefs.edit().putString("lock_wallpaper_uri", uri.toString()).apply()
+                    }
+                    val message = if (homeWallpaperApplied &&
+                        (wallpaperFlags and WallpaperManager.FLAG_LOCK) != 0
+                    ) {
+                        "Home and Lock wallpapers applied with matching theme styling"
+                    } else if (homeWallpaperApplied) {
+                        "Home wallpaper and matching icon style applied"
                     } else {
-                        "Lock screen wallpaper applied. Home screen icons were left unchanged."
+                        "Lock-screen theme applied. Home-screen icon settings were left unchanged."
                     }
                     Toast.makeText(this, message, Toast.LENGTH_LONG).show()
                 }.onFailure { error ->
