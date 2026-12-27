@@ -171,7 +171,13 @@ class MainActivity : Activity() {
         Theme("Mono Lines", Color.rgb(24, 28, 35), Color.rgb(44, 50, 60), Color.rgb(173, 190, 207), "soft", "Minimal Shapes", "Minimal"),
         Theme("Soft Geometry", Color.rgb(39, 35, 49), Color.rgb(67, 60, 81), Color.rgb(203, 184, 239), "glass", "Minimal Shapes", "Minimal"),
         Theme("White Space", Color.rgb(45, 48, 54), Color.rgb(76, 81, 90), Color.rgb(232, 235, 240), "soft", "Clean Minimal Design", "Minimal"),
-        Theme("Minimal Blue", Color.rgb(18, 33, 52), Color.rgb(36, 56, 80), Color.rgb(132, 185, 237), "neon", "Blue Ocean", "Minimal")
+        Theme("Minimal Blue", Color.rgb(18, 33, 52), Color.rgb(36, 56, 80), Color.rgb(132, 185, 237), "neon", "Blue Ocean", "Minimal"),
+        Theme("Urban Blue", Color.rgb(12, 27, 48), Color.rgb(27, 48, 75), Color.rgb(95, 174, 255), "neon", "Mountain Road", "Boys"),
+        Theme("Neon Gamer", Color.rgb(15, 18, 42), Color.rgb(34, 39, 79), Color.rgb(110, 135, 255), "neon", "Gaming Setup", "Gaming"),
+        Theme("Galaxy Explorer", Color.rgb(12, 14, 42), Color.rgb(29, 31, 78), Color.rgb(159, 151, 255), "glass", "Night Sky", "Space"),
+        Theme("Rose Pastel", Color.rgb(48, 24, 43), Color.rgb(82, 45, 73), Color.rgb(255, 159, 207), "soft", "Pink Flowers", "Girls"),
+        Theme("Lavender Dream Girl", Color.rgb(35, 25, 61), Color.rgb(65, 49, 99), Color.rgb(207, 174, 255), "glass", "Cute Pastel Clouds", "Girls"),
+        Theme("Street Rider Blue", Color.rgb(16, 29, 45), Color.rgb(37, 54, 75), Color.rgb(110, 192, 240), "neon", "Motorcycle Ride", "Boys")
     )
     private val defaultTheme = themes.firstOrNull { it.name == "Midnight Gold" } ?: themes[0]
     private var theme = defaultTheme
@@ -1883,7 +1889,7 @@ class MainActivity : Activity() {
         }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)))
         root.addView(gap(10))
-        val categories = listOf("All", "Favorites", "Nature", "Ocean", "Space", "Abstract", "City", "Cars", "Bikes", "Animals", "Architecture", "Anime", "Cute", "Fashion", "Gaming", "Sports", "Flowers", "Minimal", "Alone", "Couple", "Ghost", "Dark", "Fantasy")
+        val categories = listOf("All", "Favorites", "Boys", "Girls", "Nature", "Ocean", "Space", "Abstract", "City", "Cars", "Bikes", "Animals", "Architecture", "Anime", "Cute", "Fashion", "Gaming", "Sports", "Flowers", "Minimal", "Alone", "Couple", "Ghost", "Dark", "Fantasy")
         var selectedCategory = initialCategory?.takeIf { it in categories } ?: "All"
         var searchText = ""
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -1931,6 +1937,8 @@ class MainActivity : Activity() {
             val filtered = galleryWallpapers.filter { item ->
                 (selectedCategory == "All" ||
                     (selectedCategory == "Favorites" && favorites.contains(item.title)) ||
+                    (selectedCategory == "Boys" && item.category in setOf("Cars", "Bikes", "Gaming", "Sports", "Architecture")) ||
+                    (selectedCategory == "Girls" && item.category in setOf("Flowers", "Cute", "Fashion")) ||
                     item.category == selectedCategory) &&
                     (searchText.isBlank() || item.title.contains(searchText, true) || item.category.contains(searchText, true))
             }
