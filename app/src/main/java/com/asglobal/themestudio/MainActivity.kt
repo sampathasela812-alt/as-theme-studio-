@@ -2756,6 +2756,10 @@ class MainActivity : Activity() {
         "joker", "cards" -> "🃏"
         "cyberpunk", "glitch" -> "⚡"
         "y2k" -> "💿"
+        "vamp romantic" -> "🥀"
+        "dark academia" -> "📚"
+        "celestial" -> "🪐"
+        "gummy" -> "🍬"
         "dark academia" -> "📚"
         "vamp romantic" -> "🥀"
         "celestial" -> "🪐"
@@ -3359,8 +3363,8 @@ class MainActivity : Activity() {
                         WallpaperManager.FLAG_LOCK -> "Lock screen"
                         else -> "Home and Lock screens"
                     }
-                    if ((wallpaperFlags and WallpaperManager.FLAG_LOCK) != 0) {
-                    }
+                    // The paired lock wallpaper file was saved on the worker thread.
+                    // Keep the home and lock URI preferences separate.
                     val message = if (homeWallpaperApplied &&
                         (wallpaperFlags and WallpaperManager.FLAG_LOCK) != 0
                     ) {
@@ -5444,6 +5448,9 @@ class MainActivity : Activity() {
         "ghost", "dark", "space", "fantasy", "celestial", "surreal" -> Color.rgb(160, 145, 255)
         "architecture", "city", "luxury", "fashion", "joker", "cards", "dark academia" -> Color.rgb(232, 190, 91)
         "vamp romantic" -> Color.rgb(190, 55, 95)
+        "y2k", "glitch" -> Color.rgb(90, 235, 230)
+        "gummy" -> Color.rgb(255, 155, 220)
+        "celestial", "cool blue" -> Color.rgb(170, 205, 255)
         "y2k", "glitch" -> Color.rgb(90, 235, 230)
         "sports" -> Color.rgb(255, 152, 92)
         else -> theme.accent
