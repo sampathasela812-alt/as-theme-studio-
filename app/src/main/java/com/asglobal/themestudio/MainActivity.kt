@@ -2156,15 +2156,24 @@ class MainActivity : Activity() {
         "flowers", "flower", "aesthetic" -> "🦋"
         "cute" -> "🐱"
         "couple" -> "💕"
-        "cars", "car", "bikes", "bike" -> "🏎️"
+        "cars", "car" -> "🏎️"
+        "bikes", "bike" -> "🏍️"
         "gaming" -> "🎮"
         "ghost", "dark" -> "👻"
-        "fantasy" -> "✨"
-        "nature", "animals" -> "🐦"
+        "fantasy" -> "🐉"
+        "nature" -> "🦋"
+        "animals" -> "🐾"
         "ocean" -> "🐬"
         "space" -> "🌙"
         "luxury" -> "✧"
         "sports" -> "⚡"
+        "architecture", "city" -> "🌆"
+        "fashion" -> "💎"
+        "minimal" -> "✦"
+        "alone" -> "🌙"
+        "joker" -> "🃏"
+        "neon" -> "💫"
+        "3d" -> "🔮"
         else -> "✦"
     }
 
@@ -2471,6 +2480,14 @@ class MainActivity : Activity() {
                                 .putString("icon_shape", "rounded").apply()
                             loadedIconPackPackage = null
                             iconPackMap = emptyMap()
+                        }
+                        // Persist the selected category only when the Home screen wallpaper
+                        // is applied, so the launcher mascot follows the chosen theme.
+                        if (themePreset == null && iconStyle != null) {
+                            prefs.edit()
+                                .putString("selected_wallpaper_category", item.category)
+                                .putString("selected_wallpaper_title", item.title)
+                                .apply()
                         }
                         wallpaperUri = uri
                         prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
