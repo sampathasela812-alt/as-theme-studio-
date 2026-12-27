@@ -5415,7 +5415,10 @@ class MainActivity : Activity() {
             "vamp romantic" -> Color.rgb(49, 13, 30)
             "celestial", "cool blue" -> Color.rgb(22, 35, 67)
             "gummy" -> Color.rgb(65, 23, 70)
-            "nature", "animals" -> Color.rgb(20, 52, 40)
+            "nature", "animals", "forest" -> Color.rgb(20, 52, 40)
+            "couple" -> Color.rgb(55, 17, 42)
+            "ocean" -> Color.rgb(8, 38, 62)
+            "alone" -> Color.rgb(20, 30, 55)
             else -> theme.panel
         }
         shape.setColor(if (category.isNotBlank()) categoryBase else when (style) {
@@ -5444,7 +5447,7 @@ class MainActivity : Activity() {
     ) {
         "anime", "flowers", "flower", "cute", "aesthetic", "couple" -> Color.rgb(255, 125, 195)
         "cars", "car", "bikes", "bike", "gaming", "ocean", "cyberpunk", "cool blue" -> Color.rgb(80, 205, 245)
-        "nature", "animals" -> Color.rgb(132, 214, 140)
+        "nature", "animals", "forest" -> Color.rgb(132, 214, 140)
         "ghost", "dark", "space", "fantasy", "surreal" -> Color.rgb(160, 145, 255)
         "architecture", "city", "luxury", "fashion", "joker", "cards", "dark academia" -> Color.rgb(232, 190, 91)
         "vamp romantic" -> Color.rgb(190, 55, 95)
