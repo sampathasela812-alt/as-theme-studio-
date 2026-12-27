@@ -2338,15 +2338,29 @@ class MainActivity : Activity() {
             textSize = 11f
             setTextColor(Color.WHITE)
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        // Decorative character belongs to the selected wallpaper theme; it is not
-        // battery/network information and does not imitate Android's system status bar.
+        // A complete decorative status-bar sample: signal, Wi-Fi and battery styling
+        // are preview artwork for this pack, not readings from the real phone.
         statusRow.addView(label("▂▄▆█", 13f, styleAccent, true))
-        statusRow.addView(gap(8))
-        statusRow.addView(label("▰", 16f, styleAccent, true))
-        statusRow.addView(gap(8))
+        statusRow.addView(gap(5))
+        statusRow.addView(label("◉", 13f, styleAccent, true))
+        statusRow.addView(gap(7))
+        val batteryPreview = TextView(this).apply {
+            text = "▰ 100%"
+            textSize = 10f
+            gravity = Gravity.CENTER
+            setTextColor(styleAccent)
+            setPadding(dp(7), dp(3), dp(7), dp(3))
+            background = GradientDrawable().apply {
+                setColor(Color.argb(125, Color.red(styleColor), Color.green(styleColor), Color.blue(styleColor)))
+                cornerRadius = dp(12).toFloat()
+                setStroke(dp(1), styleAccent)
+            }
+            contentDescription = "Decorative themed battery preview, 100 percent sample"
+        }
+        statusRow.addView(batteryPreview)
+        statusRow.addView(gap(6))
         statusRow.addView(label(themeCharacterFor(item.category), 19f, Color.WHITE, true))
         overlay.addView(statusRow)
-        // These are decorative theme samples only, not live battery or signal readings.
         val character = statusRow.getChildAt(statusRow.childCount - 1)
         ObjectAnimator.ofFloat(character, View.TRANSLATION_Y, 0f, -dp(4).toFloat(), 0f).apply {
             duration = 1500L
