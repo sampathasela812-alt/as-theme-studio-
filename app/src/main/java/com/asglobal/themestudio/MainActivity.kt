@@ -2918,7 +2918,7 @@ class MainActivity : Activity() {
         }
         // Subtle pack emblem near the lower edge makes the lock variant distinct,
         // while leaving the clock and notification area unobstructed.
-        paint.color = Color.argb(145, accent)
+        paint.color = Color.argb(145, Color.red(accent), Color.green(accent), Color.blue(accent))
         paint.textAlign = android.graphics.Paint.Align.CENTER
         paint.textSize = result.width * 0.12f
         canvas.drawText(themeCharacterFor(category), result.width / 2f, result.height * 0.91f, paint)
