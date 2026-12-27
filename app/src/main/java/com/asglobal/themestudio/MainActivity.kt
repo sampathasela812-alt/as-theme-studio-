@@ -2308,7 +2308,8 @@ class MainActivity : Activity() {
         // A phone-shaped live composition: wallpaper underneath, with clock and matching
         // app icons layered on top so the user sees the finished result before applying.
         val phoneFrame = android.widget.FrameLayout(this).apply {
-            layoutParams = LinearLayout.LayoutParams(-1, dp(390))
+            // Taller preview shows the wallpaper, status area, full icon grid and dock together.
+            layoutParams = LinearLayout.LayoutParams(-1, dp(500))
             background = rounded(Color.rgb(7, 12, 24), 28)
             setPadding(dp(5), dp(5), dp(5), dp(5))
             clipToOutline = true
@@ -2421,6 +2422,10 @@ class MainActivity : Activity() {
                     setMargins(dp(2), dp(2), dp(2), dp(2))
                 })
         }
+        // Show the actual installed-app icon grid above the dock; previously this grid
+        // was created but never attached to the preview, leaving only four dock icons.
+        overlay.addView(iconGrid, LinearLayout.LayoutParams(-1, -2))
+        overlay.addView(gap(8))
 
         val spacer = View(this)
         overlay.addView(spacer, LinearLayout.LayoutParams(1, 0, 1f))
@@ -2451,7 +2456,7 @@ class MainActivity : Activity() {
         ))
         previewRoot.addView(gap(6))
         previewRoot.addView(label(
-            "Choose one wallpaper. AS Theme Studio selects the matching icon look automatically.",
+            "Preview the wallpaper, themed installed-app icons, signal and battery styling, clock and dock together. Tap Apply complete pack to use this look.",
             12f, Color.WHITE
         ))
 
