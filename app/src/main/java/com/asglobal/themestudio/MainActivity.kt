@@ -597,15 +597,8 @@ class MainActivity : Activity() {
                     true
                 }
             }
-            val icon = ImageView(this).apply {
-                setImageDrawable(iconDrawable)
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                background = iconShapeBackground()
-                setPadding(dp(7), dp(7), dp(7), dp(7))
-                layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
-                contentDescription = runCatching { packageManager.getApplicationLabel(app).toString() }.getOrDefault("App")
-            }
-            item.addView(icon)
+            val icon = buildLauncherThemedIcon(app, iconDrawable, 48)
+            item.addView(icon, LinearLayout.LayoutParams(dp(48), dp(48)))
             if (prefs.getBoolean("show_drawer_app_labels", true)) {
                 item.addView(label(
                     runCatching { packageManager.getApplicationLabel(app).toString() }.getOrDefault("App"),
@@ -642,13 +635,9 @@ class MainActivity : Activity() {
             }
         }
         dockApps.forEach { app ->
-            val dockIcon = ImageView(this).apply {
-                setImageDrawable(runCatching { iconForPackage(app.packageName) }.getOrNull()
-                    ?: runCatching { packageManager.getApplicationIcon(app) }.getOrNull())
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                background = iconShapeBackground()
-                setPadding(dp(8), dp(8), dp(8), dp(8))
-                contentDescription = runCatching { packageManager.getApplicationLabel(app).toString() }.getOrDefault("App")
+            val dockDrawable = runCatching { iconForPackage(app.packageName) }.getOrNull()
+                ?: runCatching { packageManager.getApplicationIcon(app) }.getOrNull()
+            val dockIcon = buildLauncherThemedIcon(app, dockDrawable, 52).apply {
                 isClickable = true
                 isFocusable = true
                 setOnClickListener { launchInstalledApp(app.packageName) }
@@ -4806,20 +4795,74 @@ class MainActivity : Activity() {
             "square" -> dp(8).toFloat()
             else -> dp(17).toFloat()
         }
-        val strokeColor = when (style) {
-            "glass" -> Color.argb(210, 255, 255, 255)
-            else -> theme.accent
-        }
+        val strokeColor = if (style == "glass") Color.argb(210, 255, 255, 255)
+            else activeWallpaperAccent()
         shape.setStroke(dp(if (style == "neon" || style == "gold") 2 else 1), strokeColor)
         return shape
     }
 
+    private fun activeWallpaperAccent(): Int = when (
+        prefs.getString("selected_wallpaper_category", "").orEmpty().lowercase()
+    ) {
+        "anime", "flowers", "flower", "cute", "aesthetic", "couple" -> Color.rgb(255, 125, 195)
+        "cars", "car", "bikes", "bike", "gaming", "ocean" -> Color.rgb(80, 205, 245)
+        "nature", "animals" -> Color.rgb(132, 214, 140)
+        "ghost", "dark", "space", "fantasy" -> Color.rgb(160, 145, 255)
+        "architecture", "city", "luxury", "fashion" -> Color.rgb(232, 190, 91)
+        "sports" -> Color.rgb(255, 152, 92)
+        else -> theme.accent
+    }
+
+    private fun buildLauncherThemedIcon(
+        app: ApplicationInfo,
+        drawable: Drawable?,
+        iconSize: Int
+    ): View {
+        val category = prefs.getString("selected_wallpaper_category", "").orEmpty()
+        val accent = activeWallpaperAccent()
+        val frame = android.widget.FrameLayout(this)
+        val appIcon = ImageView(this).apply {
+            drawable?.let { setImageDrawable(it) }
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            background = iconShapeBackground()
+            setPadding(dp(6), dp(6), dp(6), dp(6))
+            contentDescription = runCatching {
+                packageManager.getApplicationLabel(app).toString()
+            }.getOrDefault("App")
+        }
+        frame.addView(appIcon, android.widget.FrameLayout.LayoutParams(-1, -1))
+        if (category.isNotBlank()) {
+            val badge = TextView(this).apply {
+                text = themeCharacterFor(category)
+                textSize = if (iconSize <= 48) 7f else 8f
+                gravity = Gravity.CENTER
+                setTextColor(accent)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.argb(235, Color.red(theme.panel), Color.green(theme.panel), Color.blue(theme.panel)))
+                    setStroke(dp(1), accent)
+                }
+                elevation = dp(2).toFloat()
+                contentDescription = "$category theme icon decoration"
+            }
+            frame.addView(badge, android.widget.FrameLayout.LayoutParams(
+                dp(if (iconSize <= 48) 15 else 17), dp(if (iconSize <= 48) 15 else 17),
+                Gravity.TOP or Gravity.END
+            ))
+        }
+        frame.contentDescription = runCatching {
+            packageManager.getApplicationLabel(app).toString()
+        }.getOrDefault("App")
+        return frame
+    }
+
     private fun blendThemeColor(base: Int, amount: Float): Int {
         val t = amount.coerceIn(0f, 1f)
+        val accent = activeWallpaperAccent()
         return Color.rgb(
-            (Color.red(base) * (1f - t) + Color.red(theme.accent) * t).toInt(),
-            (Color.green(base) * (1f - t) + Color.green(theme.accent) * t).toInt(),
-            (Color.blue(base) * (1f - t) + Color.blue(theme.accent) * t).toInt()
+            (Color.red(base) * (1f - t) + Color.red(accent) * t).toInt(),
+            (Color.green(base) * (1f - t) + Color.green(accent) * t).toInt(),
+            (Color.blue(base) * (1f - t) + Color.blue(accent) * t).toInt()
         )
     }
 
