@@ -1,15 +1,9 @@
 name: Android APK Build
 
 on:
+  # Builds are intentionally manual while the theme pack is still being refined.
+  # Do not create APK builds for every intermediate source commit.
   workflow_dispatch:
-  push:
-    branches:
-      - main
-      - theme-gallery-redesign
-    paths:
-      - "app/**"
-      - ".github/workflows/android.yml"
-      - "README.md"
 
 permissions:
   contents: write
