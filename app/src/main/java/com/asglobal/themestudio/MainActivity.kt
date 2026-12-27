@@ -1455,12 +1455,41 @@ class MainActivity : Activity() {
                     }
                 }
                 val preview = ImageView(this).apply {
-                    layoutParams = LinearLayout.LayoutParams(-1, dp(190))
+                    layoutParams = android.widget.FrameLayout.LayoutParams(-1, -1)
                     scaleType = ImageView.ScaleType.CENTER_CROP
                     background = galleryPlaceholder(item.wallpaperTitle, item.accent, item.background)
-                    contentDescription = "${item.name} theme preview"
+                    contentDescription = "${item.name} professional theme wallpaper preview"
                 }
-                card.addView(preview)
+                val artwork = android.widget.FrameLayout(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(-1, dp(252))
+                    clipToOutline = true
+                    background = rounded(item.background, 16)
+                }
+                artwork.addView(preview)
+                val artworkScrim = View(this).apply {
+                    background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                        intArrayOf(Color.argb(8, 3, 7, 18), Color.argb(18, 3, 7, 18), Color.argb(205, 3, 7, 18)))
+                }
+                artwork.addView(artworkScrim, android.widget.FrameLayout.LayoutParams(-1, -1))
+                val artworkDetails = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.BOTTOM
+                    setPadding(dp(14), dp(12), dp(14), dp(13))
+                }
+                val qualityBadge = TextView(this).apply {
+                    text = "✦  SMART THEME"
+                    textSize = 9f
+                    typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                    setTextColor(Color.rgb(255, 226, 155))
+                    setPadding(dp(9), dp(5), dp(9), dp(5))
+                    background = rounded(Color.argb(190, 7, 16, 34), 18)
+                }
+                artworkDetails.addView(qualityBadge)
+                artworkDetails.addView(gap(7))
+                artworkDetails.addView(label(item.name, 21f, Color.WHITE, true))
+                artworkDetails.addView(label(themePackCategory(item) + "  •  Wallpaper + icons + colours", 10f, Color.rgb(235, 231, 246)))
+                artwork.addView(artworkDetails, android.widget.FrameLayout.LayoutParams(-1, -1))
+                card.addView(artwork)
                 card.addView(gap(10))
                 val info = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
