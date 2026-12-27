@@ -1873,7 +1873,19 @@ class MainActivity : Activity() {
         GalleryWallpaper("Phantom Moon", "Ghost", "https://images.unsplash.com/photo-1500534623283-312aade485b7?w=3840&auto=format&fit=crop&q=95"),
         GalleryWallpaper("Dark Spirit", "Ghost", "https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=3840&auto=format&fit=crop&q=95"),
         GalleryWallpaper("Midnight Fog", "Dark", "https://images.unsplash.com/photo-1511497584788-876760111969?w=3840&auto=format&fit=crop&q=95"),
-        GalleryWallpaper("Shadow Realm", "Fantasy", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=3840&auto=format&fit=crop&q=95")
+        GalleryWallpaper("Shadow Realm", "Fantasy", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Joker Card Pack", "Joker", "builtin:jester"),
+        GalleryWallpaper("Royal Playing Cards", "Cards", "builtin:cards"),
+        GalleryWallpaper("Neon Cyber City", "Cyberpunk", "builtin:cyberpunk"),
+        GalleryWallpaper("Chrome Y2K Dream", "Y2K", "builtin:y2k"),
+        GalleryWallpaper("Midnight Academia", "Dark Academia", "builtin:academia"),
+        GalleryWallpaper("Vamp Romantic", "Vamp Romantic", "builtin:vamp"),
+        GalleryWallpaper("Celestial Opal", "Celestial", "builtin:celestial"),
+        GalleryWallpaper("Gummy Pop World", "Gummy", "builtin:gummy"),
+        GalleryWallpaper("Glitch Glam", "Glitch", "builtin:glitch"),
+        GalleryWallpaper("Cool Blue Frost", "Cool Blue", "builtin:frost"),
+        GalleryWallpaper("Surreal Dreamscape", "Surreal", "builtin:surreal"),
+        GalleryWallpaper("Neon Ace of Spades", "Cards", "builtin:ace")
     )
 
     private fun galleryPlaceholder(title: String, accent: Int, base: Int): GradientDrawable {
@@ -1895,9 +1907,121 @@ class MainActivity : Activity() {
         return drawable
     }
 
+    private fun createBuiltinThemeBitmap(key: String, width: Int, height: Int): android.graphics.Bitmap {
+        val w = width.coerceIn(360, 1200)
+        val h = height.coerceIn(640, 2200)
+        val bitmap = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        val palette = when (key) {
+            "jester", "cards", "ace" -> intArrayOf(Color.rgb(5, 3, 15), Color.rgb(44, 8, 72), Color.rgb(4, 19, 22))
+            "cyberpunk", "glitch" -> intArrayOf(Color.rgb(2, 8, 24), Color.rgb(10, 34, 74), Color.rgb(55, 5, 62))
+            "y2k", "celestial", "frost" -> intArrayOf(Color.rgb(5, 18, 45), Color.rgb(65, 82, 130), Color.rgb(15, 8, 50))
+            "academia", "vamp" -> intArrayOf(Color.rgb(9, 5, 8), Color.rgb(55, 19, 28), Color.rgb(18, 23, 17))
+            "gummy" -> intArrayOf(Color.rgb(45, 8, 62), Color.rgb(195, 45, 118), Color.rgb(14, 85, 105))
+            else -> intArrayOf(Color.rgb(7, 10, 28), Color.rgb(45, 35, 94), Color.rgb(4, 35, 55))
+        }
+        paint.shader = android.graphics.LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), palette, null, android.graphics.Shader.TileMode.CLAMP)
+        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paint)
+        paint.shader = null
+        val cx = w / 2f
+        val cy = h * 0.55f
+        val glowColor = when (key) {
+            "jester", "cards", "ace" -> Color.rgb(192, 75, 255)
+            "cyberpunk", "glitch" -> Color.rgb(35, 220, 255)
+            "y2k", "celestial", "frost" -> Color.rgb(145, 190, 255)
+            "academia", "vamp" -> Color.rgb(214, 151, 83)
+            "gummy" -> Color.rgb(255, 115, 205)
+            else -> Color.rgb(160, 130, 255)
+        }
+        paint.color = glowColor
+        paint.alpha = 45
+        canvas.drawCircle(cx, cy, w * 0.43f, paint)
+        paint.alpha = 255
+        paint.style = android.graphics.Paint.Style.STROKE
+        paint.strokeWidth = w * 0.008f
+        paint.color = Color.argb(150, glowColor)
+        canvas.drawRoundRect(w * .07f, h * .12f, w * .93f, h * .88f, w * .07f, w * .07f, paint)
+        paint.style = android.graphics.Paint.Style.FILL
+        if (key in setOf("jester", "cards", "ace")) {
+            val cardW = w * .34f
+            val cardH = h * .30f
+            val symbols = if (key == "jester") listOf("♠", "♥", "♣", "♦") else listOf("A", "K", "Q", "J")
+            for (index in symbols.indices) {
+                val angle = (index - 1.5f) * 13f
+                canvas.save()
+                canvas.rotate(angle, cx, cy + h * .06f)
+                val left = cx - cardW / 2f + (index - 1.5f) * w * .13f
+                val top = cy - cardH * .35f
+                paint.color = Color.rgb(12, 10, 20)
+                canvas.drawRoundRect(left, top, left + cardW, top + cardH, w * .025f, w * .025f, paint)
+                paint.style = android.graphics.Paint.Style.STROKE
+                paint.strokeWidth = w * .008f
+                paint.color = glowColor
+                canvas.drawRoundRect(left, top, left + cardW, top + cardH, w * .025f, w * .025f, paint)
+                paint.style = android.graphics.Paint.Style.FILL
+                paint.color = if (index == 1 || index == 3) Color.rgb(245, 55, 95) else Color.rgb(242, 215, 145)
+                paint.textAlign = android.graphics.Paint.Align.CENTER
+                paint.textSize = w * .17f
+                canvas.drawText(symbols[index], left + cardW / 2f, top + cardH * .66f, paint)
+                canvas.restore()
+            }
+            paint.color = Color.rgb(245, 225, 180)
+            paint.textAlign = android.graphics.Paint.Align.CENTER
+            paint.textSize = w * .11f
+            canvas.drawText(if (key == "jester") "THE JESTER" else "ROYAL CARD DECK", cx, h * .20f, paint)
+        } else {
+            val count = 18
+            for (i in 0 until count) {
+                val x = ((i * 137) % w).toFloat()
+                val y = ((i * 251) % h).toFloat()
+                paint.color = Color.argb(80 + (i % 5) * 25, glowColor)
+                canvas.drawCircle(x, y, w * (0.006f + (i % 4) * .003f), paint)
+            }
+            paint.color = Color.WHITE
+            paint.textAlign = android.graphics.Paint.Align.CENTER
+            paint.textSize = w * .075f
+            val title = when (key) {
+                "cyberpunk" -> "NEON FUTURE"
+                "y2k" -> "CHROME DREAM"
+                "academia" -> "DARK ACADEMIA"
+                "vamp" -> "VAMP ROMANTIC"
+                "celestial" -> "CELESTIAL"
+                "gummy" -> "GUMMY POP"
+                "glitch" -> "GLITCH GLAM"
+                "frost" -> "COOL BLUE"
+                else -> "DREAMSCAPE"
+            }
+            canvas.drawText(title, cx, h * .20f, paint)
+            paint.textSize = w * .30f
+            canvas.drawText(when (key) {
+                "cyberpunk" -> "⌘"
+                "y2k" -> "✧"
+                "academia" -> "✥"
+                "vamp" -> "🥀"
+                "celestial" -> "☾"
+                "gummy" -> "✿"
+                "glitch" -> "◈"
+                "frost" -> "❄"
+                else -> "◎"
+            }, cx, cy + w * .10f, paint)
+        }
+        paint.color = Color.argb(210, 255, 255, 255)
+        paint.textAlign = android.graphics.Paint.Align.CENTER
+        paint.textSize = w * .028f
+        canvas.drawText("AS THEME STUDIO  •  PORTRAIT EDITION", cx, h * .94f, paint)
+        return bitmap
+    }
+
     private fun loadGalleryBitmap(imageUrl: String, maxWidth: Int = 900, maxHeight: Int = 1400): android.graphics.Bitmap? {
         val targetWidth = maxWidth.coerceIn(360, 1000)
         val targetHeight = maxHeight.coerceIn(640, 1800)
+        if (imageUrl.startsWith("builtin:")) {
+            val key = imageUrl.removePrefix("builtin:")
+            val cacheKey = "builtin:$key:$targetWidth:$targetHeight"
+            galleryBitmapCache.get(cacheKey)?.let { return it }
+            return createBuiltinThemeBitmap(key, targetWidth, targetHeight).also { galleryBitmapCache.put(cacheKey, it) }
+        }
         // Request a phone-sized image from the CDN instead of downloading the original 4K file.
         var optimizedUrl = Regex("([?&])w=\\d+").replace(imageUrl) {
             it.groupValues[1] + "w=" + targetWidth
@@ -2013,14 +2137,25 @@ class MainActivity : Activity() {
         "fashion" -> listOf("💎", "👗", "👜", "💄")
         "sports" -> listOf("⚽", "🏆", "🏀", "🏅")
         "minimal" -> listOf("◻", "◇", "○", "✦")
+        "joker" -> listOf("🃏", "♠", "♦", "👑")
+        "cards" -> listOf("♠", "♥", "♣", "♦")
+        "cyberpunk" -> listOf("⚡", "⌘", "◈", "◉")
+        "y2k" -> listOf("💿", "🦋", "💎", "✦")
+        "dark academia" -> listOf("📚", "🕯️", "🖋️", "🏛️")
+        "vamp romantic" -> listOf("🥀", "🦇", "🖤", "🌹")
+        "celestial" -> listOf("🌙", "🪐", "☄️", "✨")
+        "gummy" -> listOf("🍬", "🍭", "🫧", "🍒")
+        "glitch" -> listOf("▧", "⌁", "◉", "⚡")
+        "cool blue" -> listOf("❄️", "💠", "🧊", "🌌")
+        "surreal" -> listOf("🪞", "🌀", "🔮", "☁️")
         else -> listOf("☎", "✉", "◎", "⚙")
     }
 
     private fun recommendedIconStyle(item: GalleryWallpaper): String = when (item.category.lowercase()) {
-        "flowers", "flower", "cute", "couple", "aesthetic", "fashion" -> "soft"
-        "cars", "car", "bikes", "bike", "architecture", "luxury", "city" -> "gold"
-        "ghost", "dark", "fantasy", "space", "gaming", "anime", "animals", "sports", "neon" -> "neon"
-        "ocean", "alone", "nature", "minimal", "abstract", "3d" -> "glass"
+        "flowers", "flower", "cute", "couple", "aesthetic", "fashion", "gummy", "vamp romantic" -> "soft"
+        "cars", "car", "bikes", "bike", "architecture", "luxury", "city", "joker", "cards", "dark academia" -> "gold"
+        "ghost", "dark", "fantasy", "space", "gaming", "anime", "animals", "sports", "neon", "cyberpunk", "glitch" -> "neon"
+        "ocean", "alone", "nature", "minimal", "abstract", "3d", "y2k", "celestial", "cool blue", "surreal" -> "glass"
         else -> "classic"
     }
 
@@ -2041,7 +2176,7 @@ class MainActivity : Activity() {
         }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)))
         root.addView(gap(10))
-        val categories = listOf("All", "Saved Packs", "Favorites", "Anime", "Flowers", "Cute", "Couple", "Cars", "Bikes", "Gaming", "Ghost", "Dark", "Fantasy", "Nature", "Ocean", "Space", "Animals", "Architecture", "Fashion", "Sports", "Minimal", "Alone", "City", "Abstract")
+        val categories = listOf("All", "Saved Packs", "Favorites", "Joker", "Cards", "Cyberpunk", "Y2K", "Dark Academia", "Vamp Romantic", "Celestial", "Gummy", "Glitch", "Cool Blue", "Surreal", "Anime", "Flowers", "Cute", "Couple", "Cars", "Bikes", "Gaming", "Ghost", "Dark", "Fantasy", "Nature", "Ocean", "Space", "Animals", "Architecture", "Fashion", "Sports", "Minimal", "Alone", "City", "Abstract")
         var selectedCategory = initialCategory?.takeIf { it in categories } ?: "All"
         var searchText = ""
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -2634,9 +2769,19 @@ class MainActivity : Activity() {
                 if (!folder.exists()) folder.mkdirs()
                 val file = java.io.File(folder, "wallpaper_" + item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_") + ".jpg")
                 val tempFile = java.io.File(folder, file.name + ".part")
-                val imageUrl = java.net.URL(item.imageUrl)
-                if (imageUrl.protocol != "https" || imageUrl.host != "images.unsplash.com") error("Wallpaper source is not trusted")
-                val connection = (imageUrl.openConnection() as java.net.HttpURLConnection).apply {
+                if (item.imageUrl.startsWith("builtin:")) {
+                    val key = item.imageUrl.removePrefix("builtin:")
+                    val bitmap = createBuiltinThemeBitmap(key, 1080, 1920)
+                    tempFile.outputStream().use { output ->
+                        if (!bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 94, output)) {
+                            error("Could not prepare the built-in theme wallpaper")
+                        }
+                    }
+                    bitmap.recycle()
+                } else {
+                    val imageUrl = java.net.URL(item.imageUrl)
+                    if (imageUrl.protocol != "https" || imageUrl.host != "images.unsplash.com") error("Wallpaper source is not trusted")
+                    val connection = (imageUrl.openConnection() as java.net.HttpURLConnection).apply {
                     connectTimeout = 12000
                     readTimeout = 18000
                     instanceFollowRedirects = true
@@ -2669,7 +2814,8 @@ class MainActivity : Activity() {
                             }
                         }
                     }
-                } finally { connection.disconnect() }
+                    } finally { connection.disconnect() }
+                }
                 if (tempFile.length() < 1024) error("Downloaded image is empty")
                 val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 tempFile.inputStream().use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
