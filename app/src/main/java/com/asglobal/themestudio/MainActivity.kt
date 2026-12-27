@@ -2408,7 +2408,8 @@ class MainActivity : Activity() {
         val root = pageRoot()
         root.addView(header("AS Wallpapers"))
         root.addView(gap(6))
-        root.addView(label("A mixed premium collection of AI-inspired wallpapers with matching icon styles.", 13f, Color.LTGRAY))
+        root.addView(label("A mixed premium portrait collection with coordinated Home + Lock wallpapers and matching icon packs.", 13f, Color.LTGRAY))
+        root.addView(label("Every pack opens a full phone preview before Apply. Original built-in designs remain available offline.", 10f, Color.rgb(150, 190, 180)))
         root.addView(gap(12))
 
         val search = EditText(this).apply {
