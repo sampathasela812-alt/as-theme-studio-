@@ -1206,7 +1206,8 @@ class MainActivity : Activity() {
         }
         dialog.show()
 
-        if (wallpaper != null && galleryLoadsInFlight.add(wallpaper.imageUrl)) {
+        val themePreviewLoadKey = wallpaper?.imageUrl + "|theme-dialog|" + System.identityHashCode(wallpaperPreview)
+        if (wallpaper != null && galleryLoadsInFlight.add(themePreviewLoadKey)) {
             try {
                 galleryExecutor.execute {
                     try {
@@ -1217,11 +1218,11 @@ class MainActivity : Activity() {
                             }
                         }
                     } finally {
-                        galleryLoadsInFlight.remove(wallpaper.imageUrl)
+                        galleryLoadsInFlight.remove(themePreviewLoadKey)
                     }
                 }
             } catch (_: java.util.concurrent.RejectedExecutionException) {
-                galleryLoadsInFlight.remove(wallpaper.imageUrl)
+                galleryLoadsInFlight.remove(themePreviewLoadKey)
             }
         }
     }
@@ -1400,7 +1401,8 @@ class MainActivity : Activity() {
                     setMargins(dp(4), dp(4), dp(4), dp(8))
                 })
 
-                if (wallpaper != null && galleryLoadsInFlight.add(wallpaper.imageUrl)) {
+                val themeCardLoadKey = wallpaper?.imageUrl + "|theme-card|" + System.identityHashCode(preview)
+                if (wallpaper != null && galleryLoadsInFlight.add(themeCardLoadKey)) {
                     try {
                         galleryExecutor.execute {
                             try {
@@ -1409,11 +1411,11 @@ class MainActivity : Activity() {
                                     if (!isFinishing && !isDestroyed && preview.isAttachedToWindow) preview.setImageBitmap(bitmap)
                                 }
                             } finally {
-                                galleryLoadsInFlight.remove(wallpaper.imageUrl)
+                                galleryLoadsInFlight.remove(themeCardLoadKey)
                             }
                         }
                     } catch (_: java.util.concurrent.RejectedExecutionException) {
-                        galleryLoadsInFlight.remove(wallpaper.imageUrl)
+                        galleryLoadsInFlight.remove(themeCardLoadKey)
                     }
                 }
             }
@@ -1728,7 +1730,8 @@ class MainActivity : Activity() {
                     columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
                     setMargins(dp(4), dp(4), dp(4), dp(8))
                 })
-                if (galleryLoadsInFlight.add(item.imageUrl)) {
+                val wallpaperTileLoadKey = item.imageUrl + "|wallpaper-tile|" + System.identityHashCode(image)
+                if (galleryLoadsInFlight.add(wallpaperTileLoadKey)) {
                     try {
                         galleryExecutor.execute {
                             try {
@@ -1736,10 +1739,10 @@ class MainActivity : Activity() {
                                 if (bitmap != null) runOnUiThread {
                                     if (!isFinishing && !isDestroyed && image.isAttachedToWindow) image.setImageBitmap(bitmap)
                                 }
-                            } finally { galleryLoadsInFlight.remove(item.imageUrl) }
+                            } finally { galleryLoadsInFlight.remove(wallpaperTileLoadKey) }
                         }
                     } catch (_: java.util.concurrent.RejectedExecutionException) {
-                        galleryLoadsInFlight.remove(item.imageUrl)
+                        galleryLoadsInFlight.remove(wallpaperTileLoadKey)
                     }
                 }
             }
@@ -2009,25 +2012,28 @@ class MainActivity : Activity() {
         }
         dialog.show()
 
-        val cached = galleryBitmapCache.get(item.imageUrl)
+        val cached = galleryBitmapCache.get("${item.imageUrl}|900|1400")
         if (cached != null) {
             wallpaperPreview.setImageBitmap(cached)
-        } else if (galleryLoadsInFlight.add(item.imageUrl)) {
-            try {
-                galleryExecutor.execute {
-                    try {
-                        val bitmap = runCatching { loadGalleryBitmap(item.imageUrl, 900, 1400) }.getOrNull()
-                        if (bitmap != null) runOnUiThread {
-                            if (!isFinishing && !isDestroyed && wallpaperPreview.isAttachedToWindow) {
-                                wallpaperPreview.setImageBitmap(bitmap)
+        } else {
+            val phonePreviewLoadKey = item.imageUrl + "|phone-preview|" + System.identityHashCode(wallpaperPreview)
+            if (galleryLoadsInFlight.add(phonePreviewLoadKey)) {
+                try {
+                    galleryExecutor.execute {
+                        try {
+                            val bitmap = runCatching { loadGalleryBitmap(item.imageUrl, 900, 1400) }.getOrNull()
+                            if (bitmap != null) runOnUiThread {
+                                if (!isFinishing && !isDestroyed && wallpaperPreview.isAttachedToWindow) {
+                                    wallpaperPreview.setImageBitmap(bitmap)
+                                }
                             }
+                        } finally {
+                            galleryLoadsInFlight.remove(phonePreviewLoadKey)
                         }
-                    } finally {
-                        galleryLoadsInFlight.remove(item.imageUrl)
                     }
+                } catch (_: java.util.concurrent.RejectedExecutionException) {
+                    galleryLoadsInFlight.remove(phonePreviewLoadKey)
                 }
-            } catch (_: java.util.concurrent.RejectedExecutionException) {
-                galleryLoadsInFlight.remove(item.imageUrl)
             }
         }
     }
