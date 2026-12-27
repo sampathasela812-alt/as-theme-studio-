@@ -1577,12 +1577,22 @@ class MainActivity : Activity() {
             // Unsplash may redirect image requests to its CDN. Follow safe HTTPS redirects
             // and send normal image headers so Android gallery requests are not rejected.
             instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "ASThemeStudio/1.6 (Android)")
+            setRequestProperty("User-Agent", "ASThemeStudio/1.7 (Android)")
             setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
         }
         val imageBytes = try {
             connection.connect()
             if (connection.responseCode !in 200..299) error("Wallpaper server returned HTTP " + connection.responseCode)
+            val finalUrl = connection.url
+            if (finalUrl.protocol != "https" ||
+                !(finalUrl.host == "images.unsplash.com" || finalUrl.host.endsWith(".unsplash.com"))
+            ) {
+                error("Wallpaper redirect destination is not trusted")
+            }
+            val mimeType = connection.contentType?.substringBefore(";")?.trim()?.lowercase()
+            if (mimeType != null && !mimeType.startsWith("image/")) {
+                error("Wallpaper server did not return an image")
+            }
             if (connection.contentLengthLong > 20L * 1024 * 1024) {
                 error("Wallpaper image is too large (maximum 20 MB)")
             }
