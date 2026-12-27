@@ -2069,10 +2069,18 @@ class MainActivity : Activity() {
                     setOnClickListener { previewGalleryWallpaper(item) }
                 }
                 val image = ImageView(this).apply {
-                    layoutParams = LinearLayout.LayoutParams(-1, dp(174))
+                    // Two portrait wallpaper previews per row, keeping the true 9:16 shape.
+                    layoutParams = LinearLayout.LayoutParams(-1, dp(250))
                     scaleType = ImageView.ScaleType.CENTER_CROP
                     background = galleryPlaceholder(item.title, theme.accent, Color.rgb(16, 31, 53))
-                    contentDescription = item.title
+                    contentDescription = item.title + " portrait 9 by 16 wallpaper preview"
+                    post {
+                        if (width > 0) {
+                            layoutParams = layoutParams.apply {
+                                height = (width * 16f / 9f).toInt()
+                            }
+                        }
+                    }
                 }
                 tile.addView(image); tile.addView(gap(7))
                 tile.addView(label(item.title, 13f, Color.WHITE, true))
