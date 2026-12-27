@@ -1338,6 +1338,40 @@ class MainActivity : Activity() {
         root.addView(gap(10))
 
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val listScroll = ScrollView(this).apply { isFillViewport = false; addView(list) }
+        val pendingThemeImages = mutableListOf<Triple<View, ImageView, GalleryWallpaper>>()
+
+        fun loadVisibleThemeImages() {
+            if (!listScroll.isAttachedToWindow || listScroll.height <= 0) return
+            val visibleTop = listScroll.scrollY
+            val visibleBottom = visibleTop + listScroll.height
+            pendingThemeImages.forEach { (tile, image, wallpaper) ->
+                if (tile.bottom >= visibleTop && tile.top <= visibleBottom && image.tag == null) {
+                    val loadKey = wallpaper.imageUrl + "|visible-theme|" + System.identityHashCode(image)
+                    if (galleryLoadsInFlight.add(loadKey)) {
+                        image.tag = "loading"
+                        try {
+                            galleryExecutor.execute {
+                                val bitmap = runCatching { loadGalleryBitmap(wallpaper.imageUrl, 620, 420) }.getOrNull()
+                                runOnUiThread {
+                                    if (!isFinishing && !isDestroyed && image.isAttachedToWindow && bitmap != null) {
+                                        image.setImageBitmap(bitmap)
+                                        image.tag = "loaded"
+                                    } else {
+                                        image.tag = null
+                                    }
+                                    galleryLoadsInFlight.remove(loadKey)
+                                }
+                            }
+                        } catch (_: java.util.concurrent.RejectedExecutionException) {
+                            image.tag = null
+                            galleryLoadsInFlight.remove(loadKey)
+                        }
+                    }
+                }
+            }
+        }
+
         fun applyTheme(item: Theme) {
             val matchingWallpaper = galleryWallpapers.firstOrNull { it.title == item.wallpaperTitle }
             if (matchingWallpaper != null) {
@@ -1352,6 +1386,7 @@ class MainActivity : Activity() {
         }
         fun render() {
             list.removeAllViews()
+            pendingThemeImages.clear()
             val filtered = themes.filter { item ->
                 val category = themePackCategory(item)
                 (selectedCategory == "All" || category == selectedCategory) &&
@@ -1442,24 +1477,11 @@ class MainActivity : Activity() {
                     setMargins(dp(4), dp(4), dp(4), dp(8))
                 })
 
-                val themeCardLoadKey = wallpaper?.imageUrl + "|theme-card|" + System.identityHashCode(preview)
-                if (wallpaper != null && galleryLoadsInFlight.add(themeCardLoadKey)) {
-                    try {
-                        galleryExecutor.execute {
-                            try {
-                                val bitmap = runCatching { loadGalleryBitmap(wallpaper.imageUrl, 620, 420) }.getOrNull()
-                                if (bitmap != null) runOnUiThread {
-                                    if (!isFinishing && !isDestroyed && preview.isAttachedToWindow) preview.setImageBitmap(bitmap)
-                                }
-                            } finally {
-                                galleryLoadsInFlight.remove(themeCardLoadKey)
-                            }
-                        }
-                    } catch (_: java.util.concurrent.RejectedExecutionException) {
-                        galleryLoadsInFlight.remove(themeCardLoadKey)
-                    }
+                if (wallpaper != null) {
+                    pendingThemeImages.add(Triple(card, preview, wallpaper))
                 }
             }
+            listScroll.post { loadVisibleThemeImages() }
         }
         fun renderCategoryButtons() {
             categoryRow.removeAllViews()
@@ -1485,11 +1507,13 @@ class MainActivity : Activity() {
             }
             override fun afterTextChanged(s: android.text.Editable?) = Unit
         })
-        val listScroll = ScrollView(this).apply { addView(list) }
         root.addView(listScroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(card("Back to discover", "Return to AS Theme Studio") { showCustomize() })
         render()
         setContentView(root)
+        listScroll.viewTreeObserver.addOnGlobalLayoutListener { loadVisibleThemeImages() }
+        listScroll.setOnScrollChangeListener { _, _, _, _, _ -> loadVisibleThemeImages() }
+        listScroll.post { loadVisibleThemeImages() }
     }
 
     private fun header(title: String): View = LinearLayout(this).apply {
