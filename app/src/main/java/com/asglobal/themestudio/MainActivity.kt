@@ -495,7 +495,7 @@ class MainActivity : Activity() {
         content.addView(label("Make your phone feel yours.", 24f, Color.WHITE, true))
         content.addView(gap(6))
         content.addView(label(
-            "Choose a wallpaper, then pick app icons that match its colours.",
+            "Choose one wallpaper. Matching app icon colours are selected automatically.",
             13f, Color.LTGRAY
         ))
         content.addView(gap(18))
@@ -514,7 +514,7 @@ class MainActivity : Activity() {
         hero.addView(label("One simple,\nbeautiful look.", 27f, Color.WHITE, true))
         hero.addView(gap(8))
         hero.addView(label(
-            "No complicated setup. Pick the background you love and choose an icon style with matching colours.",
+            "No extra icon selection. Pick the background you love and see its matching app icons on the Home Screen preview.",
             13f, Color.rgb(220, 230, 245)
         ))
         content.addView(hero)
@@ -529,7 +529,7 @@ class MainActivity : Activity() {
         wallpaperCard.addView(gap(6))
         wallpaperCard.addView(label("Choose one look for your phone", 18f, Color.WHITE, true))
         wallpaperCard.addView(label(
-            "When you choose a wallpaper, AS Theme Studio automatically matches the app icon colours and shows your complete Home Screen before applying.",
+            "Choose a wallpaper once. Matching icon colours appear automatically in the Home Screen preview.",
             12f, Color.LTGRAY
         ))
         wallpaperCard.addView(gap(12))
@@ -581,7 +581,7 @@ class MainActivity : Activity() {
         content.addView(wallpaperCard)
 
         content.addView(label(
-            "Note: Android may require a compatible launcher to change every app icon on the phone. This app can preview and save your chosen icon style.",
+            "Note: Android may require a compatible launcher to change app icons across the phone. AS Theme Studio previews and saves the matching icon style.",
             11f, Color.LTGRAY
         ))
         scroll.addView(content)
