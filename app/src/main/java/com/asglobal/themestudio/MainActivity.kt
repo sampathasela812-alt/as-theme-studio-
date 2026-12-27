@@ -524,83 +524,61 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(16), dp(16), dp(16))
             background = rounded(theme.panel, 20)
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { showWallpaperGallery() }
         }
-        wallpaperCard.addView(label("01  WALLPAPERS", 10f, Color.rgb(232, 190, 91), true))
+        wallpaperCard.addView(label("WALLPAPER + MATCHING APP ICONS", 10f, Color.rgb(232, 190, 91), true))
         wallpaperCard.addView(gap(6))
-        wallpaperCard.addView(label("Choose your background", 18f, Color.WHITE, true))
-        wallpaperCard.addView(label("Browse wallpapers or use a photo from your phone. Set it on your Home screen, Lock screen or both.", 12f, Color.LTGRAY))
+        wallpaperCard.addView(label("Choose one look for your phone", 18f, Color.WHITE, true))
+        wallpaperCard.addView(label(
+            "When you choose a wallpaper, AS Theme Studio automatically matches the app icon colours and shows your complete Home Screen before applying.",
+            12f, Color.LTGRAY
+        ))
         wallpaperCard.addView(gap(12))
-        wallpaperCard.addView(Button(this).apply {
-            text = "Choose wallpaper"
-            textSize = 14f
-            setTextColor(Color.rgb(8, 18, 36))
-            background = rounded(Color.rgb(232, 190, 91), 16)
-            setOnClickListener { showWallpaperGallery() }
-        }, LinearLayout.LayoutParams(-1, dp(46)))
-        content.addView(wallpaperCard)
-        content.addView(gap(12))
-
-        val iconCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(16), dp(16), dp(16))
-            background = rounded(theme.panel, 20)
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { showIconDesignGallery() }
+        val currentStyle = prefs.getString("icon_style", "classic") ?: "classic"
+        val iconBase = when (currentStyle) {
+            "soft" -> Color.rgb(104, 43, 75)
+            "neon" -> Color.rgb(10, 47, 76)
+            "gold" -> Color.rgb(59, 45, 24)
+            "glass" -> Color.rgb(65, 83, 110)
+            else -> Color.rgb(47, 58, 76)
         }
-        iconCard.addView(label("02  MATCHING APP ICONS", 10f, Color.rgb(232, 190, 91), true))
-        iconCard.addView(gap(6))
-        iconCard.addView(label("Choose an icon style", 18f, Color.WHITE, true))
-        iconCard.addView(label("Select a colour style and shape that goes with your wallpaper.", 12f, Color.LTGRAY))
-        iconCard.addView(gap(10))
-
-        val selectedStyle = prefs.getString("icon_style", "classic") ?: "classic"
-        val selectedShape = prefs.getString("icon_shape", "rounded") ?: "rounded"
-        val sampleRow = LinearLayout(this).apply {
+        val iconAccent = when (currentStyle) {
+            "soft" -> Color.rgb(255, 169, 207)
+            "neon" -> Color.rgb(75, 210, 250)
+            "gold" -> Color.rgb(238, 197, 110)
+            "glass" -> Color.WHITE
+            else -> Color.rgb(225, 235, 250)
+        }
+        val iconPreviewRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        val sampleColor = when (selectedStyle) {
-            "gold" -> Color.rgb(75, 55, 24)
-            "neon" -> Color.rgb(16, 48, 75)
-            "glass" -> Color.rgb(68, 78, 102)
-            "soft" -> Color.rgb(86, 63, 91)
-            else -> Color.rgb(49, 65, 91)
-        }
         listOf("☎", "✉", "◎", "♫", "⚙").forEach { symbol ->
-            sampleRow.addView(TextView(this).apply {
+            iconPreviewRow.addView(TextView(this).apply {
                 text = symbol
-                textSize = 21f
+                textSize = 20f
                 gravity = Gravity.CENTER
-                setTextColor(if (selectedStyle == "gold") Color.rgb(255, 218, 145) else Color.WHITE)
+                setTextColor(iconAccent)
                 background = GradientDrawable().apply {
-                    setColor(sampleColor)
-                    cornerRadius = when (selectedShape) {
-                        "circle" -> dp(28).toFloat()
-                        "square" -> dp(8).toFloat()
-                        else -> dp(14).toFloat()
-                    }
-                    setStroke(dp(1), Color.rgb(232, 190, 91))
+                    setColor(iconBase)
+                    cornerRadius = dp(14).toFloat()
+                    setStroke(dp(1), iconAccent)
                 }
             }, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
-                marginEnd = dp(4)
                 marginStart = dp(4)
+                marginEnd = dp(4)
             })
         }
-        iconCard.addView(sampleRow)
-        iconCard.addView(gap(12))
-        iconCard.addView(Button(this).apply {
-            text = "Choose matching icons"
-            textSize = 14f
+        wallpaperCard.addView(iconPreviewRow)
+        wallpaperCard.addView(gap(12))
+        wallpaperCard.addView(Button(this).apply {
+            text = "Choose wallpaper + matching icons"
+            textSize = 13f
+            isAllCaps = false
             setTextColor(Color.rgb(8, 18, 36))
             background = rounded(Color.rgb(232, 190, 91), 16)
-            setOnClickListener { showIconDesignGallery() }
-        }, LinearLayout.LayoutParams(-1, dp(46)))
-        content.addView(iconCard)
-        content.addView(gap(12))
+            setOnClickListener { showWallpaperGallery() }
+        }, LinearLayout.LayoutParams(-1, dp(48)))
+        content.addView(wallpaperCard)
 
         content.addView(label(
             "Note: Android may require a compatible launcher to change every app icon on the phone. This app can preview and save your chosen icon style.",
@@ -635,8 +613,6 @@ class MainActivity : Activity() {
         nav.addView(navItem("⌂", "Home", true) { showCustomize() },
             LinearLayout.LayoutParams(0, -2, 1f))
         nav.addView(navItem("▧", "Wallpapers") { showWallpaperGallery() },
-            LinearLayout.LayoutParams(0, -2, 1f))
-        nav.addView(navItem("✧", "Icons") { showIconDesignGallery() },
             LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(nav)
         setContentView(root)
