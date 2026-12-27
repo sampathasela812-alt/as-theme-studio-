@@ -624,16 +624,36 @@ class MainActivity : Activity() {
         val bottom = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(10), dp(8), dp(10), dp(8))
+            setPadding(dp(6), dp(7), dp(6), dp(7))
             background = GradientDrawable().apply {
-                setColor(Color.argb(190, Color.red(theme.panel), Color.green(theme.panel), Color.blue(theme.panel)))
+                setColor(Color.argb(205, Color.red(theme.panel), Color.green(theme.panel), Color.blue(theme.panel)))
                 cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), Color.argb(210, Color.red(theme.accent), Color.green(theme.accent), Color.blue(theme.accent)))
+                setStroke(dp(1), Color.argb(220, Color.red(theme.accent), Color.green(theme.accent), Color.blue(theme.accent)))
             }
         }
-        bottom.addView(label("Tap Search to find all installed apps", 11f, Color.WHITE).apply {
-            gravity = Gravity.CENTER
-        })
+        fun addDockAction(symbol: String, title: String, action: () -> Unit) {
+            val dockItem = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                isClickable = true
+                isFocusable = true
+                setPadding(dp(5), dp(3), dp(5), dp(3))
+                setOnClickListener(action)
+                contentDescription = title
+            }
+            dockItem.addView(TextView(this).apply {
+                text = symbol
+                textSize = 21f
+                gravity = Gravity.CENTER
+                setTextColor(theme.accent)
+            })
+            dockItem.addView(label(title, 9f, Color.WHITE, true).apply { gravity = Gravity.CENTER })
+            bottom.addView(dockItem, LinearLayout.LayoutParams(0, -2, 1f))
+        }
+        addDockAction("▦", "Apps") { showingLauncherHome = false; showApps() }
+        addDockAction("▧", "Wallpapers") { showingLauncherHome = false; showWallpaperGallery() }
+        addDockAction("✦", "Themes") { showingLauncherHome = false; showCustomize() }
+        addDockAction("⚙", "Settings") { showingLauncherHome = false; showCustomize() }
         content.addView(bottom)
         frame.addView(content, android.widget.FrameLayout.LayoutParams(-1, -1))
         setContentView(frame)
