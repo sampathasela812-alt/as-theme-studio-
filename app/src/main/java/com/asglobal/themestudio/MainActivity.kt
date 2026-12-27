@@ -1905,7 +1905,26 @@ class MainActivity : Activity() {
         GalleryWallpaper("Glitch Glam", "Glitch", "builtin:glitch"),
         GalleryWallpaper("Cool Blue Frost", "Cool Blue", "builtin:frost"),
         GalleryWallpaper("Surreal Dreamscape", "Surreal", "builtin:surreal"),
-        GalleryWallpaper("Neon Ace of Spades", "Cards", "builtin:ace")
+        GalleryWallpaper("Neon Ace of Spades", "Cards", "builtin:ace"),
+        GalleryWallpaper("Joker Crown: Emerald Throne", "Joker", "builtin:jester_emerald"),
+        GalleryWallpaper("Joker Crown: Crimson Chaos", "Joker", "builtin:jester_crimson"),
+        GalleryWallpaper("Royal Ace: Midnight Gold", "Cards", "builtin:ace_gold"),
+        GalleryWallpaper("Royal Ace: Ruby Night", "Cards", "builtin:ace_ruby"),
+        GalleryWallpaper("Neon Rain: Skyline", "Cyberpunk", "builtin:cyber_rain"),
+        GalleryWallpaper("Neon Rain: Supercar", "Cyberpunk", "builtin:cyber_car"),
+        GalleryWallpaper("Chrome Circuit", "Y2K", "builtin:chrome_circuit"),
+        GalleryWallpaper("Pink Glitch Dream", "Glitch", "builtin:glitch_pink"),
+        GalleryWallpaper("Dark Rose: Velvet Night", "Vamp Romantic", "builtin:vamp_rose"),
+        GalleryWallpaper("Moonlit Gothic Garden", "Dark Academia", "builtin:academia_moon"),
+        GalleryWallpaper("Celestial Blue Halo", "Celestial", "builtin:celestial_halo"),
+        GalleryWallpaper("Gummy Galaxy", "Gummy", "builtin:gummy_galaxy"),
+        GalleryWallpaper("Ocean Neon Pulse", "Ocean", "builtin:ocean_neon"),
+        GalleryWallpaper("Forest Spirit Glow", "Fantasy", "builtin:forest_spirit"),
+        GalleryWallpaper("Shadow Phantom", "Ghost", "builtin:phantom"),
+        GalleryWallpaper("Crystal Butterfly", "Flowers", "builtin:crystal_butterfly"),
+        GalleryWallpaper("Anime Starfall", "Anime", "builtin:anime_starfall"),
+        GalleryWallpaper("Luxury Black Gold", "Fashion", "builtin:luxury_gold"),
+        GalleryWallpaper("Midnight Track Racer", "Cars", "builtin:track_racer")
     )
 
     private fun galleryPlaceholder(title: String, accent: Int, base: Int): GradientDrawable {
@@ -1933,12 +1952,22 @@ class MainActivity : Activity() {
         val bitmap = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
         val canvas = android.graphics.Canvas(bitmap)
         val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-        val palette = when (key) {
-            "jester", "cards", "ace" -> intArrayOf(Color.rgb(5, 3, 15), Color.rgb(44, 8, 72), Color.rgb(4, 19, 22))
-            "cyberpunk", "glitch" -> intArrayOf(Color.rgb(2, 8, 24), Color.rgb(10, 34, 74), Color.rgb(55, 5, 62))
-            "y2k", "celestial", "frost" -> intArrayOf(Color.rgb(5, 18, 45), Color.rgb(65, 82, 130), Color.rgb(15, 8, 50))
-            "academia", "vamp" -> intArrayOf(Color.rgb(9, 5, 8), Color.rgb(55, 19, 28), Color.rgb(18, 23, 17))
-            "gummy" -> intArrayOf(Color.rgb(45, 8, 62), Color.rgb(195, 45, 118), Color.rgb(14, 85, 105))
+        val palette = when {
+            key.startsWith("jester") || key.startsWith("ace") || key == "cards" ->
+                intArrayOf(Color.rgb(5, 3, 15), Color.rgb(44, 8, 72), Color.rgb(4, 19, 22))
+            key.startsWith("cyber") || key == "cyberpunk" || key.startsWith("glitch") ->
+                intArrayOf(Color.rgb(2, 8, 24), Color.rgb(10, 34, 74), Color.rgb(55, 5, 62))
+            key.startsWith("chrome") || key == "y2k" || key.startsWith("celestial") || key == "frost" ->
+                intArrayOf(Color.rgb(5, 18, 45), Color.rgb(65, 82, 130), Color.rgb(15, 8, 50))
+            key.startsWith("academia") || key.startsWith("vamp") ->
+                intArrayOf(Color.rgb(9, 5, 8), Color.rgb(55, 19, 28), Color.rgb(18, 23, 17))
+            key.startsWith("gummy") ->
+                intArrayOf(Color.rgb(45, 8, 62), Color.rgb(195, 45, 118), Color.rgb(14, 85, 105))
+            key.startsWith("ocean") -> intArrayOf(Color.rgb(2, 12, 37), Color.rgb(0, 105, 150), Color.rgb(3, 10, 28))
+            key.startsWith("forest") -> intArrayOf(Color.rgb(3, 20, 20), Color.rgb(20, 92, 64), Color.rgb(5, 12, 22))
+            key.startsWith("phantom") -> intArrayOf(Color.rgb(4, 5, 18), Color.rgb(34, 35, 82), Color.rgb(5, 7, 20))
+            key.startsWith("crystal") || key.startsWith("anime") -> intArrayOf(Color.rgb(22, 8, 48), Color.rgb(130, 45, 130), Color.rgb(8, 20, 55))
+            key.startsWith("luxury") || key.startsWith("track") -> intArrayOf(Color.rgb(5, 8, 16), Color.rgb(65, 48, 22), Color.rgb(8, 12, 24))
             else -> intArrayOf(Color.rgb(7, 10, 28), Color.rgb(45, 35, 94), Color.rgb(4, 35, 55))
         }
         paint.shader = android.graphics.LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), palette, null, android.graphics.Shader.TileMode.CLAMP)
@@ -1946,12 +1975,16 @@ class MainActivity : Activity() {
         paint.shader = null
         val cx = w / 2f
         val cy = h * 0.55f
-        val glowColor = when (key) {
-            "jester", "cards", "ace" -> Color.rgb(192, 75, 255)
-            "cyberpunk", "glitch" -> Color.rgb(35, 220, 255)
-            "y2k", "celestial", "frost" -> Color.rgb(145, 190, 255)
-            "academia", "vamp" -> Color.rgb(214, 151, 83)
-            "gummy" -> Color.rgb(255, 115, 205)
+        val glowColor = when {
+            key.startsWith("jester") || key.startsWith("ace") || key == "cards" -> Color.rgb(192, 75, 255)
+            key.startsWith("cyber") || key == "cyberpunk" || key.startsWith("glitch") -> Color.rgb(35, 220, 255)
+            key.startsWith("chrome") || key == "y2k" || key.startsWith("celestial") || key == "frost" -> Color.rgb(145, 190, 255)
+            key.startsWith("academia") || key.startsWith("vamp") -> Color.rgb(214, 151, 83)
+            key.startsWith("gummy") || key.startsWith("crystal") || key.startsWith("anime") -> Color.rgb(255, 115, 205)
+            key.startsWith("ocean") -> Color.rgb(40, 220, 240)
+            key.startsWith("forest") -> Color.rgb(120, 240, 160)
+            key.startsWith("phantom") -> Color.rgb(135, 150, 255)
+            key.startsWith("luxury") || key.startsWith("track") -> Color.rgb(245, 194, 90)
             else -> Color.rgb(160, 130, 255)
         }
         paint.color = glowColor
