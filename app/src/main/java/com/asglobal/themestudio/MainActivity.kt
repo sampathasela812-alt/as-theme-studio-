@@ -1655,8 +1655,8 @@ class MainActivity : Activity() {
 
     private fun recommendedIconStyle(item: GalleryWallpaper): String = when (item.category) {
         "Flowers", "Cute", "Couple" -> "soft"
-        "Cars", "Bikes", "Architecture", "Nature" -> "gold"
-        "Ghost", "Dark", "Fantasy", "Space", "Gaming", "Anime", "Animals" -> "neon"
+        "Cars", "Car", "Bikes", "Bike", "Architecture", "Nature", "Fashion" -> "gold"
+        "Ghost", "Dark", "Fantasy", "Space", "Gaming", "Anime", "Animals", "Sports" -> "neon"
         "Ocean", "Alone", "City", "Minimal", "Abstract" -> "glass"
         else -> "classic"
     }
