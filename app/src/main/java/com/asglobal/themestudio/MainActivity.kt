@@ -1690,7 +1690,6 @@ class MainActivity : Activity() {
             override fun afterTextChanged(s: android.text.Editable?) = Unit
         })
         root.addView(listScroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(card("Back to discover", "Return to AS Theme Studio") { showCustomize() })
         render()
         setContentView(root)
         listScroll.viewTreeObserver.addOnGlobalLayoutListener { loadVisibleThemeImages() }
@@ -1875,7 +1874,7 @@ class MainActivity : Activity() {
         val root = pageRoot()
         root.addView(header("Wallpapers"))
         root.addView(gap(6))
-        root.addView(label("Premium wallpapers shown as part of coordinated theme previews.", 13f, Color.LTGRAY))
+        root.addView(label("A mixed premium collection of AI-inspired wallpapers with matching icon styles.", 13f, Color.LTGRAY))
         root.addView(gap(12))
 
         val search = EditText(this).apply {
@@ -1888,7 +1887,7 @@ class MainActivity : Activity() {
         }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)))
         root.addView(gap(10))
-        val categories = listOf("All", "Favorites", "Boys", "Girls", "Nature", "Ocean", "Space", "Abstract", "City", "Cars", "Bikes", "Animals", "Architecture", "Anime", "Cute", "Fashion", "Gaming", "Sports", "Flowers", "Minimal", "Alone", "Couple", "Ghost", "Dark", "Fantasy")
+        val categories = listOf("All", "Favorites", "Anime", "Aesthetic", "Flowers", "Cute", "Couple", "Cars", "Bikes", "Gaming", "Joker", "Ghost", "Dark", "Fantasy", "Neon", "3D", "Luxury", "Nature", "Ocean", "Space", "Animals", "Architecture", "Fashion", "Sports", "Minimal", "Alone")
         var selectedCategory = initialCategory?.takeIf { it in categories } ?: "All"
         var searchText = ""
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -1936,8 +1935,6 @@ class MainActivity : Activity() {
             val filtered = galleryWallpapers.filter { item ->
                 (selectedCategory == "All" ||
                     (selectedCategory == "Favorites" && favorites.contains(item.title)) ||
-                    (selectedCategory == "Boys" && item.category in setOf("Cars", "Bikes", "Gaming", "Sports", "Architecture")) ||
-                    (selectedCategory == "Girls" && item.category in setOf("Flowers", "Cute", "Fashion")) ||
                     item.category == selectedCategory) &&
                     (searchText.isBlank() || item.title.contains(searchText, true) || item.category.contains(searchText, true))
             }
