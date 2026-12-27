@@ -258,6 +258,12 @@ class MainActivity : Activity() {
         restoreAndSyncBackupPreferences()
         val savedTheme = prefs.getString("theme", defaultTheme.name)
         theme = themes.firstOrNull { it.name == savedTheme } ?: defaultTheme
+        if (!prefs.contains("icon_style")) {
+            prefs.edit().putString("icon_style", theme.iconStyle).apply()
+        }
+        if (!prefs.contains("icon_shape")) {
+            prefs.edit().putString("icon_shape", "rounded").apply()
+        }
         if (prefs.getBoolean("has_custom_accent", false)) {
             theme = theme.copy(accent = prefs.getInt("custom_accent", theme.accent), name = "Custom")
         }
