@@ -2325,9 +2325,14 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(0, -2, 1f))
         // Decorative character belongs to the selected wallpaper theme; it is not
         // battery/network information and does not imitate Android's system status bar.
+        statusRow.addView(label("▂▄▆█", 13f, styleAccent, true))
+        statusRow.addView(gap(8))
+        statusRow.addView(label("▰", 16f, styleAccent, true))
+        statusRow.addView(gap(8))
         statusRow.addView(label(themeCharacterFor(item.category), 19f, Color.WHITE, true))
         overlay.addView(statusRow)
-        val character = statusRow.getChildAt(1)
+        // These are decorative theme samples only, not live battery or signal readings.
+        val character = statusRow.getChildAt(statusRow.childCount - 1)
         ObjectAnimator.ofFloat(character, View.TRANSLATION_Y, 0f, -dp(4).toFloat(), 0f).apply {
             duration = 1500L
             repeatCount = ValueAnimator.INFINITE
@@ -2359,9 +2364,9 @@ class MainActivity : Activity() {
             setTextColor(Color.WHITE)
             setPadding(dp(14), 0, dp(14), 0)
             background = GradientDrawable().apply {
-                setColor(Color.argb(145, 18, 25, 42))
+                setColor(Color.argb(175, Color.red(styleColor), Color.green(styleColor), Color.blue(styleColor)))
                 cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), Color.argb(150, 255, 255, 255))
+                setStroke(dp(1), styleAccent)
             }
         }
         overlay.addView(searchPill, LinearLayout.LayoutParams(-1, dp(36)))
@@ -2395,9 +2400,9 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(dp(7), dp(7), dp(7), dp(7))
             background = GradientDrawable().apply {
-                setColor(Color.argb(150, 10, 17, 32))
+                setColor(Color.argb(185, Color.red(styleColor), Color.green(styleColor), Color.blue(styleColor)))
                 cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), Color.argb(120, 255, 255, 255))
+                setStroke(dp(1), styleAccent)
             }
         }
         previewApps.take(4).forEach { app ->
