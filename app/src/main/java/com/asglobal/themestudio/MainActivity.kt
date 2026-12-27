@@ -1653,165 +1653,188 @@ class MainActivity : Activity() {
     }
 
     private fun previewGalleryWallpaper(item: GalleryWallpaper) {
-        var selectedStyle = recommendedIconStyle(item)
-        val styleOptions = listOf(
-            Triple("soft", "Soft pastel", Color.rgb(239, 164, 194)),
-            Triple("neon", "Neon glow", Color.rgb(65, 205, 245)),
-            Triple("gold", "Luxury gold", Color.rgb(235, 194, 104)),
-            Triple("glass", "Glass", Color.rgb(205, 225, 255)),
-            Triple("classic", "Classic", Color.rgb(235, 240, 250))
-        )
-        val previewRoot = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(8), dp(14), dp(12))
-        }
-        val wallpaperPreview = ImageView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(-1, dp(250))
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            background = galleryPlaceholder(item.title, theme.accent, Color.rgb(16, 31, 53))
-            contentDescription = item.title + " wallpaper preview"
-        }
-        previewRoot.addView(wallpaperPreview)
-        previewRoot.addView(gap(12))
-        previewRoot.addView(label("APP ICON STYLE", 12f, theme.accent, true))
-        previewRoot.addView(label("Choose how your app icons will look with this wallpaper.", 12f, Color.LTGRAY))
-        previewRoot.addView(gap(8))
-        val styleRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val styleButtons = mutableListOf<Pair<String, Button>>()
-        val iconGrid = GridLayout(this).apply { columnCount = 4; useDefaultMargins = false }
-        val iconSamples = listOf("☎", "✉", "◎", "♫", "▶", "▣", "⌖", "⚙")
-        fun styleColor(key: String): Int = when (key) {
+        // One wallpaper selection automatically chooses its matching icon palette.
+        val selectedStyle = recommendedIconStyle(item)
+        val styleColor = when (selectedStyle) {
             "soft" -> Color.rgb(104, 43, 75)
             "neon" -> Color.rgb(10, 47, 76)
             "gold" -> Color.rgb(59, 45, 24)
-            "glass" -> Color.argb(170, 125, 155, 190)
+            "glass" -> Color.argb(190, 95, 125, 165)
             else -> Color.rgb(47, 58, 76)
         }
-        fun styleAccent(key: String): Int = when (key) {
+        val styleAccent = when (selectedStyle) {
             "soft" -> Color.rgb(255, 169, 207)
             "neon" -> Color.rgb(75, 210, 250)
             "gold" -> Color.rgb(238, 197, 110)
             "glass" -> Color.WHITE
             else -> Color.rgb(225, 235, 250)
         }
-        fun renderIconSamples() {
-            iconGrid.removeAllViews()
-            iconSamples.forEach { symbol ->
-                val sample = TextView(this).apply {
-                    text = symbol
-                    textSize = 23f
-                    gravity = Gravity.CENTER
-                    setTextColor(styleAccent(selectedStyle))
-                    background = GradientDrawable().apply {
-                        setColor(styleColor(selectedStyle))
-                        cornerRadius = dp(15).toFloat()
-                        setStroke(dp(if (selectedStyle == "neon" || selectedStyle == "gold") 2 else 1), styleAccent(selectedStyle))
-                    }
-                }
-                iconGrid.addView(sample, GridLayout.LayoutParams().apply {
-                    width = dp(54); height = dp(54)
-                    setMargins(dp(5), dp(5), dp(5), dp(5))
-                })
-            }
-        }
-        fun updateStyleButtons() {
-            styleButtons.forEach { (key, button) ->
-                button.text = if (key == selectedStyle) "✓ " + styleOptions.first { it.first == key }.second else styleOptions.first { it.first == key }.second
-                button.setTextColor(if (key == selectedStyle) Color.rgb(8, 18, 36) else Color.WHITE)
-                button.background = rounded(if (key == selectedStyle) styleAccent(key) else theme.panel, 16)
-            }
-            renderIconSamples()
-        }
-        styleOptions.forEach { (key, title, _) ->
-            val button = Button(this).apply {
-                text = title
-                textSize = 10f
-                isAllCaps = false
-                setPadding(dp(6), 0, dp(6), 0)
-                setOnClickListener { selectedStyle = key; updateStyleButtons() }
-            }
-            styleButtons.add(key to button)
-            styleRow.addView(button, LinearLayout.LayoutParams(0, dp(42), 1f).apply {
-                marginEnd = dp(4); marginStart = dp(4)
-            })
-        }
-        previewRoot.addView(styleRow)
-        previewRoot.addView(gap(8))
-        previewRoot.addView(iconGrid)
-        previewRoot.addView(gap(14))
 
-        // Coordinated widget and lock-screen samples make this a complete theme preview,
-        // rather than showing an isolated wallpaper and icon frame.
-        previewRoot.addView(label("MATCHING WIDGETS", 12f, theme.accent, true))
-        previewRoot.addView(gap(7))
-        val widgetPreview = LinearLayout(this).apply {
+        val previewRoot = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(8), dp(14), dp(12))
+        }
+        previewRoot.addView(label("THIS IS HOW YOUR HOME SCREEN WILL LOOK", 11f, theme.accent, true))
+        previewRoot.addView(gap(8))
+
+        // A phone-shaped live composition: wallpaper underneath, with clock and matching
+        // app icons layered on top so the user sees the finished result before applying.
+        val phoneFrame = android.widget.FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(-1, dp(390))
+            background = rounded(Color.rgb(7, 12, 24), 28)
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            clipToOutline = true
+        }
+        val wallpaperPreview = ImageView(this).apply {
+            layoutParams = android.widget.FrameLayout.LayoutParams(-1, -1)
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = galleryPlaceholder(item.title, theme.accent, Color.rgb(16, 31, 53))
+            contentDescription = item.title + " home screen wallpaper with matching app icons"
+        }
+        phoneFrame.addView(wallpaperPreview)
+
+        val overlay = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(14), dp(12), dp(14), dp(10))
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.argb(75, 5, 10, 22), Color.TRANSPARENT, Color.argb(95, 5, 10, 22)))
+        }
+        val statusRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(styleColor(selectedStyle), Color.rgb(12, 16, 31))).apply {
-                cornerRadius = dp(18).toFloat()
-                setStroke(dp(1), styleAccent(selectedStyle))
-            }
         }
-        val clockBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        clockBox.addView(TextClock(this).apply {
+        statusRow.addView(label("9:41", 11f, Color.WHITE, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        statusRow.addView(label("●  Wi-Fi  ▰", 10f, Color.WHITE, true))
+        overlay.addView(statusRow)
+        overlay.addView(gap(25))
+        val clock = TextClock(this).apply {
             format12Hour = "hh:mm"
             format24Hour = "HH:mm"
-            textSize = 31f
+            textSize = 43f
+            gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            typeface = Typeface.create("sans-serif", Typeface.BOLD)
-        })
-        clockBox.addView(label("SATURDAY  •  JANUARY 1", 9f, styleAccent(selectedStyle), true))
-        widgetPreview.addView(clockBox, LinearLayout.LayoutParams(0, -2, 1f))
-        widgetPreview.addView(label("☀  28°\nColombo", 13f, Color.WHITE, true))
-        previewRoot.addView(widgetPreview)
-        previewRoot.addView(gap(12))
-        previewRoot.addView(label("LOCK SCREEN STYLE", 12f, theme.accent, true))
+            typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+            setShadowLayer(dp(3).toFloat(), 0f, dp(2).toFloat(), Color.BLACK)
+        }
+        overlay.addView(clock)
+        overlay.addView(label("TUESDAY  •  YOUR HOME SCREEN", 9f, Color.WHITE, true))
+        overlay.addView(gap(22))
+
+        val searchPill = TextView(this).apply {
+            text = "⌕     Search"
+            textSize = 12f
+            gravity = Gravity.CENTER_VERTICAL
+            setTextColor(Color.WHITE)
+            setPadding(dp(14), 0, dp(14), 0)
+            background = GradientDrawable().apply {
+                setColor(Color.argb(145, 18, 25, 42))
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), Color.argb(150, 255, 255, 255))
+            }
+        }
+        overlay.addView(searchPill, LinearLayout.LayoutParams(-1, dp(36)))
+        overlay.addView(gap(17))
+
+        val iconGrid = GridLayout(this).apply {
+            columnCount = 4
+            useDefaultMargins = false
+        }
+        val samples = listOf(
+            "☎" to "Phone", "✉" to "Mail", "◎" to "Camera", "♫" to "Music",
+            "▶" to "Video", "▣" to "Photos", "⌖" to "Maps", "⚙" to "Settings"
+        )
+        samples.forEach { (symbol, title) ->
+            val cell = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(2), dp(3), dp(2), dp(4))
+            }
+            val icon = TextView(this).apply {
+                text = symbol
+                textSize = 21f
+                gravity = Gravity.CENTER
+                setTextColor(styleAccent)
+                background = GradientDrawable().apply {
+                    setColor(styleColor)
+                    cornerRadius = dp(15).toFloat()
+                    setStroke(dp(1), styleAccent)
+                }
+                elevation = dp(2).toFloat()
+            }
+            cell.addView(icon, LinearLayout.LayoutParams(dp(49), dp(49)))
+            cell.addView(gap(3))
+            cell.addView(label(title, 8f, Color.WHITE, true))
+            iconGrid.addView(cell, GridLayout.LayoutParams().apply {
+                width = 0
+                height = ViewGroup.LayoutParams.WRAP_CONTENT
+                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                setMargins(dp(2), dp(2), dp(2), dp(2))
+            })
+        }
+        overlay.addView(iconGrid)
+        val spacer = View(this)
+        overlay.addView(spacer, LinearLayout.LayoutParams(1, 0, 1f))
+        val dock = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(7), dp(7), dp(7), dp(7))
+            background = GradientDrawable().apply {
+                setColor(Color.argb(150, 10, 17, 32))
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), Color.argb(120, 255, 255, 255))
+            }
+        }
+        listOf("☎", "●", "✉", "◎").forEach { symbol ->
+            dock.addView(TextView(this).apply {
+                text = symbol
+                textSize = 20f
+                gravity = Gravity.CENTER
+                setTextColor(styleAccent)
+                background = GradientDrawable().apply {
+                    setColor(styleColor)
+                    cornerRadius = dp(13).toFloat()
+                    setStroke(dp(1), styleAccent)
+                }
+            }, LinearLayout.LayoutParams(0, dp(43), 1f).apply {
+                marginStart = dp(4)
+                marginEnd = dp(4)
+            })
+        }
+        overlay.addView(dock)
+        phoneFrame.addView(overlay, android.widget.FrameLayout.LayoutParams(-1, -1))
+        previewRoot.addView(phoneFrame)
+        previewRoot.addView(gap(10))
+        previewRoot.addView(label(
+            "Wallpaper: ${item.title}     •     Matching icons: ${selectedStyle.replaceFirstChar { it.uppercase() }}",
+            11f, Color.LTGRAY
+        ))
         previewRoot.addView(gap(6))
-        val lockPreview = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(12), dp(16), dp(12), dp(16))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(15, 13, 30), styleColor(selectedStyle))).apply {
-                cornerRadius = dp(18).toFloat()
-                setStroke(dp(1), styleAccent(selectedStyle))
-            }
-        }
-        lockPreview.addView(TextClock(this).apply {
-            format12Hour = "hh:mm"
-            format24Hour = "HH:mm"
-            textSize = 38f
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-        })
-        lockPreview.addView(label("SATURDAY, JANUARY 1", 10f, styleAccent(selectedStyle), true))
-        lockPreview.addView(label("Wallpaper • App icons • Widgets • Lock screen", 10f, Color.LTGRAY))
-        previewRoot.addView(lockPreview)
-        updateStyleButtons()
+        previewRoot.addView(label(
+            "Choose one wallpaper. AS Theme Studio selects the matching icon look automatically.",
+            12f, Color.WHITE
+        ))
 
         val dialog = AlertDialog.Builder(this)
-            .setTitle(item.title + " · Wallpaper + icon pack")
+            .setTitle("Preview your complete home screen")
             .setView(ScrollView(this).apply { addView(previewRoot) })
-            .setNegativeButton("Close", null)
-            .setPositiveButton("Apply wallpaper + icons", null)
+            .setNegativeButton("Back", null)
+            .setPositiveButton("Apply this look", null)
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 prefs.edit().putString("icon_style", selectedStyle)
-                    .putString("icon_shape", "rounded").apply()
+                    .putString("icon_shape", "rounded")
+                    .apply()
                 loadedIconPackPackage = null
                 iconPackMap = emptyMap()
                 dialog.dismiss()
-                showWallpaperTargetDialog { wallpaperFlags ->
-                    applyGalleryWallpaper(item, wallpaperFlags)
-                }
+                applyGalleryWallpaper(item, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
             }
         }
         dialog.show()
 
-        // Use the in-memory cache first so previously viewed wallpapers appear immediately.
         val cached = galleryBitmapCache.get(item.imageUrl)
         if (cached != null) {
             wallpaperPreview.setImageBitmap(cached)
