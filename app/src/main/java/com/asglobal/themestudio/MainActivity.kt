@@ -174,6 +174,7 @@ class MainActivity : Activity() {
     )
     private var theme = themes[0]
     private var wallpaperUri: Uri? = null
+    private var openedAsHome = false
     private val prefs by lazy { getSharedPreferences("theme_studio", MODE_PRIVATE) }
     private val widgetHostId = 8246
     private lateinit var appWidgetHost: AppWidgetHost
@@ -216,7 +217,28 @@ class MainActivity : Activity() {
         if (currentHomePage != prefs.getInt("current_home_page", 0)) prefs.edit().putInt("current_home_page", currentHomePage).apply()
         migrateWidgetHeightsToDp()
         appWidgetHost = AppWidgetHost(this, widgetHostId)
-        showHome()
+        openedAsHome = isHomeLauncherIntent(intent)
+        if (openedAsHome) showLauncherHome() else showHome()
+    }
+
+    private fun isHomeLauncherIntent(source: Intent?): Boolean =
+        source?.action == Intent.ACTION_MAIN &&
+            source.categories?.contains(Intent.CATEGORY_HOME) == true
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openedAsHome = isHomeLauncherIntent(intent)
+        if (openedAsHome) showLauncherHome() else showHome()
+    }
+
+    @Deprecated("Use Android's predictive back handling")
+    override fun onBackPressed() {
+        if (openedAsHome && !showingLauncherHome) {
+            showLauncherHome()
+        } else {
+            super.onBackPressed()
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -353,9 +375,149 @@ class MainActivity : Activity() {
 
     private fun section(text: String) = label(text.uppercase(), 12f, theme.accent, true)
 
+    private var showingLauncherHome = false
+
     private fun showHome() {
-        // AS Theme Studio is a customization store, not a replacement phone launcher.
-        showCustomize()
+        if (openedAsHome) showLauncherHome() else showCustomize()
+    }
+
+    private fun showLauncherHome() {
+        showingLauncherHome = true
+        val apps = packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
+            .filter { packageManager.getLaunchIntentForPackage(it.packageName) != null }
+            .sortedBy { app ->
+                runCatching { packageManager.getApplicationLabel(app).toString().lowercase() }
+                    .getOrDefault(app.packageName.lowercase())
+            }
+        val frame = android.widget.FrameLayout(this)
+        val wallpaper = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            contentDescription = "Current phone wallpaper"
+            setImageDrawable(runCatching { WallpaperManager.getInstance(this@MainActivity).drawable }.getOrNull())
+        }
+        frame.addView(wallpaper, android.widget.FrameLayout.LayoutParams(-1, -1))
+        val scrim = View(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.argb(105, 5, 10, 22), Color.argb(25, 5, 10, 22), Color.argb(150, 5, 10, 22)))
+        }
+        frame.addView(scrim, android.widget.FrameLayout.LayoutParams(-1, -1))
+
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(18), dp(18), dp(14))
+        }
+        val top = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        top.addView(label("AS THEME STUDIO", 11f, Color.WHITE, true), LinearLayout.LayoutParams(0, -2, 1f))
+        top.addView(TextView(this).apply {
+            text = "⚙"
+            textSize = 23f
+            gravity = Gravity.CENTER
+            setTextColor(Color.rgb(238, 197, 110))
+            setOnClickListener {
+                showingLauncherHome = false
+                showCustomize()
+            }
+            contentDescription = "Open AS Theme Studio settings"
+        }, LinearLayout.LayoutParams(dp(44), dp(44)))
+        content.addView(top)
+        content.addView(View(this), LinearLayout.LayoutParams(1, dp(22)))
+        content.addView(TextClock(this).apply {
+            format12Hour = "hh:mm"
+            format24Hour = "HH:mm"
+            textSize = 48f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+            setShadowLayer(dp(3).toFloat(), 0f, dp(2).toFloat(), Color.BLACK)
+        })
+        content.addView(label(java.text.SimpleDateFormat("EEEE, d MMMM", java.util.Locale.getDefault()).format(java.util.Date()),
+            13f, Color.WHITE, true).apply { gravity = Gravity.CENTER })
+        content.addView(View(this), LinearLayout.LayoutParams(1, dp(24)))
+
+        val search = TextView(this).apply {
+            text = "⌕     Search apps"
+            textSize = 13f
+            gravity = Gravity.CENTER_VERTICAL
+            setTextColor(Color.WHITE)
+            setPadding(dp(16), 0, dp(16), 0)
+            background = GradientDrawable().apply {
+                setColor(Color.argb(135, 14, 22, 38))
+                cornerRadius = dp(24).toFloat()
+                setStroke(dp(1), Color.argb(145, 255, 255, 255))
+            }
+            setOnClickListener { showingLauncherHome = false; showApps() }
+        }
+        content.addView(search, LinearLayout.LayoutParams(-1, dp(44)))
+        content.addView(View(this), LinearLayout.LayoutParams(1, dp(16)))
+
+        val grid = GridLayout(this).apply {
+            columnCount = prefs.getInt("drawer_columns", 4).coerceIn(3, 5)
+            useDefaultMargins = false
+        }
+        val visibleApps = apps.take(20)
+        visibleApps.forEach { app ->
+            val iconDrawable = runCatching { iconForPackage(app.packageName) }.getOrNull()
+                ?: return@forEach
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(3), dp(7), dp(3), dp(7))
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { launchInstalledApp(app.packageName) }
+                setOnLongClickListener {
+                    showAppActions(app.packageName)
+                    true
+                }
+            }
+            val icon = ImageView(this).apply {
+                setImageDrawable(iconDrawable)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                background = iconShapeBackground()
+                setPadding(dp(7), dp(7), dp(7), dp(7))
+                layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+                contentDescription = runCatching { packageManager.getApplicationLabel(app).toString() }.getOrDefault("App")
+            }
+            item.addView(icon)
+            if (prefs.getBoolean("show_drawer_app_labels", true)) {
+                item.addView(label(
+                    runCatching { packageManager.getApplicationLabel(app).toString() }.getOrDefault("App"),
+                    9f, Color.WHITE
+                ).apply { gravity = Gravity.CENTER; maxLines = 2 })
+            }
+            grid.addView(item, GridLayout.LayoutParams().apply {
+                width = 0
+                height = ViewGroup.LayoutParams.WRAP_CONTENT
+                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                setMargins(dp(2), dp(2), dp(2), dp(5))
+            })
+        }
+        val gridScroll = ScrollView(this).apply {
+            isFillViewport = false
+            addView(grid)
+        }
+        content.addView(gridScroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val bottom = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            background = GradientDrawable().apply {
+                setColor(Color.argb(150, 10, 17, 32))
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), Color.argb(130, 255, 255, 255))
+            }
+        }
+        bottom.addView(label("Swipe up or tap Search to find all apps", 11f, Color.WHITE).apply {
+            gravity = Gravity.CENTER
+        })
+        content.addView(bottom)
+        frame.addView(content, android.widget.FrameLayout.LayoutParams(-1, -1))
+        setContentView(frame)
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.rgb(7, 13, 27)
     }
 
     private fun isVersionNewer(latest: String, installed: String): Boolean {
@@ -582,6 +744,19 @@ class MainActivity : Activity() {
 
         content.addView(label(
             "Note: Android may require a compatible launcher to change app icons across the phone. AS Theme Studio previews and saves the matching icon style.",
+            11f, Color.LTGRAY
+        ))
+        content.addView(gap(10))
+        content.addView(Button(this).apply {
+            text = "Use AS Theme Studio as my phone Home app"
+            isAllCaps = false
+            setTextColor(Color.rgb(8, 18, 36))
+            background = rounded(Color.rgb(232, 190, 91), 16)
+            setOnClickListener { openHomeSettings() }
+        }, LinearLayout.LayoutParams(-1, dp(48)))
+        content.addView(gap(6))
+        content.addView(label(
+            "One-time setup: choose AS Theme Studio in Android Home app settings to show your wallpaper and matching app icons whenever you press Home.",
             11f, Color.LTGRAY
         ))
         scroll.addView(content)
