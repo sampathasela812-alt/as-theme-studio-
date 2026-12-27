@@ -312,13 +312,14 @@ class MainActivity : Activity() {
         val parent = oldPanel.parent as? ViewGroup ?: return
         val index = parent.indexOfChild(oldPanel)
         if (index < 0) return
+        val previousLayoutParams = oldPanel.layoutParams
         chargingAnimator?.cancel()
         chargingAnimator = null
         networkAnimator?.cancel()
         networkAnimator = null
         val refreshedPanel = buildDeviceStatusPanel()
         parent.removeViewAt(index)
-        parent.addView(refreshedPanel, index)
+        parent.addView(refreshedPanel, index, previousLayoutParams)
         deviceStatusPanelRef = java.lang.ref.WeakReference(refreshedPanel)
     }
 
