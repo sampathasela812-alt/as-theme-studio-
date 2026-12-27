@@ -1803,6 +1803,58 @@ class MainActivity : Activity() {
         dialog.show()
     }
 
+    private fun buildThemedPreviewApp(
+        app: ApplicationInfo,
+        style: String,
+        iconSize: Int,
+        showLabel: Boolean
+    ): View {
+        val frameColor = when (style) {
+            "soft" -> Color.rgb(104, 43, 75)
+            "neon" -> Color.rgb(10, 47, 76)
+            "gold" -> Color.rgb(59, 45, 24)
+            "glass" -> Color.rgb(65, 83, 110)
+            else -> Color.rgb(47, 58, 76)
+        }
+        val accentColor = when (style) {
+            "soft" -> Color.rgb(255, 169, 207)
+            "neon" -> Color.rgb(75, 210, 250)
+            "gold" -> Color.rgb(238, 197, 110)
+            "glass" -> Color.WHITE
+            else -> Color.rgb(225, 235, 250)
+        }
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(2), dp(3), dp(2), dp(3))
+        }
+        val icon = ImageView(this).apply {
+            setImageDrawable(
+                runCatching { iconForPackage(app.packageName) }.getOrNull()
+                    ?: runCatching { packageManager.getApplicationIcon(app) }.getOrNull()
+            )
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            background = GradientDrawable().apply {
+                setColor(frameColor)
+                cornerRadius = dp(14).toFloat()
+                setStroke(dp(1), accentColor)
+            }
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            contentDescription = runCatching {
+                packageManager.getApplicationLabel(app).toString()
+            }.getOrDefault("App")
+        }
+        container.addView(icon, LinearLayout.LayoutParams(dp(iconSize), dp(iconSize)))
+        if (showLabel) {
+            container.addView(gap(3))
+            container.addView(label(
+                runCatching { packageManager.getApplicationLabel(app).toString() }.getOrDefault("App"),
+                8f, Color.WHITE, true
+            ).apply { gravity = Gravity.CENTER; maxLines = 1 })
+        }
+        return container
+    }
+
     private fun previewGalleryWallpaper(item: GalleryWallpaper) {
         // One wallpaper selection automatically chooses its matching icon palette.
         val selectedStyle = recommendedIconStyle(item)
@@ -1888,43 +1940,27 @@ class MainActivity : Activity() {
         overlay.addView(searchPill, LinearLayout.LayoutParams(-1, dp(36)))
         overlay.addView(gap(17))
 
+        val previewApps = packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
+            .filter { it.packageName != packageName && packageManager.getLaunchIntentForPackage(it.packageName) != null }
+            .sortedBy { app ->
+                runCatching { packageManager.getApplicationLabel(app).toString().lowercase() }
+                    .getOrDefault(app.packageName.lowercase())
+            }
+            .take(8)
         val iconGrid = GridLayout(this).apply {
             columnCount = 4
             useDefaultMargins = false
         }
-        val samples = listOf(
-            "☎" to "Phone", "✉" to "Mail", "◎" to "Camera", "♫" to "Music",
-            "▶" to "Video", "▣" to "Photos", "⌖" to "Maps", "⚙" to "Settings"
-        )
-        samples.forEach { (symbol, title) ->
-            val cell = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setPadding(dp(2), dp(3), dp(2), dp(4))
-            }
-            val icon = TextView(this).apply {
-                text = symbol
-                textSize = 21f
-                gravity = Gravity.CENTER
-                setTextColor(styleAccent)
-                background = GradientDrawable().apply {
-                    setColor(styleColor)
-                    cornerRadius = dp(15).toFloat()
-                    setStroke(dp(1), styleAccent)
-                }
-                elevation = dp(2).toFloat()
-            }
-            cell.addView(icon, LinearLayout.LayoutParams(dp(49), dp(49)))
-            cell.addView(gap(3))
-            cell.addView(label(title, 8f, Color.WHITE, true))
-            iconGrid.addView(cell, GridLayout.LayoutParams().apply {
-                width = 0
-                height = ViewGroup.LayoutParams.WRAP_CONTENT
-                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-                setMargins(dp(2), dp(2), dp(2), dp(2))
-            })
+        previewApps.forEach { app ->
+            iconGrid.addView(buildThemedPreviewApp(app, selectedStyle, 45, true),
+                GridLayout.LayoutParams().apply {
+                    width = 0
+                    height = ViewGroup.LayoutParams.WRAP_CONTENT
+                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                    setMargins(dp(2), dp(2), dp(2), dp(2))
+                })
         }
-        overlay.addView(iconGrid)
+
         val spacer = View(this)
         overlay.addView(spacer, LinearLayout.LayoutParams(1, 0, 1f))
         val dock = LinearLayout(this).apply {
@@ -1937,21 +1973,12 @@ class MainActivity : Activity() {
                 setStroke(dp(1), Color.argb(120, 255, 255, 255))
             }
         }
-        listOf("☎", "●", "✉", "◎").forEach { symbol ->
-            dock.addView(TextView(this).apply {
-                text = symbol
-                textSize = 20f
-                gravity = Gravity.CENTER
-                setTextColor(styleAccent)
-                background = GradientDrawable().apply {
-                    setColor(styleColor)
-                    cornerRadius = dp(13).toFloat()
-                    setStroke(dp(1), styleAccent)
-                }
-            }, LinearLayout.LayoutParams(0, dp(43), 1f).apply {
-                marginStart = dp(4)
-                marginEnd = dp(4)
-            })
+        previewApps.take(4).forEach { app ->
+            dock.addView(buildThemedPreviewApp(app, selectedStyle, 39, false),
+                LinearLayout.LayoutParams(0, dp(43), 1f).apply {
+                    marginStart = dp(3)
+                    marginEnd = dp(3)
+                })
         }
         overlay.addView(dock)
         phoneFrame.addView(overlay, android.widget.FrameLayout.LayoutParams(-1, -1))
