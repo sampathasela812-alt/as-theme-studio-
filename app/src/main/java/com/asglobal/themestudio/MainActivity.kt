@@ -2734,36 +2734,33 @@ class MainActivity : Activity() {
     }
 
     private fun themeCharacterFor(category: String): String = when (category.lowercase()) {
-        "anime" -> "🌸"
-        "flowers", "flower", "aesthetic" -> "🦋"
-        "cute" -> "🐱"
-        "couple" -> "💕"
-        "cars", "car" -> "🏎️"
+        "anime", "anime starfall", "anime scarlet storm" -> "🌸"
+        "flowers", "flower", "aesthetic", "cherry blossom night", "moonlit sakura garden",
+        "crystal butterfly", "crystal butterfly glow" -> "🦋"
+        "cute", "kawaii lavender kitty", "dreamy cloud pastel" -> "🐱"
+        "couple", "couple night", "couple ocean", "couple pink", "couple golden", "couple moon" -> "💕"
+        "cars", "car", "midnight track racer", "neon rain supercar" -> "🏎️"
         "bikes", "bike" -> "🏍️"
         "gaming" -> "🎮"
-        "ghost", "dark" -> "👻"
-        "fantasy" -> "🐉"
-        "nature" -> "🦋"
+        "ghost", "dark", "shadow phantom", "phantom blue eclipse", "ghost mist", "phantom moon", "dark spirit", "midnight fog" -> "👻"
+        "fantasy", "forest spirit glow", "shadow realm", "crimson dragon anime" -> "🐉"
+        "nature", "solo path", "sunset paradise", "purple night nature" -> "🦋"
         "animals" -> "🐾"
-        "ocean" -> "🐬"
-        "space" -> "🌙"
-        "luxury" -> "✧"
+        "ocean", "ocean neon pulse", "ocean aurora dream" -> "🐬"
+        "space", "celestial", "celestial blue halo" -> "🪐"
+        "luxury", "luxury black gold", "royal midnight gold" -> "✧"
         "sports" -> "⚡"
         "architecture", "city" -> "🌆"
         "fashion" -> "💎"
         "minimal" -> "✦"
-        "alone" -> "🌙"
-        "joker", "cards" -> "🃏"
-        "cyberpunk", "glitch" -> "⚡"
-        "y2k" -> "💿"
-        "vamp romantic" -> "🥀"
-        "dark academia" -> "📚"
-        "celestial" -> "🪐"
-        "gummy" -> "🍬"
-        "dark academia" -> "📚"
-        "vamp romantic" -> "🥀"
-        "celestial" -> "🪐"
-        "gummy" -> "🍬"
+        "alone", "solo road", "solo dunes" -> "🌙"
+        "joker", "cards", "joker crown: emerald throne", "joker crown: crimson chaos",
+        "royal ace: midnight gold", "royal ace: ruby night" -> "🃏"
+        "cyberpunk", "glitch", "neon rain: skyline", "neon rain: supercar", "pink glitch dream" -> "⚡"
+        "y2k", "chrome circuit" -> "💿"
+        "dark academia", "moonlit gothic garden" -> "📚"
+        "vamp romantic", "dark rose: velvet night" -> "🥀"
+        "gummy", "gummy galaxy" -> "🍬"
         "cool blue" -> "❄️"
         "surreal" -> "🔮"
         "neon" -> "💫"
@@ -5445,15 +5442,19 @@ class MainActivity : Activity() {
     private fun activeWallpaperAccent(): Int = when (
         prefs.getString("selected_wallpaper_category", "").orEmpty().lowercase()
     ) {
-        "anime", "flowers", "flower", "cute", "aesthetic", "couple" -> Color.rgb(255, 125, 195)
-        "cars", "car", "bikes", "bike", "gaming", "ocean", "cyberpunk", "cool blue" -> Color.rgb(80, 205, 245)
-        "nature", "animals", "forest" -> Color.rgb(132, 214, 140)
-        "ghost", "dark", "space", "fantasy", "surreal" -> Color.rgb(160, 145, 255)
-        "architecture", "city", "luxury", "fashion", "joker", "cards", "dark academia" -> Color.rgb(232, 190, 91)
-        "vamp romantic" -> Color.rgb(190, 55, 95)
-        "y2k", "glitch" -> Color.rgb(90, 235, 230)
-        "gummy" -> Color.rgb(255, 155, 220)
-        "celestial" -> Color.rgb(170, 205, 255)
+        "anime", "flowers", "flower", "cute", "aesthetic", "couple", "gummy",
+        "cherry blossom night", "moonlit sakura garden", "kawaii lavender kitty",
+        "dreamy cloud pastel", "crystal butterfly", "crystal butterfly glow" -> Color.rgb(255, 125, 195)
+        "cars", "car", "bikes", "bike", "gaming", "ocean", "cyberpunk", "cool blue",
+        "neon rain: skyline", "neon rain: supercar", "ocean neon pulse", "ocean aurora dream" -> Color.rgb(80, 205, 245)
+        "nature", "animals", "forest spirit glow", "solo path", "sunset paradise" -> Color.rgb(132, 214, 140)
+        "ghost", "dark", "space", "fantasy", "celestial", "surreal", "shadow phantom",
+        "phantom blue eclipse", "ghost mist", "phantom moon", "dark spirit", "midnight fog" -> Color.rgb(160, 145, 255)
+        "architecture", "city", "luxury", "fashion", "joker", "cards", "dark academia",
+        "joker crown: emerald throne", "joker crown: crimson chaos", "royal ace: midnight gold",
+        "royal ace: ruby night", "luxury black gold" -> Color.rgb(232, 190, 91)
+        "vamp romantic", "dark rose: velvet night" -> Color.rgb(190, 55, 95)
+        "y2k", "glitch", "chrome circuit", "pink glitch dream" -> Color.rgb(90, 235, 230)
         "sports" -> Color.rgb(255, 152, 92)
         else -> theme.accent
     }
