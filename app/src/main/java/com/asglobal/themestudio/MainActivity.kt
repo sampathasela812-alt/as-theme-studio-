@@ -475,7 +475,10 @@ class MainActivity : Activity() {
             contentDescription = "Open AS Theme Studio settings"
         }, LinearLayout.LayoutParams(dp(44), dp(44)))
         content.addView(top)
-        content.addView(View(this), LinearLayout.LayoutParams(1, dp(22)))
+        val liveStatusPanel = buildDeviceStatusPanel()
+        content.addView(liveStatusPanel, LinearLayout.LayoutParams(-1, -2))
+        deviceStatusPanelRef = java.lang.ref.WeakReference(liveStatusPanel)
+        content.addView(View(this), LinearLayout.LayoutParams(1, dp(14)))
         content.addView(TextClock(this).apply {
             format12Hour = "hh:mm"
             format24Hour = "HH:mm"
@@ -1949,7 +1952,7 @@ class MainActivity : Activity() {
             textSize = 11f
             setTextColor(Color.WHITE)
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        statusRow.addView(label("●  Wi-Fi  ▰  61%", 10f, Color.WHITE, true))
+        statusRow.addView(label("♥  4G  ▮▮▮  ▰  61%", 10f, Color.WHITE, true))
         overlay.addView(statusRow)
         overlay.addView(gap(25))
         val clock = TextClock(this).apply {
@@ -2262,7 +2265,7 @@ class MainActivity : Activity() {
             textSize = 11f
             setTextColor(Color.WHITE)
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        status.addView(label("●  Wi-Fi  ▰", 10f, Color.WHITE, true))
+        status.addView(label("♥  4G  ▮▮▮  ▰  61%", 10f, Color.WHITE, true))
         overlay.addView(status)
         overlay.addView(gap(24))
         overlay.addView(TextClock(this).apply {
