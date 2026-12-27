@@ -188,7 +188,10 @@ class MainActivity : Activity() {
     private var backupPreferenceListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
     private val backupablePreferenceKeys = setOf(
         "theme", "has_custom_accent", "custom_accent",
-        "icon_style", "icon_shape", "wallpaper_favorites", "selected_icon_pack", "wallpaper_uri"
+        "icon_style", "icon_shape", "wallpaper_favorites", "saved_theme_packs",
+        "selected_icon_pack", "wallpaper_uri", "selected_wallpaper_category",
+        "selected_wallpaper_title", "selected_wallpaper_icon_style",
+        "status_panel_style", "signal_bar_style"
     )
     private val widgetHostId = 8246
     private lateinit var appWidgetHost: AppWidgetHost
