@@ -281,7 +281,7 @@ class MainActivity : Activity() {
         migrateWidgetHeightsToDp()
         appWidgetHost = AppWidgetHost(this, widgetHostId)
         openedAsHome = isHomeLauncherIntent(intent)
-        if (openedAsHome) showLauncherHome() else showHome()
+        if (openedAsHome) showLauncherHome() else showWallpaperGallery()
     }
 
     private fun isHomeLauncherIntent(source: Intent?): Boolean =
@@ -292,7 +292,7 @@ class MainActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         openedAsHome = isHomeLauncherIntent(intent)
-        if (openedAsHome) showLauncherHome() else showHome()
+        if (openedAsHome) showLauncherHome() else showWallpaperGallery()
     }
 
     @Deprecated("Use Android's predictive back handling")
@@ -444,7 +444,7 @@ class MainActivity : Activity() {
     private var showingLauncherHome = false
 
     private fun showHome() {
-        if (openedAsHome) showLauncherHome() else showCustomize()
+        if (openedAsHome) showLauncherHome() else showWallpaperGallery()
     }
 
     private fun showLauncherHome() {
@@ -985,7 +985,6 @@ class MainActivity : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(card("How to add a widget", "Use your phone launcher’s widget picker. This app helps you discover compatible widget providers.") {})
         root.addView(gap(8))
-        root.addView(card("Back to discover", "Return to AS Theme Studio") { showCustomize() })
         setContentView(root)
     }
 
@@ -1878,8 +1877,6 @@ class MainActivity : Activity() {
         root.addView(gap(6))
         root.addView(label("Premium wallpapers shown as part of coordinated theme previews.", 13f, Color.LTGRAY))
         root.addView(gap(12))
-        root.addView(card("＋  Choose from your phone", "Use one of your own photos as wallpaper") { chooseWallpaper() })
-        root.addView(gap(12))
 
         val search = EditText(this).apply {
             hint = "Search wallpapers"
@@ -1897,7 +1894,7 @@ class MainActivity : Activity() {
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val chipScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) }
         root.addView(chipScroll); root.addView(gap(10))
-        val grid = GridLayout(this).apply { columnCount = 2; useDefaultMargins = false }
+        val grid = GridLayout(this).apply { columnCount = 1; useDefaultMargins = false }
         val scroll = ScrollView(this).apply { isFillViewport = false }
         val pendingWallpaperImages = mutableListOf<Triple<View, ImageView, GalleryWallpaper>>()
 
@@ -1959,7 +1956,7 @@ class MainActivity : Activity() {
                     setOnClickListener { previewGalleryWallpaper(item) }
                 }
                 val image = ImageView(this).apply {
-                    layoutParams = LinearLayout.LayoutParams(-1, dp(166))
+                    layoutParams = LinearLayout.LayoutParams(-1, dp(238))
                     scaleType = ImageView.ScaleType.CENTER_CROP
                     background = galleryPlaceholder(item.title, theme.accent, Color.rgb(16, 31, 53))
                     contentDescription = item.title
@@ -2015,8 +2012,8 @@ class MainActivity : Activity() {
                     }
                 }, LinearLayout.LayoutParams(-1, dp(38)))
                 grid.addView(tile, GridLayout.LayoutParams().apply {
-                    width = 0; height = ViewGroup.LayoutParams.WRAP_CONTENT
-                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                    width = -1; height = ViewGroup.LayoutParams.WRAP_CONTENT
+                    columnSpec = GridLayout.spec(0, 1)
                     setMargins(dp(4), dp(4), dp(4), dp(8))
                 })
                 pendingWallpaperImages.add(Triple(tile, image, item))
