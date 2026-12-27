@@ -516,25 +516,47 @@ class MainActivity : Activity() {
         content.addView(liveStatusPanel, LinearLayout.LayoutParams(-1, -2))
         deviceStatusPanelRef = java.lang.ref.WeakReference(liveStatusPanel)
         content.addView(View(this), LinearLayout.LayoutParams(1, dp(14)))
-        content.addView(TextClock(this).apply {
+        // A compact theme-aware clock widget keeps the home screen visually coordinated.
+        val clockWidget = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(
+                    Color.argb(185, Color.red(theme.panel), Color.green(theme.panel), Color.blue(theme.panel)),
+                    Color.argb(125, Color.red(theme.background), Color.green(theme.background), Color.blue(theme.background))
+                )).apply {
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), Color.argb(205, Color.red(theme.accent), Color.green(theme.accent), Color.blue(theme.accent)))
+            }
+        }
+        clockWidget.addView(TextClock(this).apply {
             format12Hour = "hh:mm"
             format24Hour = "HH:mm"
-            textSize = 48f
+            textSize = 46f
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
             setShadowLayer(dp(3).toFloat(), 0f, dp(2).toFloat(), Color.BLACK)
+            contentDescription = "Live clock"
         })
-        content.addView(TextClock(this).apply {
-            format12Hour = "EEEE, d MMMM"
-            format24Hour = "EEEE, d MMMM"
-            textSize = 13f
+        clockWidget.addView(TextClock(this).apply {
+            format12Hour = "EEEE  •  d MMMM"
+            format24Hour = "EEEE  •  d MMMM"
+            textSize = 12f
             gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
+            setTextColor(theme.accent)
             typeface = selectedTypeface(Typeface.BOLD)
             contentDescription = "Current date"
         })
-        content.addView(View(this), LinearLayout.LayoutParams(1, dp(24)))
+        val clockDecoration = label(
+            themeCharacterFor(prefs.getString("selected_wallpaper_category", "").orEmpty()),
+            15f, Color.WHITE, true
+        )
+        clockDecoration.contentDescription = "Wallpaper matching clock decoration"
+        clockWidget.addView(clockDecoration)
+        content.addView(clockWidget, LinearLayout.LayoutParams(-1, -2))
+        content.addView(View(this), LinearLayout.LayoutParams(1, dp(18)))
 
         val search = TextView(this).apply {
             text = "⌕     Search apps"
