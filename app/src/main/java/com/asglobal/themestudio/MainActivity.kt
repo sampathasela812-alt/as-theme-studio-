@@ -1235,22 +1235,14 @@ class MainActivity : Activity() {
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                theme = item
-                prefs.edit().putString("theme", item.name)
-                    .putBoolean("has_custom_accent", false)
-                    .putString("icon_style", item.iconStyle)
-                    .putString("icon_shape", "rounded")
-                    .apply()
-                loadedIconPackPackage = null
-                iconPackMap = emptyMap()
                 dialog.dismiss()
                 val matchingWallpaper = galleryWallpapers.firstOrNull { it.title == item.wallpaperTitle }
                 if (matchingWallpaper != null) {
                     showWallpaperTargetDialog { wallpaperFlags ->
-                        applyGalleryWallpaper(matchingWallpaper, wallpaperFlags)
-                        Toast.makeText(this, "${item.name} theme colours and icon style saved", Toast.LENGTH_SHORT).show()
+                        applyGalleryWallpaper(matchingWallpaper, wallpaperFlags, themePreset = item)
                     }
                 } else {
+                    saveThemePreset(item)
                     Toast.makeText(this, "${item.name} theme colours and icon style saved. Matching wallpaper is not available yet.", Toast.LENGTH_LONG).show()
                     showThemes()
                 }
@@ -1343,20 +1335,13 @@ class MainActivity : Activity() {
 
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         fun applyTheme(item: Theme) {
-            theme = item
-            prefs.edit().putString("theme", item.name)
-                .putBoolean("has_custom_accent", false)
-                .putString("icon_style", item.iconStyle)
-                .putString("icon_shape", "rounded").apply()
-            loadedIconPackPackage = null
-            iconPackMap = emptyMap()
             val matchingWallpaper = galleryWallpapers.firstOrNull { it.title == item.wallpaperTitle }
             if (matchingWallpaper != null) {
                 showWallpaperTargetDialog { wallpaperFlags ->
-                    applyGalleryWallpaper(matchingWallpaper, wallpaperFlags)
-                    Toast.makeText(this@MainActivity, "${item.name} theme colours and icon style saved", Toast.LENGTH_SHORT).show()
+                    applyGalleryWallpaper(matchingWallpaper, wallpaperFlags, themePreset = item)
                 }
             } else {
+                saveThemePreset(item)
                 Toast.makeText(this@MainActivity, "${item.name} theme colours and icon style saved. Matching wallpaper is not available yet.", Toast.LENGTH_LONG).show()
                 showThemes()
             }
@@ -2057,13 +2042,12 @@ class MainActivity : Activity() {
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                prefs.edit().putString("icon_style", selectedStyle)
-                    .putString("icon_shape", "rounded")
-                    .apply()
-                loadedIconPackPackage = null
-                iconPackMap = emptyMap()
                 dialog.dismiss()
-                applyGalleryWallpaper(item, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
+                applyGalleryWallpaper(
+                    item,
+                    WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK,
+                    iconStyle = selectedStyle
+                )
             }
         }
         dialog.show()
@@ -2094,7 +2078,23 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun applyGalleryWallpaper(item: GalleryWallpaper, wallpaperFlags: Int) {
+    private fun saveThemePreset(item: Theme) {
+        theme = item
+        prefs.edit().putString("theme", item.name)
+            .putBoolean("has_custom_accent", false)
+            .putString("icon_style", item.iconStyle)
+            .putString("icon_shape", "rounded")
+            .apply()
+        loadedIconPackPackage = null
+        iconPackMap = emptyMap()
+    }
+
+    private fun applyGalleryWallpaper(
+        item: GalleryWallpaper,
+        wallpaperFlags: Int,
+        iconStyle: String? = null,
+        themePreset: Theme? = null
+    ) {
         val progress = android.app.ProgressDialog(this).apply {
             setMessage("Wallpaper එක සකස් කරමින්…")
             setCancelable(false)
@@ -2153,6 +2153,14 @@ class MainActivity : Activity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 progress.dismiss()
                 result.onSuccess { uri ->
+                    if (themePreset != null) {
+                        saveThemePreset(themePreset)
+                    } else if (iconStyle != null) {
+                        prefs.edit().putString("icon_style", iconStyle)
+                            .putString("icon_shape", "rounded").apply()
+                        loadedIconPackPackage = null
+                        iconPackMap = emptyMap()
+                    }
                     if ((wallpaperFlags and WallpaperManager.FLAG_SYSTEM) != 0) {
                         wallpaperUri = uri
                         prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
@@ -2392,7 +2400,7 @@ class MainActivity : Activity() {
         }.start()
     }
 
-    private fun applyLocalWallpaperToBothScreens(uri: Uri) {
+    private fun applyLocalWallpaperToBothScreens(uri: Uri, iconStyle: String? = null) {
         val flags = WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
         val progress = android.app.ProgressDialog(this).apply {
             setMessage("Wallpaper එක Home සහ Lock Screens දෙකටම යොදමින්…")
@@ -2413,6 +2421,12 @@ class MainActivity : Activity() {
                 }
                 progress.dismiss()
                 applied.onSuccess {
+                    iconStyle?.let { style ->
+                        prefs.edit().putString("icon_style", style)
+                            .putString("icon_shape", "rounded").apply()
+                        loadedIconPackPackage = null
+                        iconPackMap = emptyMap()
+                    }
                     wallpaperUri?.takeIf { it != uri }?.let { previousUri ->
                         runCatching {
                             contentResolver.releasePersistableUriPermission(
@@ -2525,11 +2539,7 @@ class MainActivity : Activity() {
                                 }
                             }
                         ) { selectedStyle ->
-                            prefs.edit().putString("icon_style", selectedStyle)
-                                .putString("icon_shape", "rounded").apply()
-                            loadedIconPackPackage = null
-                            iconPackMap = emptyMap()
-                            applyLocalWallpaperToBothScreens(uri)
+                            applyLocalWallpaperToBothScreens(uri, selectedStyle)
                         }
                     } else {
                         runCatching { contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
