@@ -1204,18 +1204,21 @@ class MainActivity : Activity() {
             setPadding(dp(10), dp(10), dp(10), dp(10))
             background = rounded(item.panel, 16)
         }
-        listOf("☎", "✉", "◎", "⚙").forEach { symbol ->
-            val sample = TextView(this).apply {
-                text = symbol
-                textSize = 23f
-                gravity = Gravity.CENTER
-                setTextColor(item.accent)
-                background = rounded(item.background, 13)
+        val themePreviewApps = packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
+            .filter { it.packageName != packageName && packageManager.getLaunchIntentForPackage(it.packageName) != null }
+            .sortedBy { app ->
+                runCatching { packageManager.getApplicationLabel(app).toString().lowercase() }
+                    .getOrDefault(app.packageName.lowercase())
             }
-            sampleRow.addView(sample, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
-                marginEnd = dp(5)
-                marginStart = dp(5)
-            })
+            .take(4)
+        themePreviewApps.forEach { app ->
+            sampleRow.addView(
+                buildThemedPreviewApp(app, item.iconStyle, 44, false),
+                LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                    marginEnd = dp(5)
+                    marginStart = dp(5)
+                }
+            )
         }
         previewRoot.addView(sampleRow)
         previewRoot.addView(gap(10))
