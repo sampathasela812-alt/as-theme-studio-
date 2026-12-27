@@ -1883,7 +1883,7 @@ class MainActivity : Activity() {
         GalleryWallpaper("Kawaii Lavender Kitty", "Cute", "builtin:kawaii_lavender"),
         GalleryWallpaper("Moonlit Sakura Garden", "Flowers", "builtin:moonlit_sakura"),
         GalleryWallpaper("Ocean Aurora Dream", "Ocean", "builtin:ocean_aurora"),
-        GalleryWallpaper("Crystal Butterfly Glow", "Flowers", "builtin:crystal_butterfly"),
+        GalleryWallpaper("Crystal Butterfly Glow", "Flowers", "builtin:crystal_wings"),
         GalleryWallpaper("Royal Midnight Gold", "Fashion", "builtin:luxury_gold"),
         GalleryWallpaper("Crimson Dragon Anime", "Anime", "builtin:dragon_crimson"),
         GalleryWallpaper("Dreamy Cloud Pastel", "Cute", "builtin:cloud_pastel"),
@@ -1921,9 +1921,9 @@ class MainActivity : Activity() {
         GalleryWallpaper("Ocean Neon Pulse", "Ocean", "builtin:ocean_neon"),
         GalleryWallpaper("Forest Spirit Glow", "Fantasy", "builtin:forest_spirit"),
         GalleryWallpaper("Shadow Phantom", "Ghost", "builtin:phantom"),
-        GalleryWallpaper("Crystal Butterfly", "Flowers", "builtin:crystal_butterfly"),
+        GalleryWallpaper("Crystal Butterfly", "Flowers", "builtin:butterfly_crystal"),
         GalleryWallpaper("Anime Starfall", "Anime", "builtin:anime_starfall"),
-        GalleryWallpaper("Luxury Black Gold", "Fashion", "builtin:luxury_gold"),
+        GalleryWallpaper("Luxury Black Gold", "Fashion", "builtin:luxury_obsidian"),
         GalleryWallpaper("Midnight Track Racer", "Cars", "builtin:track_racer")
     )
 
@@ -2148,7 +2148,7 @@ class MainActivity : Activity() {
                 paint.color = Color.argb(100, 30, 225, 255)
                 canvas.drawCircle(w * .75f, h * .35f, w * .15f, paint)
             }
-            key.startsWith("crystal") || key.startsWith("anime") || key.startsWith("vamp") -> {
+            key.startsWith("crystal") || key.startsWith("butterfly") || key.startsWith("anime") || key.startsWith("vamp") -> {
                 paint.style = android.graphics.Paint.Style.STROKE
                 paint.strokeWidth = w * .008f
                 for (i in 0..6) {
