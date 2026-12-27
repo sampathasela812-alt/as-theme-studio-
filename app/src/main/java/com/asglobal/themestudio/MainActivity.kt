@@ -2192,7 +2192,20 @@ class MainActivity : Activity() {
             textSize = 11f
             setTextColor(Color.WHITE)
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        statusRow.addView(label("♥  4G  ▮▮▮  ▰  61%", 10f, Color.WHITE, true))
+        val batteryStatus = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val batteryLevel = batteryStatus?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val batteryScale = batteryStatus?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+        val batteryPercent = if (batteryLevel >= 0 && batteryScale > 0) (batteryLevel * 100 / batteryScale) else null
+        val connectivity = getSystemService(ConnectivityManager::class.java)
+        val activeNetwork = connectivity?.activeNetwork
+        val capabilities = activeNetwork?.let { connectivity.getNetworkCapabilities(it) }
+        val networkLabel = when {
+            capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> "Wi-Fi"
+            capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true -> "Mobile"
+            else -> "Offline"
+        }
+        val statusText = "$networkLabel  ▰  ${batteryPercent?.let { "$it%" } ?: "Battery"}"
+        statusRow.addView(label(statusText, 10f, Color.WHITE, true))
         overlay.addView(statusRow)
         overlay.addView(gap(25))
         val clock = TextClock(this).apply {
