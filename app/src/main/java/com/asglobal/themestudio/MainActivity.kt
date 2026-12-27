@@ -2084,6 +2084,114 @@ class MainActivity : Activity() {
                 else -> "◎"
             }, cx, cy + w * .10f, paint)
         }
+        // Add a distinct scene layer for the new packs instead of reusing one
+        // generic gradient-and-symbol treatment for every wallpaper.
+        when {
+            key.startsWith("cyber") || key.startsWith("track") -> {
+                paint.style = android.graphics.Paint.Style.FILL
+                val horizon = h * 0.67f
+                paint.color = Color.argb(210, 3, 12, 32)
+                canvas.drawRect(0f, horizon, w.toFloat(), h.toFloat(), paint)
+                for (i in 0..10) {
+                    val bw = w * (0.055f + (i % 3) * .018f)
+                    val bh = h * (.13f + ((i * 7) % 5) * .055f)
+                    val x = i * w / 10f - bw / 2f
+                    paint.color = if (i % 2 == 0) Color.rgb(8, 30, 62) else Color.rgb(20, 18, 55)
+                    canvas.drawRect(x, horizon - bh, x + bw, horizon, paint)
+                    paint.color = if (i % 2 == 0) glowColor else Color.rgb(255, 55, 175)
+                    for (row in 0..4) for (col in 0..2) {
+                        val wx = x + bw * (.18f + col * .28f)
+                        val wy = horizon - bh + bh * (.16f + row * .17f)
+                        canvas.drawRect(wx, wy, wx + w * .009f, wy + h * .012f, paint)
+                    }
+                }
+                paint.color = Color.argb(190, 5, 8, 18)
+                canvas.drawRoundRect(w * .13f, h * .72f, w * .86f, h * .83f, h * .035f, h * .035f, paint)
+                paint.color = glowColor
+                canvas.drawRoundRect(w * .18f, h * .745f, w * .82f, h * .755f, h * .01f, h * .01f, paint)
+                paint.color = Color.argb(190, 5, 8, 18)
+                val car = android.graphics.Path().apply {
+                    moveTo(w * .19f, h * .82f); lineTo(w * .27f, h * .78f)
+                    lineTo(w * .39f, h * .765f); lineTo(w * .57f, h * .765f)
+                    lineTo(w * .70f, h * .79f); lineTo(w * .80f, h * .82f)
+                    lineTo(w * .82f, h * .86f); lineTo(w * .17f, h * .86f); close()
+                }
+                canvas.drawPath(car, paint)
+                paint.color = glowColor
+                canvas.drawCircle(w * .30f, h * .86f, w * .045f, paint)
+                canvas.drawCircle(w * .69f, h * .86f, w * .045f, paint)
+                paint.color = Color.WHITE
+                canvas.drawCircle(w * .30f, h * .86f, w * .018f, paint)
+                canvas.drawCircle(w * .69f, h * .86f, w * .018f, paint)
+            }
+            key.startsWith("ocean") -> {
+                paint.color = Color.argb(155, 0, 18, 50)
+                canvas.drawOval(-w * .2f, h * .56f, w * 1.2f, h * .94f, paint)
+                paint.style = android.graphics.Paint.Style.STROKE
+                paint.strokeWidth = w * .012f
+                for (i in 0..5) {
+                    val y = h * (.64f + i * .045f)
+                    canvas.drawArc(w * .05f, y, w * .95f, y + h * .13f, 185f, 170f, false, paint.apply { color = if (i % 2 == 0) glowColor else Color.WHITE })
+                }
+                paint.style = android.graphics.Paint.Style.FILL
+                paint.color = Color.argb(170, 255, 255, 255)
+                canvas.drawCircle(w * .75f, h * .35f, w * .10f, paint)
+                paint.color = Color.argb(100, 30, 225, 255)
+                canvas.drawCircle(w * .75f, h * .35f, w * .15f, paint)
+            }
+            key.startsWith("crystal") || key.startsWith("anime") || key.startsWith("vamp") -> {
+                paint.style = android.graphics.Paint.Style.STROKE
+                paint.strokeWidth = w * .008f
+                for (i in 0..6) {
+                    val x = w * (.10f + i * .13f)
+                    val y = h * (.32f + (i % 3) * .07f)
+                    paint.color = if (i % 2 == 0) glowColor else Color.WHITE
+                    canvas.drawLine(x, y, x + w * .07f, y - h * .12f, paint)
+                    canvas.drawLine(x + w * .07f, y - h * .12f, x + w * .13f, y, paint)
+                    canvas.drawLine(x + w * .13f, y, x + w * .07f, y + h * .12f, paint)
+                    canvas.drawLine(x + w * .07f, y + h * .12f, x, y, paint)
+                }
+                paint.style = android.graphics.Paint.Style.FILL
+                paint.color = glowColor
+                canvas.drawCircle(w * .50f, h * .68f, w * .09f, paint)
+                paint.color = Color.WHITE
+                canvas.drawCircle(w * .50f, h * .68f, w * .035f, paint)
+            }
+            key.startsWith("forest") || key.startsWith("phantom") || key.startsWith("academia") -> {
+                paint.color = Color.argb(180, 2, 8, 20)
+                canvas.drawRect(0f, h * .70f, w.toFloat(), h.toFloat(), paint)
+                for (i in 0..8) {
+                    val x = i * w / 8f
+                    val treeHeight = h * (.20f + (i % 4) * .055f)
+                    paint.color = if (i % 2 == 0) Color.argb(220, 4, 24, 30) else Color.argb(220, 12, 16, 38)
+                    val tree = android.graphics.Path().apply {
+                        moveTo(x, h * .76f); lineTo(x + w * .06f, h * .76f - treeHeight)
+                        lineTo(x + w * .12f, h * .76f); close()
+                    }
+                    canvas.drawPath(tree, paint)
+                }
+                paint.color = glowColor
+                paint.alpha = 100
+                canvas.drawCircle(w * .74f, h * .30f, w * .11f, paint)
+                paint.alpha = 255
+            }
+            key.startsWith("gummy") -> {
+                val orbColors = intArrayOf(Color.rgb(255, 120, 210), Color.rgb(75, 225, 255), Color.rgb(255, 205, 90), Color.rgb(150, 130, 255))
+                for (i in 0..11) {
+                    val x = w * (.12f + ((i * 37) % 76) / 100f)
+                    val y = h * (.34f + ((i * 19) % 47) / 100f)
+                    val radius = w * (.025f + (i % 3) * .018f)
+                    paint.color = orbColors[i % orbColors.size]
+                    paint.alpha = 170
+                    canvas.drawCircle(x, y, radius, paint)
+                    paint.color = Color.WHITE
+                    paint.alpha = 180
+                    canvas.drawCircle(x - radius * .28f, y - radius * .30f, radius * .18f, paint)
+                }
+                paint.alpha = 255
+            }
+        }
+        paint.style = android.graphics.Paint.Style.FILL
         paint.color = Color.argb(210, 255, 255, 255)
         paint.textAlign = android.graphics.Paint.Align.CENTER
         paint.textSize = w * .028f
