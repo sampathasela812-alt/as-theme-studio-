@@ -1906,9 +1906,13 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        statusRow.addView(label("9:41", 11f, Color.WHITE, true),
-            LinearLayout.LayoutParams(0, -2, 1f))
-        statusRow.addView(label("●  Wi-Fi  ▰", 10f, Color.WHITE, true))
+        statusRow.addView(TextClock(this).apply {
+            format12Hour = "h:mm"
+            format24Hour = "HH:mm"
+            textSize = 11f
+            setTextColor(Color.WHITE)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        statusRow.addView(label("●  Wi-Fi  ▰  61%", 10f, Color.WHITE, true))
         overlay.addView(statusRow)
         overlay.addView(gap(25))
         val clock = TextClock(this).apply {
@@ -1921,7 +1925,7 @@ class MainActivity : Activity() {
             setShadowLayer(dp(3).toFloat(), 0f, dp(2).toFloat(), Color.BLACK)
         }
         overlay.addView(clock)
-        overlay.addView(label("TUESDAY  •  YOUR HOME SCREEN", 9f, Color.WHITE, true))
+        overlay.addView(label(java.text.SimpleDateFormat("EEEE  •  d MMMM", java.util.Locale.getDefault()).format(java.util.Date()), 9f, Color.WHITE, true))
         overlay.addView(gap(22))
 
         val searchPill = TextView(this).apply {
@@ -2119,13 +2123,28 @@ class MainActivity : Activity() {
     }
 
     private fun recommendIconStyleForPhoto(bitmap: android.graphics.Bitmap): String {
-        val x = (bitmap.width / 2).coerceAtLeast(0)
-        val y = (bitmap.height / 2).coerceAtLeast(0)
-        val color = bitmap.getPixel(x, y)
+        // Sample a small grid across the photo instead of trusting one centre pixel.
+        // Saturation-weighted circular hue averaging avoids red hues wrapping at 0/360°.
         val hsv = FloatArray(3)
-        Color.colorToHSV(color, hsv)
-        val hue = hsv[0]
-        val saturation = hsv[1]
+        var saturationTotal = 0f
+        var hueX = 0.0
+        var hueY = 0.0
+        var samples = 0
+        for (row in 0..4) {
+            for (column in 0..4) {
+                val x = ((bitmap.width - 1) * (column + 1) / 6).coerceIn(0, bitmap.width - 1)
+                val y = ((bitmap.height - 1) * (row + 1) / 6).coerceIn(0, bitmap.height - 1)
+                Color.colorToHSV(bitmap.getPixel(x, y), hsv)
+                saturationTotal += hsv[1]
+                val weight = hsv[1].toDouble()
+                val radians = Math.toRadians(hsv[0].toDouble())
+                hueX += kotlin.math.cos(radians) * weight
+                hueY += kotlin.math.sin(radians) * weight
+                samples++
+            }
+        }
+        val saturation = saturationTotal / samples.coerceAtLeast(1)
+        val hue = ((Math.toDegrees(kotlin.math.atan2(hueY, hueX)) + 360.0) % 360.0).toFloat()
         return when {
             saturation < 0.18f -> "classic"
             hue in 285f..350f -> "soft"
@@ -2173,7 +2192,12 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        status.addView(label("9:41", 11f, Color.WHITE, true), LinearLayout.LayoutParams(0, -2, 1f))
+        status.addView(TextClock(this).apply {
+            format12Hour = "h:mm"
+            format24Hour = "HH:mm"
+            textSize = 11f
+            setTextColor(Color.WHITE)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
         status.addView(label("●  Wi-Fi  ▰", 10f, Color.WHITE, true))
         overlay.addView(status)
         overlay.addView(gap(24))
