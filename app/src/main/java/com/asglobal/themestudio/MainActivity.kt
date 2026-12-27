@@ -2200,37 +2200,14 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(-1, dp(36)))
         overlay.addView(gap(17))
 
+        val previewApps = packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
+            .filter { it.packageName != packageName && packageManager.getLaunchIntentForPackage(it.packageName) != null }
+            .sortedBy { app ->
+                runCatching { packageManager.getApplicationLabel(app).toString().lowercase() }
+                    .getOrDefault(app.packageName.lowercase())
+            }
+            .take(8)
         val iconGrid = GridLayout(this).apply { columnCount = 4; useDefaultMargins = false }
-        val iconSamples = listOf(
-            "☎" to "Phone", "✉" to "Mail", "◎" to "Camera", "♫" to "Music",
-            "▶" to "Video", "▣" to "Photos", "⌖" to "Maps", "⚙" to "Settings"
-        )
-        val iconCells = mutableListOf<TextView>()
-        iconSamples.forEach { (symbol, title) ->
-            val cell = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setPadding(dp(2), dp(3), dp(2), dp(4))
-            }
-            val icon = TextView(this).apply {
-                text = symbol
-                textSize = 21f
-                gravity = Gravity.CENTER
-                setTextColor(Color.WHITE)
-            }
-            iconCells.add(icon)
-            cell.addView(icon, LinearLayout.LayoutParams(dp(49), dp(49)))
-            cell.addView(gap(3))
-            cell.addView(label(title, 8f, Color.WHITE, true))
-            iconGrid.addView(cell, GridLayout.LayoutParams().apply {
-                width = 0
-                height = ViewGroup.LayoutParams.WRAP_CONTENT
-                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-                setMargins(dp(2), dp(2), dp(2), dp(2))
-            })
-        }
-        overlay.addView(iconGrid)
-        overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
         val dock = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -2241,17 +2218,30 @@ class MainActivity : Activity() {
                 setStroke(dp(1), Color.argb(120, 255, 255, 255))
             }
         }
-        listOf("☎", "●", "✉", "◎").forEach { symbol ->
-            dock.addView(TextView(this).apply {
-                text = symbol
-                textSize = 20f
-                gravity = Gravity.CENTER
-                setTextColor(Color.WHITE)
-            }, LinearLayout.LayoutParams(0, dp(43), 1f).apply {
-                marginStart = dp(4); marginEnd = dp(4)
-            })
+        fun renderPreviewApps(style: String) {
+            iconGrid.removeAllViews()
+            previewApps.forEach { app ->
+                iconGrid.addView(buildThemedPreviewApp(app, style, 45, true),
+                    GridLayout.LayoutParams().apply {
+                        width = 0
+                        height = ViewGroup.LayoutParams.WRAP_CONTENT
+                        columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                        setMargins(dp(2), dp(2), dp(2), dp(2))
+                    })
+            }
+            dock.removeAllViews()
+            previewApps.take(4).forEach { app ->
+                dock.addView(buildThemedPreviewApp(app, style, 39, false),
+                    LinearLayout.LayoutParams(0, dp(43), 1f).apply {
+                        marginStart = dp(3)
+                        marginEnd = dp(3)
+                    })
+            }
         }
+        overlay.addView(iconGrid)
+        overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
         overlay.addView(dock)
+
         phone.addView(overlay, android.widget.FrameLayout.LayoutParams(-1, -1))
         content.addView(phone)
         content.addView(gap(9))
@@ -2266,37 +2256,13 @@ class MainActivity : Activity() {
         var selectedStyle = "classic"
         fun applyIconPalette(style: String) {
             selectedStyle = style
-            val backgroundColor = when (style) {
-                "soft" -> Color.rgb(104, 43, 75)
-                "neon" -> Color.rgb(10, 47, 76)
-                "gold" -> Color.rgb(59, 45, 24)
-                "glass" -> Color.rgb(65, 83, 110)
-                else -> Color.rgb(47, 58, 76)
-            }
+            renderPreviewApps(style)
             val foregroundColor = when (style) {
                 "soft" -> Color.rgb(255, 169, 207)
                 "neon" -> Color.rgb(75, 210, 250)
                 "gold" -> Color.rgb(238, 197, 110)
                 "glass" -> Color.WHITE
                 else -> Color.rgb(225, 235, 250)
-            }
-            iconCells.forEach { icon ->
-                icon.setTextColor(foregroundColor)
-                icon.background = GradientDrawable().apply {
-                    setColor(backgroundColor)
-                    cornerRadius = dp(15).toFloat()
-                    setStroke(dp(1), foregroundColor)
-                }
-            }
-            for (index in 0 until dock.childCount) {
-                (dock.getChildAt(index) as? TextView)?.let { icon ->
-                    icon.setTextColor(foregroundColor)
-                    icon.background = GradientDrawable().apply {
-                        setColor(backgroundColor)
-                        cornerRadius = dp(13).toFloat()
-                        setStroke(dp(1), foregroundColor)
-                    }
-                }
             }
             matchLabel.text = "Automatically matched icon style: ${style.replaceFirstChar { it.uppercase() }}"
             matchLabel.setTextColor(foregroundColor)
