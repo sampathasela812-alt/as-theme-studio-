@@ -714,21 +714,21 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        listOf("☎", "✉", "◎", "♫", "⚙").forEach { symbol ->
-            iconPreviewRow.addView(TextView(this).apply {
-                text = symbol
-                textSize = 20f
-                gravity = Gravity.CENTER
-                setTextColor(iconAccent)
-                background = GradientDrawable().apply {
-                    setColor(iconBase)
-                    cornerRadius = dp(14).toFloat()
-                    setStroke(dp(1), iconAccent)
+        val homePreviewApps = packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
+            .filter { it.packageName != packageName && packageManager.getLaunchIntentForPackage(it.packageName) != null }
+            .sortedBy { app ->
+                runCatching { packageManager.getApplicationLabel(app).toString().lowercase() }
+                    .getOrDefault(app.packageName.lowercase())
+            }
+            .take(5)
+        homePreviewApps.forEach { app ->
+            iconPreviewRow.addView(
+                buildThemedPreviewApp(app, currentStyle, 42, false),
+                LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                    marginStart = dp(3)
+                    marginEnd = dp(3)
                 }
-            }, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
-                marginStart = dp(4)
-                marginEnd = dp(4)
-            })
+            )
         }
         wallpaperCard.addView(iconPreviewRow)
         wallpaperCard.addView(gap(12))
@@ -804,9 +804,9 @@ class MainActivity : Activity() {
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(18))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(92, 17, 82), Color.rgb(26, 9, 45), Color.rgb(7, 10, 28))).apply {
+                intArrayOf(Color.rgb(23, 48, 87), Color.rgb(7, 17, 37))).apply {
                 cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), Color.rgb(255, 94, 204))
+                setStroke(dp(1), Color.rgb(232, 190, 91))
             }
         }
         hero.addView(label("▦", 34f, Color.rgb(232, 190, 91), true))
@@ -1268,15 +1268,15 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(18), dp(18), dp(18))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(72, 20, 75), Color.rgb(24, 12, 43), Color.rgb(8, 10, 25))).apply {
+                intArrayOf(Color.rgb(23, 48, 87), Color.rgb(7, 17, 37))).apply {
                 cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), Color.rgb(225, 83, 185))
+                setStroke(dp(1), Color.rgb(232, 190, 91))
             }
         }
-        hero.addView(label("✦  ALL-IN-ONE THEME PACKS", 11f, Color.rgb(255, 153, 220), true))
+        hero.addView(label("✦  ALL-IN-ONE THEME PACKS", 11f, Color.rgb(232, 190, 91), true))
         hero.addView(gap(6))
         hero.addView(label("Wallpapers + Icons + Widgets", 21f, Color.WHITE, true))
-        hero.addView(label("One coordinated look for your whole phone.", 12f, Color.rgb(226, 208, 235)))
+        hero.addView(label("One coordinated look for your whole phone.", 12f, Color.rgb(220, 230, 245)))
         root.addView(hero)
         root.addView(gap(12))
 
