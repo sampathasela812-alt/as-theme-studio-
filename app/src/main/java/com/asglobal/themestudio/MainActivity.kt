@@ -189,7 +189,7 @@ class MainActivity : Activity() {
     private val backupablePreferenceKeys = setOf(
         "theme", "has_custom_accent", "custom_accent",
         "icon_style", "icon_shape", "wallpaper_favorites", "saved_theme_packs",
-        "selected_icon_pack", "wallpaper_uri", "home_wallpaper_uri", "lock_wallpaper_uri",
+        "selected_icon_pack",
         "selected_wallpaper_category", "selected_wallpaper_title",
         "selected_wallpaper_icon_style", "status_panel_style", "signal_bar_style"
     )
@@ -474,10 +474,25 @@ class MainActivity : Activity() {
                     }
                 }.getOrNull()
             }
+            // If Android restores the app's wallpaper file but not its old file URI,
+            // recover the image from the backed-up app-owned wallpaper folder.
+            val restoredPackDrawable = if (savedHomeDrawable == null) {
+                val title = prefs.getString("selected_wallpaper_title", null)
+                title?.takeIf { it.isNotBlank() }?.let { savedTitle ->
+                    val safeName = savedTitle.lowercase().replace(Regex("[^a-z0-9]+"), "_")
+                    val restoredFile = java.io.File(
+                        getExternalFilesDir("wallpapers") ?: filesDir,
+                        "wallpaper_$safeName.jpg"
+                    )
+                    if (restoredFile.isFile && restoredFile.length() > 1024L) {
+                        runCatching { Drawable.createFromPath(restoredFile.absolutePath) }.getOrNull()
+                    } else null
+                }
+            } else null
             val systemWallpaper = runCatching {
                 WallpaperManager.getInstance(this@MainActivity).drawable
             }.getOrNull()
-            setImageDrawable(savedHomeDrawable ?: systemWallpaper)
+            setImageDrawable(savedHomeDrawable ?: restoredPackDrawable ?: systemWallpaper)
         }
         frame.addView(wallpaper, android.widget.FrameLayout.LayoutParams(-1, -1))
         val scrim = View(this).apply {
