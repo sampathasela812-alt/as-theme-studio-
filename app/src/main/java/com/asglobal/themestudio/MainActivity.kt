@@ -609,7 +609,7 @@ class MainActivity : Activity() {
             contentDescription = "Current date"
         })
         val clockDecoration = label(
-            themeCharacterFor(prefs.getString("selected_wallpaper_category", "").orEmpty()),
+            themeCharacterFor(prefs.getString("selected_wallpaper_category", "").orEmpty(), prefs.getString("selected_wallpaper_title", "").orEmpty()),
             15f, Color.WHITE, true
         )
         clockDecoration.contentDescription = "Wallpaper matching clock decoration"
@@ -1116,7 +1116,7 @@ class MainActivity : Activity() {
         // The selected wallpaper supplies the decorative mascot beside the battery
         // readout; it never replaces or overlays Android's actual system status icon.
         val batteryCharacter = if (selectedWallpaperCategory.isNotBlank()) {
-            themeCharacterFor(selectedWallpaperCategory)
+            themeCharacterFor(selectedWallpaperCategory, prefs.getString("selected_wallpaper_title", "").orEmpty())
         } else when (characterStyle) {
             "pets" -> if (charging) "🐱" else if (percent in 0..20) "🐰" else "🐶"
             "stars" -> if (charging) "🌟" else if (percent in 0..20) "🌙" else "✨"
@@ -2855,7 +2855,7 @@ class MainActivity : Activity() {
         val iconFrame = android.widget.FrameLayout(this)
         iconFrame.addView(icon, android.widget.FrameLayout.LayoutParams(-1, -1))
         val categoryBadge = TextView(this).apply {
-            text = themeCharacterFor(category)
+            text = themeCharacterFor(category, prefs.getString("selected_wallpaper_title", "").orEmpty())
             textSize = if (iconSize < 42) 7f else 9f
             gravity = Gravity.CENTER
             setTextColor(accentColor)
@@ -2881,8 +2881,8 @@ class MainActivity : Activity() {
         return container
     }
 
-    private fun themeCharacterFor(category: String): String {
-        val normalized = category.lowercase().trim()
+    private fun themeCharacterFor(category: String, wallpaperTitle: String = ""): String {
+        val normalized = (category + " " + wallpaperTitle).lowercase().trim()
         return when {
             normalized.contains("anime") || normalized.contains("sakura") -> "🌸"
             normalized.contains("flower") || normalized.contains("blossom") ||
@@ -3039,7 +3039,7 @@ class MainActivity : Activity() {
         }
         statusRow.addView(batteryPreview)
         statusRow.addView(gap(6))
-        statusRow.addView(label(themeCharacterFor(item.category), 19f, Color.WHITE, true))
+        statusRow.addView(label(themeCharacterFor(item.category, item.title), 19f, Color.WHITE, true))
         overlay.addView(statusRow)
         val character = statusRow.getChildAt(statusRow.childCount - 1)
         ObjectAnimator.ofFloat(character, View.TRANSLATION_Y, 0f, -dp(4).toFloat(), 0f).apply {
@@ -3319,7 +3319,7 @@ class MainActivity : Activity() {
         paint.color = Color.argb(145, Color.red(accent), Color.green(accent), Color.blue(accent))
         paint.textAlign = android.graphics.Paint.Align.CENTER
         paint.textSize = result.width * 0.12f
-        canvas.drawText(themeCharacterFor(category), result.width / 2f, result.height * 0.91f, paint)
+        canvas.drawText(themeCharacterFor(category, item.title), result.width / 2f, result.height * 0.91f, paint)
         paint.color = Color.argb(85, 255, 255, 255)
         paint.style = android.graphics.Paint.Style.STROKE
         paint.strokeWidth = result.width * 0.003f
