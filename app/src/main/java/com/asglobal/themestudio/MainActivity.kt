@@ -3428,11 +3428,11 @@ class MainActivity : Activity() {
                         (wallpaperFlags and WallpaperManager.FLAG_LOCK) != 0
                     val applyingLockOnly = (wallpaperFlags and WallpaperManager.FLAG_LOCK) != 0 &&
                         (wallpaperFlags and WallpaperManager.FLAG_SYSTEM) == 0
+                    var lockScreenUri: Uri? = null
                     val lockScreenBitmap = if (applyingBoth || applyingLockOnly) {
                         createLockScreenPackBitmap(screenBitmap, item.category)
                     } else null
                     try {
-                        var lockScreenUri: Uri? = null
                         if (lockScreenBitmap != null) {
                             val lockFile = java.io.File(folder, "lock_" + file.name)
                             val lockTempFile = java.io.File(folder, lockFile.name + ".part")
@@ -3455,19 +3455,16 @@ class MainActivity : Activity() {
                         } else {
                             wallpaperManager.setBitmap(screenBitmap, null, true, WallpaperManager.FLAG_SYSTEM)
                         }
-                        if (lockScreenUri != null) {
-                            prefs.edit().putString("lock_wallpaper_uri", lockScreenUri.toString()).apply()
-                        }
                     } finally {
                         lockScreenBitmap?.recycle()
+                    }
+                    if (lockScreenUri != null) {
+                        prefs.edit().putString("lock_wallpaper_uri", lockScreenUri.toString()).apply()
                     }
                 } finally {
                     // Always release the screen-sized image, including failures while
                     // creating or saving the matching Lock-screen variant.
                     screenBitmap.recycle()
-                }
-                if (lockScreenUri != null) {
-                    prefs.edit().putString("lock_wallpaper_uri", lockScreenUri.toString()).apply()
                 }
                 java.nio.file.Files.move(tempFile.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
                 Uri.fromFile(file)
