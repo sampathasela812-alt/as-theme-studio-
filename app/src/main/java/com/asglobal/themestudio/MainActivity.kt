@@ -304,7 +304,7 @@ class MainActivity : Activity() {
             editor.apply()
         }
 
-        backupablePreferenceKeys.forEach(::mirrorPreference)
+        prefs.all.keys.filter { isBackupablePreferenceKey(it) }.forEach(::mirrorPreference)
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key != null) mirrorPreference(key)
         }
