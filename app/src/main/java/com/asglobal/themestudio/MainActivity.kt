@@ -2341,7 +2341,10 @@ class MainActivity : Activity() {
                     "glass" -> Color.rgb(225, 235, 250)
                     else -> Color.WHITE
                 }
-                wallpaperPackPreviewMotifs(item.category, item.title).forEach { symbol ->
+                // Keep the four coordinated icon samples inside the card width.
+                // The previous trailing style label wrapped into broken vertical text
+                // on narrow phones (as seen in the user's screenshot).
+                wallpaperPackPreviewMotifs(item.category, item.title).take(4).forEach { symbol ->
                     miniIcons.addView(TextView(this).apply {
                         text = symbol
                         textSize = 14f
@@ -2358,9 +2361,11 @@ class MainActivity : Activity() {
                             cornerRadius = dp(9).toFloat()
                             setStroke(dp(1), miniIconColor)
                         }
-                    }, LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(6) })
+                    }, LinearLayout.LayoutParams(0, dp(36), 1f).apply {
+                        marginStart = dp(2)
+                        marginEnd = dp(2)
+                    })
                 }
-                miniIcons.addView(label(matchedStyle.replaceFirstChar { it.uppercase() } + " icons", 9f, miniIconColor))
                 tile.addView(miniIcons)
                 tile.addView(Button(this).apply {
                     text = if (favorites.contains(item.title)) "♥ Saved" else "♡ Save"
