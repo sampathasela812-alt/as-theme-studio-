@@ -192,6 +192,8 @@ class MainActivity : Activity() {
         "custom_accent",
         "icon_style",
         "icon_shape",
+        "wallpaper_icon_frame_color",
+        "wallpaper_icon_accent_color",
         "wallpaper_favorites",
         "selected_icon_pack",
         "wallpaper_uri",
