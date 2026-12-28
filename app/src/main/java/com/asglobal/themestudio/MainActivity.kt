@@ -2284,7 +2284,24 @@ class MainActivity : Activity() {
             textSize = 11f
             setTextColor(Color.WHITE)
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        statusRow.addView(label("♥  4G  ▮▮▮  ▰  61%", 10f, Color.WHITE, true))
+        val previewBattery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val previewLevel = previewBattery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val previewScale = previewBattery?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+        val previewPercent = if (previewLevel >= 0 && previewScale > 0) {
+            (previewLevel * 100 / previewScale).coerceIn(0, 100)
+        } else null
+        val previewConnectivity = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+        val previewCapabilities = previewConnectivity.getNetworkCapabilities(previewConnectivity.activeNetwork)
+        val previewNetworkLabel = when {
+            previewCapabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> "Wi-Fi"
+            previewCapabilities?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true -> "Mobile"
+            previewCapabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true -> "Online"
+            else -> "Offline"
+        }
+        statusRow.addView(label(
+            "♥   $previewNetworkLabel   ▮▮▮   ▰ ${previewPercent?.let { "$it%" } ?: "—"}",
+            10f, Color.WHITE, true
+        ))
         overlay.addView(statusRow)
         overlay.addView(gap(25))
         val clock = TextClock(this).apply {
