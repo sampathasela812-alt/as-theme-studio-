@@ -1888,7 +1888,7 @@ class MainActivity : Activity() {
         }
         paint.style = android.graphics.Paint.Style.STROKE
         paint.strokeWidth = width*0.008f
-        paint.color = Color.argb(115,p[2])
+        paint.color = Color.argb(115, Color.red(p[2]), Color.green(p[2]), Color.blue(p[2]))
         for (n in 1..7) canvas.drawCircle(width/2f,height*0.43f,width*(0.07f+n*0.055f),paint)
 
         // Category-specific vector artwork gives each collection a recognisable
@@ -1898,7 +1898,7 @@ class MainActivity : Activity() {
         canvas.save()
         canvas.scale(motifScale, motifScale, cx, cy)
         paint.style = android.graphics.Paint.Style.FILL
-        paint.color = Color.argb(175, p[2])
+        paint.color = Color.argb(175, Color.red(p[2]), Color.green(p[2]), Color.blue(p[2]))
         when (category) {
             "flowers", "girls" -> {
                 for (petal in 0 until 8) {
@@ -2055,7 +2055,7 @@ class MainActivity : Activity() {
         paint.style = android.graphics.Paint.Style.FILL
         paint.textAlign = android.graphics.Paint.Align.CENTER
         paint.typeface = android.graphics.Typeface.create("sans-serif",android.graphics.Typeface.BOLD)
-        paint.color = Color.argb(235,p[2])
+        paint.color = Color.argb(235, Color.red(p[2]), Color.green(p[2]), Color.blue(p[2]))
         paint.textSize = width*0.32f
         val emblem = when(category) {
             "flowers" -> "✿"; "couple" -> "♡"; "cars" -> "◆"; "bikes" -> "⚡"
@@ -3602,7 +3602,7 @@ class MainActivity : Activity() {
                     }
                 }
                 val iconSize = prefs.getInt("drawer_icon_size", 46).coerceIn(40, 64)
-                val icon = buildLauncherIconView(app, appIcon, iconSize, 5)
+                val icon = buildLauncherIconView(info, appIcon, iconSize, 5)
                 item.addView(icon)
                 if (prefs.getBoolean("show_drawer_app_labels", true)) {
                     val appName = label(
@@ -4992,7 +4992,7 @@ class MainActivity : Activity() {
             previewPackages.forEach { packageName ->
                 val app = runCatching { packageManager.getApplicationInfo(packageName, 0) }.getOrNull()
                 if (app != null) {
-                    matchedApps.addView(buildThemedPreviewApp(app, selectedStyle, 43, false, savedFrame, savedAccent, savedPackCategory),
+                    matchedApps.addView(buildThemedPreviewApp(app, prefs.getString("icon_style", "glass").orEmpty(), 43, false, savedFrame, savedAccent, savedPackCategory),
                         LinearLayout.LayoutParams(0, dp(48), 1f))
                 }
             }
