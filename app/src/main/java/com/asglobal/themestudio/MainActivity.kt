@@ -3277,7 +3277,7 @@ class MainActivity : Activity() {
                 progress.dismiss()
                 applied.onSuccess {
                     if (appliesToHome) {
-                iconStyle?.let { style ->
+                        iconStyle?.let { style ->
                         // A user-selected photo has no catalogue category. Clear the
                         // previous wallpaper's badge metadata so old motifs are not
                         // incorrectly carried onto this new photo theme.
