@@ -622,15 +622,8 @@ class MainActivity : Activity() {
                     true
                 }
             }
-            val icon = ImageView(this).apply {
-                setImageDrawable(iconDrawable)
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                background = iconShapeBackground(app.packageName)
-                setPadding(dp(7), dp(7), dp(7), dp(7))
-                val homeIconSize = prefs.getInt("home_icon_size", 48).coerceIn(40, 72)
-                layoutParams = LinearLayout.LayoutParams(dp(homeIconSize), dp(homeIconSize))
-                contentDescription = runCatching { packageManager.getApplicationLabel(app).toString() }.getOrDefault("App")
-            }
+            val homeIconSize = prefs.getInt("home_icon_size", 48).coerceIn(40, 72)
+            val icon = buildLauncherIconView(app, iconDrawable, homeIconSize, 7)
             item.addView(icon)
             if (prefs.getBoolean("show_home_app_labels", true)) {
                 item.addView(label(
@@ -3261,13 +3254,8 @@ class MainActivity : Activity() {
                         true
                     }
                 }
-                val icon = ImageView(this).apply {
-                    setImageDrawable(appIcon)
-                    background = iconShapeBackground(app.packageName)
-                    setPadding(dp(5), dp(5), dp(5), dp(5))
-                    val iconSize = prefs.getInt("drawer_icon_size", 46).coerceIn(40, 64)
-                    layoutParams = LinearLayout.LayoutParams(dp(iconSize), dp(iconSize))
-                }
+                val iconSize = prefs.getInt("drawer_icon_size", 46).coerceIn(40, 64)
+                val icon = buildLauncherIconView(app, appIcon, iconSize, 5)
                 item.addView(icon)
                 if (prefs.getBoolean("show_drawer_app_labels", true)) {
                     val appName = label(
@@ -4365,13 +4353,8 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            val icon = ImageView(this).apply {
-                setImageDrawable(appIcon)
-                background = iconShapeBackground(app.packageName)
-                setPadding(dp(5), dp(5), dp(5), dp(5))
-                val iconSize = prefs.getInt("home_icon_size", 48).coerceIn(40, 72)
-                layoutParams = LinearLayout.LayoutParams(dp(iconSize), dp(iconSize))
-            }
+            val iconSize = prefs.getInt("home_icon_size", 48).coerceIn(40, 72)
+            val icon = buildLauncherIconView(app, appIcon, iconSize, 5)
             item.addView(icon)
             if (prefs.getBoolean("show_home_app_labels", true)) {
                 val name = label(appName, prefs.getInt("home_label_size", 10).toFloat())
@@ -4938,6 +4921,39 @@ class MainActivity : Activity() {
         root.addView(gap(10))
         root.addView(card("Back to discover", "Return to AS Theme Studio") { showCustomize() })
         setContentView(root)
+    }
+
+    private fun buildLauncherIconView(app: ApplicationInfo, drawable: Drawable?, iconSize: Int, inset: Int): View {
+        val layer = android.widget.FrameLayout(this)
+        val icon = ImageView(this).apply {
+            setImageDrawable(drawable ?: runCatching { packageManager.getApplicationIcon(app) }.getOrNull())
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            background = iconShapeBackground(app.packageName)
+            setPadding(dp(inset), dp(inset), dp(inset), dp(inset))
+            contentDescription = runCatching { packageManager.getApplicationLabel(app).toString() }.getOrDefault("App")
+        }
+        layer.addView(icon, android.widget.FrameLayout.LayoutParams(-1, -1))
+        val category = prefs.getString("wallpaper_icon_pack_category", "").orEmpty()
+        if (category.isNotBlank()) {
+            val accent = prefs.getInt("wallpaper_icon_accent_color", theme.accent)
+            val frame = prefs.getInt("wallpaper_icon_frame_color", theme.panel)
+            val badge = TextView(this).apply {
+                text = wallpaperPackMotif(category, app.packageName)
+                textSize = if (iconSize >= 52) 9f else 7f
+                gravity = Gravity.CENTER
+                setTextColor(accent)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(frame)
+                    setStroke(dp(1), accent)
+                }
+                contentDescription = category + " icon pack emblem"
+            }
+            val badgeSize = dp(if (iconSize >= 52) 17 else 14)
+            layer.addView(badge, android.widget.FrameLayout.LayoutParams(badgeSize, badgeSize, Gravity.TOP or Gravity.END))
+        }
+        layer.layoutParams = LinearLayout.LayoutParams(dp(iconSize), dp(iconSize))
+        return layer
     }
 
     private fun iconShapeBackground(packageName: String? = null): GradientDrawable {
