@@ -2012,9 +2012,9 @@ class MainActivity : Activity() {
     }
 
     private fun recommendedIconStyle(item: GalleryWallpaper): String = when (item.category) {
-        "Flowers", "Cute", "Couple" -> "soft"
-        "Cars", "Car", "Bikes", "Bike", "Architecture", "Nature", "Fashion" -> "gold"
-        "Ghost", "Dark", "Fantasy", "Space", "Gaming", "Anime", "Animals", "Sports" -> "neon"
+        "Flowers", "Cute", "Couple", "Girls", "Mini Icons" -> "soft"
+        "Cars", "Car", "Bikes", "Bike", "Architecture", "Nature", "Fashion", "Army", "Weapon", "Boys" -> "gold"
+        "Ghost", "Dark", "Fantasy", "Space", "Gaming", "Anime", "Animals", "Sports", "Joker" -> "neon"
         "Ocean", "Alone", "City", "Minimal", "Abstract" -> "glass"
         else -> "classic"
     }
@@ -2255,19 +2255,42 @@ class MainActivity : Activity() {
     }
 
     private fun wallpaperPackMark(category: String): String = when (category.lowercase()) {
-        "flower", "flowers" -> "✿"
+        "flower", "flowers", "girls" -> "✿"
         "couple" -> "♡"
         "car", "cars" -> "◆"
-        "bike", "bikes" -> "⚡"
+        "bike", "bikes", "boys" -> "⚡"
         "ghost", "dark" -> "☾"
-        "anime" -> "✦"
+        "joker" -> "♠"
+        "weapon" -> "✦"
+        "army" -> "★"
+        "anime" -> "✧"
         "gaming" -> "▣"
         "ocean" -> "≈"
-        "nature", "animals" -> "❀"
+        "nature", "animals" -> "❋"
         "space" -> "✧"
         "sports" -> "★"
-        "cute" -> "♡"
+        "cute", "mini icons" -> "♡"
         else -> "✦"
+    }
+
+    private fun wallpaperPackMotif(category: String, title: String): String {
+        val motifs = when (category.lowercase()) {
+            "flowers", "girls" -> listOf("✿", "❀", "❁", "❋", "✾")
+            "couple" -> listOf("♡", "♥", "❣", "ღ", "∞")
+            "cars" -> listOf("◆", "◈", "▰", "◉", "➤")
+            "bikes", "boys" -> listOf("⚡", "⬡", "➤", "◈", "✦")
+            "ghost" -> listOf("☾", "☽", "◐", "✧", "◌")
+            "joker" -> listOf("♠", "♦", "♣", "♥", "☠")
+            "weapon" -> listOf("✦", "⚔", "◆", "⬡", "◈")
+            "army" -> listOf("★", "✪", "⬟", "◆", "⚑")
+            "anime" -> listOf("✧", "✦", "☄", "❖", "✺")
+            "gaming" -> listOf("▣", "◉", "⌘", "▤", "✦")
+            "ocean" -> listOf("≈", "◉", "❋", "◌", "✧")
+            "nature" -> listOf("❋", "❀", "✿", "♧", "❖")
+            "mini icons" -> listOf("♡", "✧", "☀", "☁", "✿")
+            else -> listOf("✦", "◈", "✧", "❖", "★")
+        }
+        return motifs[(title.hashCode().ushr(1) % motifs.size)]
     }
 
     private fun buildThemedPreviewApp(
@@ -2321,7 +2344,7 @@ class MainActivity : Activity() {
             ?: prefs.getString("wallpaper_icon_pack_category", "").orEmpty()
         if (packCategory.isNotBlank()) {
             val packMark = TextView(this).apply {
-                text = wallpaperPackMark(packCategory)
+                text = wallpaperPackMotif(packCategory, prefs.getString("wallpaper_icon_pack_title", "") + app.packageName)
                 textSize = if (iconSize >= 43) 10f else 8f
                 gravity = Gravity.CENTER
                 setTextColor(appColors.second)
@@ -2352,14 +2375,14 @@ class MainActivity : Activity() {
     private fun matchingIconTheme(item: GalleryWallpaper): WallpaperIconTheme {
         val style = recommendedIconStyle(item)
         val baseHue = when (item.category) {
-            "Flowers" -> 330f
+            "Flowers", "Girls" -> 330f
             "Cute" -> 285f
             "Couple" -> 345f
-            "Cars", "Car" -> 28f
+            "Cars", "Car", "Weapon" -> 28f
             "Bikes", "Bike" -> 205f
-            "Ghost", "Dark", "Fantasy" -> 215f
-            "Anime" -> 350f
-            "Gaming", "Ocean" -> 190f
+            "Ghost", "Dark", "Fantasy", "Army", "Boys" -> 215f
+            "Anime", "Joker" -> 350f
+            "Gaming", "Ocean", "Mini Icons" -> 190f
             "Nature", "Animals" -> 145f
             "Space" -> 255f
             "Sports" -> 12f
