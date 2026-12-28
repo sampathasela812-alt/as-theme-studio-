@@ -3463,6 +3463,14 @@ class MainActivity : Activity() {
                 })
                 renderedCount++
             }
+            // Report the number of icons actually rendered. An app can disappear
+            // between the initial package query and icon loading, so matchingApps.size
+            // may otherwise overstate what the user can see in the drawer.
+            appCountLabel.text = if (normalizedFilter.isBlank()) {
+                "$renderedCount installed apps"
+            } else {
+                "$renderedCount of ${visibleApps.size} apps found"
+            }
             if (renderedCount == 0) {
                 grid.addView(label("Apps could not be displayed. Refresh the app drawer or check whether the apps are still installed.", 13f, Color.LTGRAY).apply {
                     gravity = Gravity.CENTER
