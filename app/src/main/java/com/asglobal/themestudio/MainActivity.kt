@@ -2011,6 +2011,7 @@ class MainActivity : Activity() {
                 canvas.drawPath(bolt,paint)
             }
         }
+        canvas.restore()
         paint.style = android.graphics.Paint.Style.FILL
         paint.textAlign = android.graphics.Paint.Align.CENTER
         paint.typeface = android.graphics.Typeface.create("sans-serif",android.graphics.Typeface.BOLD)
@@ -2028,7 +2029,6 @@ class MainActivity : Activity() {
         canvas.drawText(category.uppercase(),width/2f,height*0.72f,paint)
         paint.textSize = width*0.024f
         canvas.drawText("AS THEME STUDIO  /  " + (index+1),width/2f,height*0.77f,paint)
-        canvas.restore()
         return bitmap
     }
 
