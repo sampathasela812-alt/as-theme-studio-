@@ -3638,7 +3638,10 @@ class MainActivity : Activity() {
                         key.startsWith("home_page_apps_") || key.startsWith("folder_apps_") ->
                         value is String
                     key in booleanKeys -> value is Boolean
-                    key in integerKeys -> value is Int || value is Long
+                    // Integer preferences are read with SharedPreferences.getInt().
+                    // Accepting a JSON Long here would restore the wrong stored type and
+                    // later make those getters throw ClassCastException.
+                    key in integerKeys -> value is Int
                     key in stringSetKeys -> value is JSONArray &&
                         (0 until value.length()).all { value.opt(it) is String }
                     else -> true
