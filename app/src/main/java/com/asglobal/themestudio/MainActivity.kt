@@ -3385,48 +3385,55 @@ class MainActivity : Activity() {
                 val decodeOptions = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
                 val sourceBitmap = android.graphics.BitmapFactory.decodeFile(tempFile.absolutePath, decodeOptions)
                     ?: error("Wallpaper image could not be decoded")
-                val screenBitmap = createScreenFittedWallpaperBitmap(
-                    sourceBitmap, screenWidth, screenHeight, item.category
-                )
-                sourceBitmap.recycle()
-                val wallpaperManager = WallpaperManager.getInstance(this)
-                runCatching { wallpaperManager.setWallpaperOffsetSteps(1f, 1f) }
-                val applyingBoth = (wallpaperFlags and WallpaperManager.FLAG_SYSTEM) != 0 &&
-                    (wallpaperFlags and WallpaperManager.FLAG_LOCK) != 0
-                val applyingLockOnly = (wallpaperFlags and WallpaperManager.FLAG_LOCK) != 0 &&
-                    (wallpaperFlags and WallpaperManager.FLAG_SYSTEM) == 0
-                val lockScreenBitmap = if (applyingBoth || applyingLockOnly) {
-                    createLockScreenPackBitmap(screenBitmap, item.category)
-                } else null
-                var lockScreenUri: Uri? = null
-                if (lockScreenBitmap != null) {
-                    val lockFile = java.io.File(folder, "lock_" + file.name)
-                    val lockTempFile = java.io.File(folder, lockFile.name + ".part")
-                    lockTempFile.outputStream().use { output ->
-                        if (!lockScreenBitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 94, output)) {
-                            error("Could not save matching lock-screen wallpaper")
-                        }
-                    }
-                    java.nio.file.Files.move(
-                        lockTempFile.toPath(), lockFile.toPath(),
-                        java.nio.file.StandardCopyOption.REPLACE_EXISTING
-                    )
-                    lockScreenUri = Uri.fromFile(lockFile)
+                val screenBitmap = try {
+                    createScreenFittedWallpaperBitmap(sourceBitmap, screenWidth, screenHeight, item.category)
+                } finally {
+                    sourceBitmap.recycle()
                 }
                 try {
-                    if (applyingBoth) {
-                        wallpaperManager.setBitmap(screenBitmap, null, true, WallpaperManager.FLAG_SYSTEM)
-                        wallpaperManager.setBitmap(lockScreenBitmap!!, null, true, WallpaperManager.FLAG_LOCK)
-                    } else if (applyingLockOnly) {
-                        wallpaperManager.setBitmap(lockScreenBitmap!!, null, true, WallpaperManager.FLAG_LOCK)
-                    } else {
-                        wallpaperManager.setBitmap(screenBitmap, null, true, WallpaperManager.FLAG_SYSTEM)
+                    val wallpaperManager = WallpaperManager.getInstance(this)
+                    runCatching { wallpaperManager.setWallpaperOffsetSteps(1f, 1f) }
+                    val applyingBoth = (wallpaperFlags and WallpaperManager.FLAG_SYSTEM) != 0 &&
+                        (wallpaperFlags and WallpaperManager.FLAG_LOCK) != 0
+                    val applyingLockOnly = (wallpaperFlags and WallpaperManager.FLAG_LOCK) != 0 &&
+                        (wallpaperFlags and WallpaperManager.FLAG_SYSTEM) == 0
+                    val lockScreenBitmap = if (applyingBoth || applyingLockOnly) {
+                        createLockScreenPackBitmap(screenBitmap, item.category)
+                    } else null
+                    try {
+                        var lockScreenUri: Uri? = null
+                        if (lockScreenBitmap != null) {
+                            val lockFile = java.io.File(folder, "lock_" + file.name)
+                            val lockTempFile = java.io.File(folder, lockFile.name + ".part")
+                            lockTempFile.outputStream().use { output ->
+                                if (!lockScreenBitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 94, output)) {
+                                    error("Could not save matching lock-screen wallpaper")
+                                }
+                            }
+                            java.nio.file.Files.move(
+                                lockTempFile.toPath(), lockFile.toPath(),
+                                java.nio.file.StandardCopyOption.REPLACE_EXISTING
+                            )
+                            lockScreenUri = Uri.fromFile(lockFile)
+                        }
+                        if (applyingBoth) {
+                            wallpaperManager.setBitmap(screenBitmap, null, true, WallpaperManager.FLAG_SYSTEM)
+                            wallpaperManager.setBitmap(lockScreenBitmap!!, null, true, WallpaperManager.FLAG_LOCK)
+                        } else if (applyingLockOnly) {
+                            wallpaperManager.setBitmap(lockScreenBitmap!!, null, true, WallpaperManager.FLAG_LOCK)
+                        } else {
+                            wallpaperManager.setBitmap(screenBitmap, null, true, WallpaperManager.FLAG_SYSTEM)
+                        }
+                        if (lockScreenUri != null) {
+                            prefs.edit().putString("lock_wallpaper_uri", lockScreenUri.toString()).apply()
+                        }
+                    } finally {
+                        lockScreenBitmap?.recycle()
                     }
                 } finally {
-                    // Release large decoded images even if Android rejects one of the
-                    // wallpaper targets (for example, when Lock screen is unavailable).
-                    lockScreenBitmap?.recycle()
-                    if (screenBitmap !== sourceBitmap) screenBitmap.recycle()
+                    // Always release the screen-sized image, including failures while
+                    // creating or saving the matching Lock-screen variant.
+                    screenBitmap.recycle()
                 }
                 if (lockScreenUri != null) {
                     prefs.edit().putString("lock_wallpaper_uri", lockScreenUri.toString()).apply()
