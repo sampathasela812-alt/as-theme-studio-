@@ -2668,7 +2668,7 @@ class MainActivity : Activity() {
                     "glass" -> Color.rgb(225, 235, 250)
                     else -> Color.WHITE
                 }
-                themeIconSamplesFor(item.category).forEach { symbol ->
+                themeIconSamplesFor(item.category + " " + item.title).forEach { symbol ->
                     miniIcons.addView(TextView(this).apply {
                         text = symbol
                         textSize = 14f
