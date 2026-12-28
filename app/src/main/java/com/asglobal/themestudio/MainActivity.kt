@@ -3074,7 +3074,7 @@ class MainActivity : Activity() {
                 }
                 val icon = ImageView(this).apply {
                     setImageDrawable(appIcon)
-                    background = iconShapeBackground()
+                    background = iconShapeBackground(app.packageName)
                     setPadding(dp(5), dp(5), dp(5), dp(5))
                     val iconSize = prefs.getInt("drawer_icon_size", 46).coerceIn(40, 64)
                     layoutParams = LinearLayout.LayoutParams(dp(iconSize), dp(iconSize))
@@ -4178,7 +4178,7 @@ class MainActivity : Activity() {
             }
             val icon = ImageView(this).apply {
                 setImageDrawable(appIcon)
-                background = iconShapeBackground()
+                background = iconShapeBackground(app.packageName)
                 setPadding(dp(5), dp(5), dp(5), dp(5))
                 val iconSize = prefs.getInt("home_icon_size", 48).coerceIn(40, 72)
                 layoutParams = LinearLayout.LayoutParams(dp(iconSize), dp(iconSize))
