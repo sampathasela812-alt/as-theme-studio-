@@ -265,6 +265,10 @@ class MainActivity : Activity() {
         }
         restoreEditor.apply()
 
+        // Older versions mirrored this device-local file URI. Remove it so it
+        // cannot be copied to another installation as a broken wallpaper reference.
+        backupPrefs.edit().remove("wallpaper_uri").apply()
+
         fun mirrorPreference(key: String) {
             if (key !in backupablePreferenceKeys) return
             val editor = backupPrefs.edit()
