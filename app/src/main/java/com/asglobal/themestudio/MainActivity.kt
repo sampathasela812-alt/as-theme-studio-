@@ -1988,6 +1988,12 @@ class MainActivity : Activity() {
         GalleryWallpaper("Crystal Butterfly", "Flowers", "builtin:butterfly_crystal"),
         GalleryWallpaper("Anime Starfall", "Anime", "builtin:anime_starfall"),
         GalleryWallpaper("Luxury Black Gold", "Fashion", "builtin:luxury_obsidian"),
+        GalleryWallpaper("Butterfly on Orange Blossom", "Flowers", "https://images.unsplash.com/photo-1621175984966-3ec2b4a5c3b7?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Neon Alley Supercar", "Cars", "https://images.unsplash.com/photo-1604705528621-81b2755a320b?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Galaxy Pole Silhouette", "Space", "https://images.unsplash.com/photo-1558935094-ac712f525bbf?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Purple Nebula Night", "Space", "https://images.unsplash.com/photo-1624183720151-7396650072a9?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Blue Starry Coast", "Space", "https://images.unsplash.com/photo-1628845200780-bbd224535ac1?w=3840&auto=format&fit=crop&q=95"),
+        GalleryWallpaper("Monarch Wildflower", "Nature", "https://images.unsplash.com/photo-1779235475756-c8109adb5ec4?w=3840&auto=format&fit=crop&q=95"),,
         GalleryWallpaper("Midnight Track Racer", "Cars", "builtin:track_racer")
     )
 
