@@ -2492,44 +2492,44 @@ class MainActivity : Activity() {
         return bitmap
     }
 
-    private fun themeIconSamplesFor(category: String): List<String> = when (category.lowercase()) {
-        "anime" -> listOf("🎀", "🌸", "🦋", "✨")
-        "flowers", "flower", "aesthetic" -> listOf("🌺", "🌷", "🦋", "🌿")
-        "cute" -> listOf("🐱", "💗", "🍓", "⭐")
-        "couple" -> listOf("💕", "💌", "🌹", "💞")
-        "cars", "car" -> listOf("🏎️", "🚘", "🏁", "⚙️")
-        "bikes", "bike" -> listOf("🏍️", "🛞", "🏁", "🔧")
-        "gaming" -> listOf("🎮", "🕹️", "👾", "⚡")
-        "ghost", "dark" -> listOf("👻", "🌙", "🦇", "🕸️")
-        "fantasy" -> listOf("🐉", "✨", "🗡️", "🏰")
-        "nature" -> listOf("🌿", "🌲", "🌻", "🦋")
-        "ocean" -> listOf("🌊", "🐬", "🐚", "⚓")
-        "space" -> listOf("🌙", "🪐", "🚀", "⭐")
-        "animals" -> listOf("🐯", "🐾", "🦁", "🦊")
-        "architecture", "city" -> listOf("🏙️", "🏛️", "🌉", "🏢")
-        "fashion" -> listOf("💎", "👗", "👜", "💄")
-        "sports" -> listOf("⚽", "🏆", "🏀", "🏅")
-        "minimal" -> listOf("◻", "◇", "○", "✦")
-        "joker" -> listOf("🃏", "♠", "♦", "👑")
-        "cards" -> listOf("♠", "♥", "♣", "♦")
-        "cyberpunk" -> listOf("⚡", "⌘", "◈", "◉")
-        "y2k" -> listOf("💿", "🦋", "💎", "✦")
-        "dark academia" -> listOf("📚", "🕯️", "🖋️", "🏛️")
-        "vamp romantic" -> listOf("🥀", "🦇", "🖤", "🌹")
-        "celestial" -> listOf("🌙", "🪐", "☄️", "✨")
-        "gummy" -> listOf("🍬", "🍭", "🫧", "🍒")
-        "glitch" -> listOf("▧", "⌁", "◉", "⚡")
-        "cool blue" -> listOf("❄️", "💠", "🧊", "🌌")
-        "surreal" -> listOf("🪞", "🌀", "🔮", "☁️")
-        else -> listOf("☎", "✉", "◎", "⚙")
+    private fun themeIconSamplesFor(category: String): List<String> {
+        val key = category.lowercase().trim()
+        return when {
+            listOf("anime", "sakura", "manga").any { key.contains(it) } -> listOf("🎀", "🌸", "🦋", "✨")
+            listOf("flower", "blossom", "garden", "butterfly", "aesthetic").any { key.contains(it) } -> listOf("🌺", "🌷", "🦋", "🌿")
+            listOf("cute", "kawaii", "kitty", "cat", "gummy", "pastel").any { key.contains(it) } -> listOf("🐱", "💗", "🍓", "⭐")
+            listOf("couple", "love", "heart", "romance").any { key.contains(it) } -> listOf("💕", "💌", "🌹", "💞")
+            listOf("car", "racing", "drive", "garage", "engine", "rider").any { key.contains(it) } && key.contains("bike").not() -> listOf("🏎️", "🚘", "🏁", "⚙️")
+            listOf("bike", "motorcycle", "motorbike").any { key.contains(it) } -> listOf("🏍️", "🛞", "🏁", "🔧")
+            listOf("gaming", "gamer", "game", "cyber", "neon", "glitch", "circuit").any { key.contains(it) } -> listOf("🎮", "🕹️", "👾", "⚡")
+            listOf("ghost", "phantom", "shadow", "dark", "vamp", "skull", "joker").any { key.contains(it) } -> listOf("👻", "🌙", "🦇", "🕸️")
+            listOf("fantasy", "dragon", "myth", "angel", "devil").any { key.contains(it) } -> listOf("🐉", "✨", "🗡️", "🏰")
+            listOf("nature", "forest", "meadow", "plant", "leaf").any { key.contains(it) } -> listOf("🌿", "🌲", "🌻", "🦋")
+            listOf("ocean", "sea", "water", "wave").any { key.contains(it) } -> listOf("🌊", "🐬", "🐚", "⚓")
+            listOf("space", "celestial", "galaxy", "cosmic", "moon", "star").any { key.contains(it) } -> listOf("🌙", "🪐", "🚀", "⭐")
+            listOf("animal", "pet", "wildlife").any { key.contains(it) } -> listOf("🐯", "🐾", "🦁", "🦊")
+            listOf("architecture", "city", "urban", "building").any { key.contains(it) } -> listOf("🏙️", "🏛️", "🌉", "🏢")
+            listOf("fashion", "luxury", "diamond", "royal").any { key.contains(it) } -> listOf("💎", "👗", "👜", "👑")
+            listOf("sport", "football", "basketball").any { key.contains(it) } -> listOf("⚽", "🏆", "🏀", "🏅")
+            listOf("minimal", "abstract", "mono", "geometry").any { key.contains(it) } -> listOf("◻", "◇", "○", "✦")
+            listOf("card", "ace", "joker").any { key.contains(it) } -> listOf("🃏", "♠", "♦", "👑")
+            listOf("y2k", "chrome", "retro").any { key.contains(it) } -> listOf("💿", "🦋", "💎", "✦")
+            listOf("academia", "gothic", "library").any { key.contains(it) } -> listOf("📚", "🕯️", "🖋️", "🏛️")
+            listOf("cool blue", "arctic", "glacier", "ice").any { key.contains(it) } -> listOf("❄️", "💠", "🧊", "🌌")
+            listOf("surreal", "dream", "illusion").any { key.contains(it) } -> listOf("🪞", "🌀", "🔮", "☁️")
+            else -> listOf("☎", "✉", "◎", "⚙")
+        }
     }
 
-    private fun recommendedIconStyle(item: GalleryWallpaper): String = when (item.category.lowercase()) {
-        "flowers", "flower", "cute", "couple", "aesthetic", "fashion", "gummy", "vamp romantic" -> "soft"
-        "cars", "car", "bikes", "bike", "architecture", "luxury", "city", "joker", "cards", "dark academia" -> "gold"
-        "ghost", "dark", "fantasy", "space", "gaming", "anime", "animals", "sports", "neon", "cyberpunk", "glitch" -> "neon"
-        "ocean", "alone", "nature", "minimal", "abstract", "3d", "y2k", "celestial", "cool blue", "surreal" -> "glass"
-        else -> "classic"
+    private fun recommendedIconStyle(item: GalleryWallpaper): String {
+        val key = (item.category + " " + item.title).lowercase()
+        return when {
+            listOf("flower", "blossom", "cute", "kawaii", "couple", "love", "aesthetic", "fashion", "gummy", "vamp", "romantic", "pastel").any { key.contains(it) } -> "soft"
+            listOf("car", "racing", "bike", "motorcycle", "architecture", "luxury", "city", "joker", "card", "academia", "royal", "gold").any { key.contains(it) } -> "gold"
+            listOf("ghost", "dark", "fantasy", "space", "gaming", "anime", "animal", "sport", "neon", "cyber", "glitch", "dragon", "phantom").any { key.contains(it) } -> "neon"
+            listOf("ocean", "alone", "nature", "forest", "minimal", "abstract", "3d", "y2k", "celestial", "cool blue", "surreal", "chrome", "ice").any { key.contains(it) } -> "glass"
+            else -> "classic"
+        }
     }
 
     private fun showWallpaperGallery(initialCategory: String? = null) {
