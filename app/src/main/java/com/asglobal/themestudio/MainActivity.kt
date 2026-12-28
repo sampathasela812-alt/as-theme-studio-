@@ -3399,19 +3399,24 @@ class MainActivity : Activity() {
                     )
                     lockScreenUri = Uri.fromFile(lockFile)
                 }
-                if (applyingBoth) {
-                    wallpaperManager.setBitmap(screenBitmap, null, true, WallpaperManager.FLAG_SYSTEM)
-                    wallpaperManager.setBitmap(lockScreenBitmap!!, null, true, WallpaperManager.FLAG_LOCK)
-                } else if (applyingLockOnly) {
-                    wallpaperManager.setBitmap(lockScreenBitmap!!, null, true, WallpaperManager.FLAG_LOCK)
-                } else {
-                    wallpaperManager.setBitmap(screenBitmap, null, true, WallpaperManager.FLAG_SYSTEM)
+                try {
+                    if (applyingBoth) {
+                        wallpaperManager.setBitmap(screenBitmap, null, true, WallpaperManager.FLAG_SYSTEM)
+                        wallpaperManager.setBitmap(lockScreenBitmap!!, null, true, WallpaperManager.FLAG_LOCK)
+                    } else if (applyingLockOnly) {
+                        wallpaperManager.setBitmap(lockScreenBitmap!!, null, true, WallpaperManager.FLAG_LOCK)
+                    } else {
+                        wallpaperManager.setBitmap(screenBitmap, null, true, WallpaperManager.FLAG_SYSTEM)
+                    }
+                } finally {
+                    // Release large decoded images even if Android rejects one of the
+                    // wallpaper targets (for example, when Lock screen is unavailable).
+                    lockScreenBitmap?.recycle()
+                    if (screenBitmap !== sourceBitmap) screenBitmap.recycle()
                 }
-                lockScreenBitmap?.recycle()
                 if (lockScreenUri != null) {
                     prefs.edit().putString("lock_wallpaper_uri", lockScreenUri.toString()).apply()
                 }
-                if (screenBitmap !== sourceBitmap) screenBitmap.recycle()
                 java.nio.file.Files.move(tempFile.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
                 Uri.fromFile(file)
             }
@@ -3419,8 +3424,9 @@ class MainActivity : Activity() {
             // is destroyed before its UI callback can run.
             result.onFailure {
                 val folder = getExternalFilesDir("wallpapers") ?: filesDir
-                val tempName = "wallpaper_" + item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_") + ".jpg.part"
-                runCatching { java.io.File(folder, tempName).delete() }
+                val safeTitle = item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_")
+                runCatching { java.io.File(folder, "wallpaper_$safeTitle.jpg.part").delete() }
+                runCatching { java.io.File(folder, "lock_wallpaper_$safeTitle.jpg.part").delete() }
             }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
