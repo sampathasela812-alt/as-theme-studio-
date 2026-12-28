@@ -3619,12 +3619,14 @@ class MainActivity : Activity() {
             // SharedPreferences getters throw when a backup stores a value under the wrong type.
             val stringKeys = setOf("theme", "favourites_order", "folder_names", "selected_icon_pack",
                 "clock_style", "clock_decoration", "clock_color", "icon_shape", "icon_style", "text_font_style",
-                "status_panel_style", "status_character_style", "signal_bar_style")
+                "status_panel_style", "status_character_style", "signal_bar_style",
+                "wallpaper_icon_pack_id", "wallpaper_icon_pack_title", "wallpaper_icon_pack_category")
             val booleanKeys = setOf("has_custom_accent", "charging_pulse", "drawer_sort_descending",
                 "show_drawer_app_labels", "show_home_app_labels", "widget_height_dp_migrated")
             val integerKeys = setOf("custom_accent", "current_home_page", "home_page_count",
                 "drawer_columns", "drawer_icon_size", "drawer_label_size", "home_columns",
-                "home_icon_size", "home_label_size", "wallpaper_opacity")
+                "home_icon_size", "home_label_size", "wallpaper_opacity",
+                "wallpaper_icon_frame_color", "wallpaper_icon_accent_color")
             val stringSetKeys = setOf("favourites", "wallpaper_favorites")
             val typedKeys = json.keys()
             while (typedKeys.hasNext()) {
