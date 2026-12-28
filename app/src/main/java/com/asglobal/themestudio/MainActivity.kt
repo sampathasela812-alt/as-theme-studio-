@@ -3103,7 +3103,11 @@ class MainActivity : Activity() {
                 "_as_theme_studio_backup_version"
             )
             val hasKnownKey = knownBackupKeys.any { json.has(it) } ||
-                (0 until 8).any { json.has("home_page_apps_$it") }
+                json.keys().asSequence().any { key ->
+                    key in backupablePreferenceKeys ||
+                        key.startsWith("home_page_name_") ||
+                        key.startsWith("home_page_apps_")
+                }
             if (!hasKnownKey) error("This is not an AS Theme Studio backup file")
             if (json.has("_as_theme_studio_backup_version") && json.optInt("_as_theme_studio_backup_version", -1) != 1) {
                 error("Unsupported AS Theme Studio backup version")
