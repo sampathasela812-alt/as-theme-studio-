@@ -1778,7 +1778,7 @@ class MainActivity : Activity() {
         GalleryWallpaper("Dark Spirit", "Ghost", "https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=3840&auto=format&fit=crop&q=95"),
         GalleryWallpaper("Midnight Fog", "Dark", "https://images.unsplash.com/photo-1511497584788-876760111969?w=3840&auto=format&fit=crop&q=95"),
         GalleryWallpaper("Shadow Realm", "Fantasy", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=3840&auto=format&fit=crop&q=95")
-    )
+    ).distinctBy { it.imageUrl.substringBefore("?") }
 
     private fun galleryPlaceholder(title: String, accent: Int, base: Int): GradientDrawable {
         val drawable = GradientDrawable(
@@ -1888,7 +1888,9 @@ class MainActivity : Activity() {
         }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)))
         root.addView(gap(10))
-        val categories = listOf("All", "Favorites", "Boys", "Girls", "Nature", "Ocean", "Space", "Abstract", "City", "Cars", "Bikes", "Animals", "Architecture", "Anime", "Cute", "Fashion", "Gaming", "Sports", "Flowers", "Minimal", "Alone", "Couple", "Ghost", "Dark", "Fantasy")
+        // Build category filters from the actual catalogue so empty categories are never advertised.
+        val categories = listOf("All", "Favorites", "Boys", "Girls") +
+            galleryWallpapers.map { it.category }.distinct().sorted()
         var selectedCategory = initialCategory?.takeIf { it in categories } ?: "All"
         var searchText = ""
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -1934,7 +1936,9 @@ class MainActivity : Activity() {
             pendingWallpaperImages.clear()
             val favorites = prefs.getStringSet("wallpaper_favorites", emptySet())?.toSet() ?: emptySet()
             val filtered = galleryWallpapers.filter { item ->
-                (selectedCategory == "All" ||
+                // A search always spans the complete mixed gallery, regardless of the last chip.
+                (searchText.isNotBlank() ||
+                    selectedCategory == "All" ||
                     (selectedCategory == "Favorites" && favorites.contains(item.title)) ||
                     (selectedCategory == "Boys" && item.category in setOf("Cars", "Bikes", "Gaming", "Sports", "Architecture")) ||
                     (selectedCategory == "Girls" && item.category in setOf("Flowers", "Cute", "Fashion")) ||
