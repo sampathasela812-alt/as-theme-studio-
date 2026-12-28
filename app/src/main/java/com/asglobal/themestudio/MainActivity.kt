@@ -2431,7 +2431,9 @@ class MainActivity : Activity() {
                     applyGalleryWallpaper(
                         item,
                         wallpaperFlags,
-                        iconStyle = selectedStyle
+                        iconStyle = selectedStyle,
+                        iconFrameColor = styleColor,
+                        iconAccentColor = styleAccent
                     )
                 }
             }
@@ -2468,6 +2470,8 @@ class MainActivity : Activity() {
         theme = item
         prefs.edit().putString("theme", item.name)
             .putBoolean("has_custom_accent", false)
+            .remove("wallpaper_icon_frame_color")
+            .remove("wallpaper_icon_accent_color")
             .putString("icon_style", item.iconStyle)
             .putString("icon_shape", "rounded")
             .apply()
@@ -2479,7 +2483,9 @@ class MainActivity : Activity() {
         item: GalleryWallpaper,
         wallpaperFlags: Int,
         iconStyle: String? = null,
-        themePreset: Theme? = null
+        themePreset: Theme? = null,
+        iconFrameColor: Int? = null,
+        iconAccentColor: Int? = null
     ) {
         val progress = android.app.ProgressDialog(this).apply {
             setMessage("Wallpaper එක සකස් කරමින්…")
@@ -2562,7 +2568,10 @@ class MainActivity : Activity() {
                             saveThemePreset(themePreset)
                         } else if (iconStyle != null) {
                             prefs.edit().putString("icon_style", iconStyle)
-                                .putString("icon_shape", "rounded").apply()
+                                .putString("icon_shape", "rounded")
+                                .putInt("wallpaper_icon_frame_color", iconFrameColor ?: theme.panel)
+                                .putInt("wallpaper_icon_accent_color", iconAccentColor ?: theme.accent)
+                                .apply()
                             loadedIconPackPackage = null
                             iconPackMap = emptyMap()
                         }
@@ -4614,7 +4623,11 @@ class MainActivity : Activity() {
     private fun iconShapeBackground(): GradientDrawable {
         val shape = GradientDrawable()
         val style = prefs.getString("icon_style", "classic")
-        shape.setColor(when (style) {
+        val savedWallpaperFrame = if (prefs.contains("wallpaper_icon_frame_color"))
+            prefs.getInt("wallpaper_icon_frame_color", theme.panel) else null
+        val savedWallpaperAccent = if (prefs.contains("wallpaper_icon_accent_color"))
+            prefs.getInt("wallpaper_icon_accent_color", theme.accent) else null
+        shape.setColor(savedWallpaperFrame ?: when (style) {
             "gold" -> Color.rgb(45, 39, 27)
             "neon" -> Color.rgb(20, 34, 52)
             "soft" -> Color.rgb(42, 49, 66)
@@ -4627,10 +4640,11 @@ class MainActivity : Activity() {
             else -> dp(17).toFloat()
         }
         when (style) {
-            "gold" -> shape.setStroke(dp(1), Color.rgb(220, 184, 96))
-            "neon" -> shape.setStroke(dp(2), Color.rgb(75, 190, 230))
-            "soft" -> shape.setStroke(dp(1), Color.rgb(100, 120, 150))
-            "glass" -> shape.setStroke(dp(1), Color.argb(180, 255, 255, 255))
+            "gold" -> shape.setStroke(dp(1), savedWallpaperAccent ?: Color.rgb(220, 184, 96))
+            "neon" -> shape.setStroke(dp(2), savedWallpaperAccent ?: Color.rgb(75, 190, 230))
+            "soft" -> shape.setStroke(dp(1), savedWallpaperAccent ?: Color.rgb(100, 120, 150))
+            "glass" -> shape.setStroke(dp(1), savedWallpaperAccent ?: Color.argb(180, 255, 255, 255))
+            else -> if (savedWallpaperAccent != null) shape.setStroke(dp(1), savedWallpaperAccent)
         }
         return shape
     }
