@@ -599,12 +599,19 @@ class MainActivity : Activity() {
         val visibleApps = apps.filter { it.packageName in pinnedPackages }
         if (visibleApps.isEmpty()) {
             content.addView(label(
-                "No apps pinned to this Home page yet. Open All apps and long-press an app to add it here.",
-                13f, Color.WHITE
+                "＋  Add apps to this Home page\nOpen All apps, then long-press an app to pin it here.",
+                13f, Color.WHITE, true
             ).apply {
                 gravity = Gravity.CENTER
                 setPadding(dp(24), dp(24), dp(24), dp(24))
-                background = rounded(Color.argb(115, 12, 22, 40), 18)
+                background = rounded(Color.argb(150, 12, 22, 40), 18)
+                isClickable = true
+                isFocusable = true
+                contentDescription = "Add apps to this Home page. Open All apps."
+                setOnClickListener {
+                    showingLauncherHome = false
+                    showApps()
+                }
             }, LinearLayout.LayoutParams(-1, -2))
         }
         visibleApps.forEach { app ->
