@@ -585,7 +585,7 @@ class MainActivity : Activity() {
         content.addView(View(this), LinearLayout.LayoutParams(1, dp(10)))
 
         val grid = GridLayout(this).apply {
-            columnCount = prefs.getInt("drawer_columns", 4).coerceIn(3, 5)
+            columnCount = prefs.getInt("home_columns", 4).coerceIn(3, 6)
             useDefaultMargins = false
         }
         // The Home page must show only shortcuts explicitly saved to this page.
@@ -622,14 +622,15 @@ class MainActivity : Activity() {
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 background = iconShapeBackground()
                 setPadding(dp(7), dp(7), dp(7), dp(7))
-                layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+                val homeIconSize = prefs.getInt("home_icon_size", 48).coerceIn(40, 72)
+                layoutParams = LinearLayout.LayoutParams(dp(homeIconSize), dp(homeIconSize))
                 contentDescription = runCatching { packageManager.getApplicationLabel(app).toString() }.getOrDefault("App")
             }
             item.addView(icon)
-            if (prefs.getBoolean("show_drawer_app_labels", true)) {
+            if (prefs.getBoolean("show_home_app_labels", true)) {
                 item.addView(label(
                     runCatching { packageManager.getApplicationLabel(app).toString() }.getOrDefault("App"),
-                    9f, Color.WHITE
+                    prefs.getInt("home_label_size", 10).toFloat(), Color.WHITE
                 ).apply { gravity = Gravity.CENTER; maxLines = 2 })
             }
             grid.addView(item, GridLayout.LayoutParams().apply {
