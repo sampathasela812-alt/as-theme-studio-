@@ -2,13 +2,6 @@ name: Android APK Build
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - "app/**"
-      - ".github/workflows/android.yml"
-      - "README.md"
 
 permissions:
   contents: write
