@@ -2213,7 +2213,8 @@ class MainActivity : Activity() {
         iconSize: Int,
         showLabel: Boolean,
         frameColorOverride: Int? = null,
-        accentColorOverride: Int? = null
+        accentColorOverride: Int? = null,
+        packCategoryOverride: String? = null
     ): View {
         val frameColor = frameColorOverride ?: when (style) {
             "soft" -> Color.rgb(104, 43, 75)
@@ -2253,7 +2254,8 @@ class MainActivity : Activity() {
         }
         val iconLayer = android.widget.FrameLayout(this)
         iconLayer.addView(icon, android.widget.FrameLayout.LayoutParams(-1, -1))
-        val packCategory = prefs.getString("wallpaper_icon_pack_category", "").orEmpty()
+        val packCategory = packCategoryOverride
+            ?: prefs.getString("wallpaper_icon_pack_category", "").orEmpty()
         if (packCategory.isNotBlank()) {
             val packMark = TextView(this).apply {
                 text = wallpaperPackMark(packCategory)
@@ -2427,7 +2429,7 @@ class MainActivity : Activity() {
             })
         } else {
             previewApps.forEach { app ->
-                iconGrid.addView(buildThemedPreviewApp(app, selectedStyle, 45, true, styleColor, styleAccent),
+                iconGrid.addView(buildThemedPreviewApp(app, selectedStyle, 45, true, styleColor, styleAccent, item.category),
                     GridLayout.LayoutParams().apply {
                         width = 0
                         height = ViewGroup.LayoutParams.WRAP_CONTENT
@@ -2450,7 +2452,7 @@ class MainActivity : Activity() {
             }
         }
         previewApps.take(4).forEach { app ->
-            dock.addView(buildThemedPreviewApp(app, selectedStyle, 39, false, styleColor, styleAccent),
+            dock.addView(buildThemedPreviewApp(app, selectedStyle, 39, false, styleColor, styleAccent, item.category),
                 LinearLayout.LayoutParams(0, dp(43), 1f).apply {
                     marginStart = dp(3)
                     marginEnd = dp(3)
@@ -4567,7 +4569,7 @@ class MainActivity : Activity() {
             previewPackages.forEach { packageName ->
                 val app = runCatching { packageManager.getApplicationInfo(packageName, 0) }.getOrNull()
                 if (app != null) {
-                    matchedApps.addView(buildThemedPreviewApp(app, selectedStyle, 43, false, savedFrame, savedAccent),
+                    matchedApps.addView(buildThemedPreviewApp(app, selectedStyle, 43, false, savedFrame, savedAccent, savedPackCategory),
                         LinearLayout.LayoutParams(0, dp(48), 1f))
                 }
             }
