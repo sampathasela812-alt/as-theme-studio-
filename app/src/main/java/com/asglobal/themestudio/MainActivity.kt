@@ -622,7 +622,7 @@ class MainActivity : Activity() {
             val icon = ImageView(this).apply {
                 setImageDrawable(iconDrawable)
                 scaleType = ImageView.ScaleType.FIT_CENTER
-                background = iconShapeBackground()
+                background = iconShapeBackground(app.packageName)
                 setPadding(dp(7), dp(7), dp(7), dp(7))
                 val homeIconSize = prefs.getInt("home_icon_size", 48).coerceIn(40, 72)
                 layoutParams = LinearLayout.LayoutParams(dp(homeIconSize), dp(homeIconSize))
@@ -2176,6 +2176,18 @@ class MainActivity : Activity() {
         dialog.show()
     }
 
+    private fun wallpaperMatchedAppColors(packageName: String, frameBase: Int, accentBase: Int): Pair<Int, Int> {
+        val frameHsv = FloatArray(3)
+        val accentHsv = FloatArray(3)
+        Color.colorToHSV(frameBase, frameHsv)
+        Color.colorToHSV(accentBase, accentHsv)
+        val shift = ((packageName.hashCode().ushr(1) % 25) - 12).toFloat()
+        frameHsv[0] = (frameHsv[0] + shift + 360f) % 360f
+        accentHsv[0] = (accentHsv[0] + shift + 360f) % 360f
+        accentHsv[1] = (accentHsv[1] * 0.92f).coerceIn(0.25f, 1f)
+        return Color.HSVToColor(frameHsv) to Color.HSVToColor(accentHsv)
+    }
+
     private fun buildThemedPreviewApp(
         app: ApplicationInfo,
         style: String,
@@ -2198,6 +2210,7 @@ class MainActivity : Activity() {
             "glass" -> Color.WHITE
             else -> Color.rgb(225, 235, 250)
         }
+        val appColors = wallpaperMatchedAppColors(app.packageName, frameColor, accentColor)
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -2210,9 +2223,9 @@ class MainActivity : Activity() {
             )
             scaleType = ImageView.ScaleType.FIT_CENTER
             background = GradientDrawable().apply {
-                setColor(frameColor)
+                setColor(appColors.first)
                 cornerRadius = dp(14).toFloat()
-                setStroke(dp(1), accentColor)
+                setStroke(dp(1), appColors.second)
             }
             setPadding(dp(5), dp(5), dp(5), dp(5))
             contentDescription = runCatching {
@@ -4622,32 +4635,36 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
-    private fun iconShapeBackground(): GradientDrawable {
+    private fun iconShapeBackground(packageName: String? = null): GradientDrawable {
         val shape = GradientDrawable()
         val style = prefs.getString("icon_style", "classic")
         val savedWallpaperFrame = if (prefs.contains("wallpaper_icon_frame_color"))
             prefs.getInt("wallpaper_icon_frame_color", theme.panel) else null
         val savedWallpaperAccent = if (prefs.contains("wallpaper_icon_accent_color"))
             prefs.getInt("wallpaper_icon_accent_color", theme.accent) else null
-        shape.setColor(savedWallpaperFrame ?: when (style) {
+        val defaultFrame = savedWallpaperFrame ?: when (style) {
             "gold" -> Color.rgb(45, 39, 27)
             "neon" -> Color.rgb(20, 34, 52)
             "soft" -> Color.rgb(42, 49, 66)
             "glass" -> Color.argb(150, 225, 235, 255)
             else -> theme.panel
-        })
+        }
+        val defaultAccent = savedWallpaperAccent ?: when (style) {
+            "gold" -> Color.rgb(220, 184, 96)
+            "neon" -> Color.rgb(75, 190, 230)
+            "soft" -> Color.rgb(100, 120, 150)
+            "glass" -> Color.argb(180, 255, 255, 255)
+            else -> theme.accent
+        }
+        val appColors = packageName?.let { wallpaperMatchedAppColors(it, defaultFrame, defaultAccent) }
+        shape.setColor(appColors?.first ?: defaultFrame)
         shape.cornerRadius = when (prefs.getString("icon_shape", "rounded")) {
             "circle" -> dp(50).toFloat()
             "square" -> dp(8).toFloat()
             else -> dp(17).toFloat()
         }
-        when (style) {
-            "gold" -> shape.setStroke(dp(1), savedWallpaperAccent ?: Color.rgb(220, 184, 96))
-            "neon" -> shape.setStroke(dp(2), savedWallpaperAccent ?: Color.rgb(75, 190, 230))
-            "soft" -> shape.setStroke(dp(1), savedWallpaperAccent ?: Color.rgb(100, 120, 150))
-            "glass" -> shape.setStroke(dp(1), savedWallpaperAccent ?: Color.argb(180, 255, 255, 255))
-            else -> if (savedWallpaperAccent != null) shape.setStroke(dp(1), savedWallpaperAccent)
-        }
+        val strokeWidth = if (style == "neon") 2 else 1
+        shape.setStroke(dp(strokeWidth), appColors?.second ?: defaultAccent)
         return shape
     }
 
