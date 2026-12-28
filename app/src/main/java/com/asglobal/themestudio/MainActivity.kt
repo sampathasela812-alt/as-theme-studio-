@@ -2000,15 +2000,55 @@ class MainActivity : Activity() {
                 paint.color = p[0]
                 canvas.drawCircle(cx,cy,width*0.045f,paint)
             }
-            "gaming", "mini icons", "anime", "boys" -> {
+            "gaming" -> {
+                // A recognisable controller silhouette for the gaming collection.
+                val controller = android.graphics.Path().apply {
+                    moveTo(cx-width*0.25f,cy-height*0.12f)
+                    cubicTo(cx-width*0.34f,cy-height*0.12f,cx-width*0.34f,cy+height*0.13f,cx-width*0.22f,cy+height*0.16f)
+                    lineTo(cx-width*0.08f,cy+height*0.06f)
+                    lineTo(cx+width*0.08f,cy+height*0.06f)
+                    lineTo(cx+width*0.22f,cy+height*0.16f)
+                    cubicTo(cx+width*0.34f,cy+height*0.13f,cx+width*0.34f,cy-height*0.12f,cx+width*0.25f,cy-height*0.12f)
+                    close()
+                }
+                canvas.drawPath(controller,paint)
+                paint.color = p[0]
+                canvas.drawCircle(cx-width*0.14f,cy+height*0.01f,width*0.018f,paint)
+                canvas.drawCircle(cx+width*0.14f,cy+height*0.01f,width*0.018f,paint)
+            }
+            "anime" -> {
+                // Layered four-point star for the anime-inspired collection.
+                val star = android.graphics.Path().apply {
+                    moveTo(cx,cy-height*0.31f)
+                    cubicTo(cx+width*0.05f,cy-height*0.08f,cx+width*0.12f,cy-height*0.02f,cx+width*0.31f,cy)
+                    cubicTo(cx+width*0.12f,cy+height*0.04f,cx+width*0.05f,cy+height*0.12f,cx,cy+height*0.29f)
+                    cubicTo(cx-width*0.05f,cy+height*0.12f,cx-width*0.12f,cy+height*0.04f,cx-width*0.31f,cy)
+                    cubicTo(cx-width*0.12f,cy-height*0.02f,cx-width*0.05f,cy-height*0.08f,cx,cy-height*0.31f)
+                    close()
+                }
+                canvas.drawPath(star,paint)
+            }
+            "mini icons" -> {
+                val miniRadius = width*0.075f
+                canvas.drawCircle(cx-width*0.16f,cy-height*0.12f,miniRadius,paint)
+                canvas.drawRoundRect(cx+width*0.06f,cy-height*0.2f,cx+width*0.25f,cy-height*0.04f,width*0.025f,width*0.025f,paint)
+                canvas.drawRect(cx-width*0.25f,cy+height*0.05f,cx-width*0.07f,cy+height*0.23f,paint)
+                val miniHeart = android.graphics.Path().apply {
+                    moveTo(cx+width*0.16f,cy+height*0.25f)
+                    cubicTo(cx-width*0.02f,cy+height*0.08f,cx+width*0.07f,cy+height*0.02f,cx+width*0.16f,cy+height*0.12f)
+                    cubicTo(cx+width*0.25f,cy+height*0.02f,cx+width*0.34f,cy+height*0.08f,cx+width*0.16f,cy+height*0.25f)
+                }
+                canvas.drawPath(miniHeart,paint)
+            }
+            "boys" -> {
                 paint.style = android.graphics.Paint.Style.STROKE
                 paint.strokeWidth = width*0.025f
-                val bolt = android.graphics.Path().apply {
-                    moveTo(cx+width*0.08f,cy-height*0.28f); lineTo(cx-width*0.17f,cy+height*0.02f)
-                    lineTo(cx-width*0.015f,cy+height*0.02f); lineTo(cx-width*0.08f,cy+height*0.27f)
-                    lineTo(cx+width*0.18f,cy-height*0.06f); lineTo(cx+width*0.025f,cy-height*0.06f); close()
+                val shield = android.graphics.Path().apply {
+                    moveTo(cx,cy-height*0.29f); lineTo(cx+width*0.24f,cy-height*0.14f)
+                    lineTo(cx+width*0.19f,cy+height*0.13f); lineTo(cx,cy+height*0.29f)
+                    lineTo(cx-width*0.19f,cy+height*0.13f); lineTo(cx-width*0.24f,cy-height*0.14f); close()
                 }
-                canvas.drawPath(bolt,paint)
+                canvas.drawPath(shield,paint)
             }
         }
         canvas.restore()
