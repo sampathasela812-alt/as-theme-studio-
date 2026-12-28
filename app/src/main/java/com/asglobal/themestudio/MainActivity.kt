@@ -204,6 +204,22 @@ class MainActivity : Activity() {
         "drawer_columns",
         "drawer_sort_descending",
         "show_drawer_app_labels",
+        "show_home_app_labels",
+        "home_columns",
+        "home_icon_size",
+        "home_label_size",
+        "drawer_icon_size",
+        "drawer_label_size",
+        "charging_pulse",
+        "clock_style",
+        "clock_decoration",
+        "clock_color",
+        "text_font_style",
+        "status_panel_style",
+        "status_character_style",
+        "signal_bar_style",
+        "wallpaper_opacity",
+        "folder_names",
         "favourites",
         "favourites_order",
         "home_page_name_0",
@@ -246,12 +262,16 @@ class MainActivity : Activity() {
     private var loadedIconPackPackage: String? = null
     private var iconPackMap: Map<String, String> = emptyMap()
 
+    private fun isBackupablePreferenceKey(key: String): Boolean =
+        key in backupablePreferenceKeys || key.startsWith("folder_apps_")
+
     private fun restoreAndSyncBackupPreferences() {
         // Keep only small, reusable theme choices in Android Auto Backup.
         // Wallpaper files remain managed by Android's WallpaperManager; document URIs
         // and widget host IDs are deliberately excluded because they are device-local.
         val restoreEditor = prefs.edit()
-        backupablePreferenceKeys.forEach { key ->
+        val restorableBackupKeys = backupPrefs.all.keys.filter { isBackupablePreferenceKey(it) }
+        (backupablePreferenceKeys + restorableBackupKeys).forEach { key ->
             if (!prefs.contains(key) && backupPrefs.contains(key)) {
                 when (val value = backupPrefs.all[key]) {
                     is String -> restoreEditor.putString(key, value)
@@ -270,7 +290,7 @@ class MainActivity : Activity() {
         backupPrefs.edit().remove("wallpaper_uri").apply()
 
         fun mirrorPreference(key: String) {
-            if (key !in backupablePreferenceKeys) return
+            if (!isBackupablePreferenceKey(key)) return
             val editor = backupPrefs.edit()
             when (val value = prefs.all[key]) {
                 is String -> editor.putString(key, value)
