@@ -4714,7 +4714,7 @@ class MainActivity : Activity() {
                 }
             }
             val iconSize = prefs.getInt("home_icon_size", 48).coerceIn(40, 72)
-            val icon = buildLauncherIconView(app, appIcon, iconSize, 5)
+            val icon = buildLauncherIconView(info, appIcon, iconSize, 5)
             item.addView(icon)
             if (prefs.getBoolean("show_home_app_labels", true)) {
                 val name = label(appName, prefs.getInt("home_label_size", 10).toFloat())
