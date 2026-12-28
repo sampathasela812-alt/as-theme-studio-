@@ -2404,11 +2404,11 @@ class MainActivity : Activity() {
     }
 
     private fun wallpaperPackMotif(category: String, title: String): String {
-        val motifs = when (category.lowercase()) {
-            "flowers", "girls" -> listOf("✿", "❀", "❁", "❋", "✾")
-            "couple" -> listOf("♡", "♥", "❣", "ღ", "∞")
-            "cars" -> listOf("◆", "◈", "▰", "◉", "➤")
-            "bikes", "boys" -> listOf("⚡", "⬡", "➤", "◈", "✦")
+        val motifs = when (category.trim().lowercase()) {
+            "flower", "flowers", "girls" -> listOf("✿", "❀", "❁", "❋", "✾")
+            "couple", "couples" -> listOf("♡", "♥", "❣", "ღ", "∞")
+            "car", "cars" -> listOf("◆", "◈", "▰", "◉", "➤")
+            "bike", "bikes", "boys" -> listOf("⚡", "⬡", "➤", "◈", "✦")
             "ghost" -> listOf("☾", "☽", "◐", "✧", "◌")
             "joker" -> listOf("♠", "♦", "♣", "♥", "☠")
             "weapon" -> listOf("✦", "⚔", "◆", "⬡", "◈")
