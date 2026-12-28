@@ -584,7 +584,10 @@ class MainActivity : Activity() {
             columnCount = prefs.getInt("drawer_columns", 4).coerceIn(3, 5)
             useDefaultMargins = false
         }
-        val visibleApps = apps.take(20)
+        // The Home page must show only shortcuts explicitly saved to this page.
+        // The All apps drawer remains the place to browse every installed app.
+        val pinnedPackages = favouritePackages(currentHomePage)
+        val visibleApps = apps.filter { it.packageName in pinnedPackages }
         if (visibleApps.isEmpty()) {
             content.addView(label(
                 "No apps pinned to this Home page yet. Open All apps and long-press an app to add it here.",
