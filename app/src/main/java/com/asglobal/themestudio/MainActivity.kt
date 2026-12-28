@@ -3668,7 +3668,7 @@ class MainActivity : Activity() {
             )
             val hasKnownKey = knownBackupKeys.any { json.has(it) } ||
                 json.keys().asSequence().any { key ->
-                    key in backupablePreferenceKeys ||
+                    isBackupablePreferenceKey(key) ||
                         key.startsWith("home_page_name_") ||
                         key.startsWith("home_page_apps_")
                 }
