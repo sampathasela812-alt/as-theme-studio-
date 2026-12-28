@@ -1141,7 +1141,7 @@ class MainActivity : Activity() {
             batteryFace.contentDescription = "Battery character"
             batteryGroup.addView(batteryFace)
             if (selectedWallpaperCategory.isNotBlank()) {
-                startThemeCharacterAnimation(batteryFace, selectedWallpaperCategory + " " + prefs.getString("selected_wallpaper_title", "").orEmpty())
+                startThemeCharacterAnimation(batteryFace, selectedWallpaperCategory + " " + prefs.getString("selected_wallpaper_title", "").orEmpty(), charging, percent in 0..20)
             }
             val batteryText = label(if (percent >= 0) "$percent%" else "Battery", 13f,
                 if (percent in 0..20) Color.rgb(255, 125, 125) else wallpaperAccent, true)
@@ -1179,7 +1179,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun startThemeCharacterAnimation(character: View, category: String) {
+    private fun startThemeCharacterAnimation(character: View, category: String, charging: Boolean = false, lowBattery: Boolean = false) {
         // Stop animations from a previously rendered status panel before creating new ones.
         mascotAnimators.forEach { it.cancel() }
         mascotAnimators.clear()
@@ -1246,6 +1246,14 @@ class MainActivity : Activity() {
                 animate(View.ALPHA, floatArrayOf(0.78f, 1f, 0.78f), 1800L)
                 animate(View.SCALE_X, floatArrayOf(0.97f, 1.04f, 0.97f), 1800L)
             }
+        }
+
+        // Battery state adds a restrained secondary motion without replacing the theme mascot.
+        if (charging) {
+            animate(View.SCALE_X, floatArrayOf(1f, 1.12f, 1f), 720L)
+            animate(View.SCALE_Y, floatArrayOf(1f, 1.12f, 1f), 720L)
+        } else if (lowBattery) {
+            animate(View.TRANSLATION_Y, floatArrayOf(0f, dp(2).toFloat(), 0f), 2200L)
         }
     }
 
