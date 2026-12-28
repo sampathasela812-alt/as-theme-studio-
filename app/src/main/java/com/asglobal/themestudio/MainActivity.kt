@@ -1848,6 +1848,125 @@ class MainActivity : Activity() {
         paint.strokeWidth = width*0.008f
         paint.color = Color.argb(115,p[2])
         for (n in 1..7) canvas.drawCircle(width/2f,height*0.43f,width*(0.07f+n*0.055f),paint)
+
+        // Category-specific vector artwork gives each collection a recognisable
+        // visual subject instead of relying on a colour change and a text badge.
+        val cx = width / 2f
+        val cy = height * 0.43f
+        paint.style = android.graphics.Paint.Style.FILL
+        paint.color = Color.argb(175, p[2])
+        when (category) {
+            "flowers", "girls" -> {
+                for (petal in 0 until 8) {
+                    canvas.save()
+                    canvas.rotate(petal * 45f, cx, cy)
+                    canvas.drawOval(cx - width*0.045f, cy - height*0.19f, cx + width*0.045f, cy - height*0.055f, paint)
+                    canvas.restore()
+                }
+                canvas.drawCircle(cx, cy, width*0.055f, paint)
+                paint.style = android.graphics.Paint.Style.STROKE
+                paint.strokeWidth = width*0.012f
+                canvas.drawLine(cx, cy + height*0.06f, cx, cy + height*0.24f, paint)
+                canvas.drawOval(cx - width*0.15f, cy + height*0.12f, cx - width*0.01f, cy + height*0.2f, paint)
+                canvas.drawOval(cx + width*0.01f, cy + height*0.16f, cx + width*0.15f, cy + height*0.24f, paint)
+            }
+            "cars", "bikes" -> {
+                val y = cy + height*0.04f
+                val path = android.graphics.Path().apply {
+                    moveTo(cx-width*0.31f,y); lineTo(cx-width*0.23f,y-height*0.12f)
+                    lineTo(cx+width*0.16f,y-height*0.12f); lineTo(cx+width*0.29f,y)
+                    lineTo(cx+width*0.34f,y+height*0.04f); lineTo(cx+width*0.34f,y+height*0.11f)
+                    lineTo(cx-width*0.34f,y+height*0.11f); close()
+                }
+                canvas.drawPath(path,paint)
+                canvas.drawCircle(cx-width*0.21f,y+height*0.11f,width*0.055f,paint)
+                canvas.drawCircle(cx+width*0.21f,y+height*0.11f,width*0.055f,paint)
+                if (category == "bikes") {
+                    paint.style = android.graphics.Paint.Style.STROKE
+                    paint.strokeWidth = width*0.018f
+                    canvas.drawCircle(cx-width*0.24f,y+height*0.08f,width*0.13f,paint)
+                    canvas.drawCircle(cx+width*0.24f,y+height*0.08f,width*0.13f,paint)
+                    canvas.drawLine(cx-width*0.24f,y+height*0.08f,cx,y-height*0.04f,paint)
+                    canvas.drawLine(cx,y-height*0.04f,cx+width*0.24f,y+height*0.08f,paint)
+                }
+            }
+            "ocean", "nature" -> {
+                paint.style = android.graphics.Paint.Style.STROKE
+                paint.strokeWidth = width*0.025f
+                for (row in 0..3) {
+                    val y = cy - height*0.13f + row*height*0.085f
+                    val wave = android.graphics.Path().apply {
+                        moveTo(cx-width*0.34f,y)
+                        cubicTo(cx-width*0.17f,y-height*0.09f,cx+width*0.17f,y+height*0.09f,cx+width*0.34f,y)
+                    }
+                    canvas.drawPath(wave,paint)
+                }
+                if (category == "nature") {
+                    paint.style = android.graphics.Paint.Style.FILL
+                    val tree = android.graphics.Path().apply {
+                        moveTo(cx,cy-height*0.3f); lineTo(cx-width*0.2f,cy+height*0.12f)
+                        lineTo(cx-width*0.07f,cy+height*0.12f); lineTo(cx-width*0.07f,cy+height*0.25f)
+                        lineTo(cx+width*0.07f,cy+height*0.25f); lineTo(cx+width*0.07f,cy+height*0.12f)
+                        lineTo(cx+width*0.2f,cy+height*0.12f); close()
+                    }
+                    canvas.drawPath(tree,paint)
+                }
+            }
+            "ghost" -> {
+                val ghost = android.graphics.Path().apply {
+                    moveTo(cx-width*0.2f,cy+height*0.2f); lineTo(cx-width*0.2f,cy-height*0.08f)
+                    cubicTo(cx-width*0.2f,cy-height*0.35f,cx+width*0.2f,cy-height*0.35f,cx+width*0.2f,cy-height*0.08f)
+                    lineTo(cx+width*0.2f,cy+height*0.2f); lineTo(cx+width*0.1f,cy+height*0.14f)
+                    lineTo(cx,cy+height*0.2f); lineTo(cx-width*0.1f,cy+height*0.14f); close()
+                }
+                canvas.drawPath(ghost,paint)
+                paint.color = p[0]
+                canvas.drawCircle(cx-width*0.07f,cy-height*0.04f,width*0.018f,paint)
+                canvas.drawCircle(cx+width*0.07f,cy-height*0.04f,width*0.018f,paint)
+            }
+            "couple" -> {
+                val heart = android.graphics.Path().apply {
+                    moveTo(cx,cy+height*0.19f)
+                    cubicTo(cx-width*0.4f,cy-height*0.02f,cx-width*0.23f,cy-height*0.25f,cx,cy-height*0.08f)
+                    cubicTo(cx+width*0.23f,cy-height*0.25f,cx+width*0.4f,cy-height*0.02f,cx,cy+height*0.19f)
+                }
+                canvas.drawPath(heart,paint)
+            }
+            "weapon" -> {
+                paint.style = android.graphics.Paint.Style.STROKE
+                paint.strokeWidth = width*0.045f
+                canvas.drawLine(cx-width*0.2f,cy+height*0.2f,cx+width*0.2f,cy-height*0.2f,paint)
+                canvas.drawLine(cx-width*0.12f,cy+height*0.08f,cx+width*0.12f,cy+height*0.2f,paint)
+                canvas.drawLine(cx-width*0.2f,cy+height*0.2f,cx-width*0.08f,cy+height*0.29f,paint)
+            }
+            "army" -> {
+                val shield = android.graphics.Path().apply {
+                    moveTo(cx,cy-height*0.27f); lineTo(cx+width*0.25f,cy-height*0.16f)
+                    lineTo(cx+width*0.21f,cy+height*0.1f); lineTo(cx,cy+height*0.27f)
+                    lineTo(cx-width*0.21f,cy+height*0.1f); lineTo(cx-width*0.25f,cy-height*0.16f); close()
+                }
+                canvas.drawPath(shield,paint)
+            }
+            "joker" -> {
+                val diamond = android.graphics.Path().apply {
+                    moveTo(cx,cy-height*0.27f); lineTo(cx+width*0.2f,cy)
+                    lineTo(cx,cy+height*0.27f); lineTo(cx-width*0.2f,cy); close()
+                }
+                canvas.drawPath(diamond,paint)
+                paint.color = p[0]
+                canvas.drawCircle(cx,cy,width*0.045f,paint)
+            }
+            "gaming", "mini icons", "anime", "boys" -> {
+                paint.style = android.graphics.Paint.Style.STROKE
+                paint.strokeWidth = width*0.025f
+                val bolt = android.graphics.Path().apply {
+                    moveTo(cx+width*0.08f,cy-height*0.28f); lineTo(cx-width*0.17f,cy+height*0.02f)
+                    lineTo(cx-width*0.015f,cy+height*0.02f); lineTo(cx-width*0.08f,cy+height*0.27f)
+                    lineTo(cx+width*0.18f,cy-height*0.06f); lineTo(cx+width*0.025f,cy-height*0.06f); close()
+                }
+                canvas.drawPath(bolt,paint)
+            }
+        }
         paint.style = android.graphics.Paint.Style.FILL
         paint.textAlign = android.graphics.Paint.Align.CENTER
         paint.typeface = android.graphics.Typeface.create("sans-serif",android.graphics.Typeface.BOLD)
