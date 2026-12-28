@@ -3117,13 +3117,13 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(-1, dp(36)))
         overlay.addView(gap(17))
 
-        val previewApps = packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
-            .filter { it.packageName != packageName && packageManager.getLaunchIntentForPackage(it.packageName) != null }
-            .sortedBy { app ->
-                runCatching { packageManager.getApplicationLabel(app).toString().lowercase() }
-                    .getOrDefault(app.packageName.lowercase())
-            }
-            .take(8)
+        // Match the actual current Home page rather than previewing unrelated apps.
+        // A personal photo has no catalogue category, so its preview must not inherit
+        // an old wallpaper's category badge.
+        val previewApps = favouritePackages(currentHomePage).mapNotNull { appPackage ->
+            runCatching { packageManager.getApplicationInfo(appPackage, 0) }.getOrNull()
+                ?.takeIf { packageManager.getLaunchIntentForPackage(it.packageName) != null }
+        }.take(8)
         val iconGrid = GridLayout(this).apply { columnCount = 4; useDefaultMargins = false }
         val dock = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -3137,23 +3137,40 @@ class MainActivity : Activity() {
         }
         fun renderPreviewApps(style: String) {
             iconGrid.removeAllViews()
-            previewApps.forEach { app ->
-                iconGrid.addView(buildThemedPreviewApp(app, style, 45, true),
-                    GridLayout.LayoutParams().apply {
-                        width = 0
-                        height = ViewGroup.LayoutParams.WRAP_CONTENT
-                        columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-                        setMargins(dp(2), dp(2), dp(2), dp(2))
-                    })
+            if (previewApps.isEmpty()) {
+                iconGrid.addView(label(
+                    "Pin apps on your Home screen to preview them here.",
+                    10f, Color.WHITE
+                ).apply {
+                    gravity = Gravity.CENTER
+                    setPadding(dp(8), dp(18), dp(8), dp(18))
+                }, GridLayout.LayoutParams().apply {
+                    width = ViewGroup.LayoutParams.MATCH_PARENT
+                    height = ViewGroup.LayoutParams.WRAP_CONTENT
+                    columnSpec = GridLayout.spec(0, 4)
+                })
+            } else {
+                previewApps.forEach { app ->
+                    iconGrid.addView(buildThemedPreviewApp(app, style, 45, true,
+                        packCategoryOverride = ""),
+                        GridLayout.LayoutParams().apply {
+                            width = 0
+                            height = ViewGroup.LayoutParams.WRAP_CONTENT
+                            columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                            setMargins(dp(2), dp(2), dp(2), dp(2))
+                        })
+                }
             }
             dock.removeAllViews()
             previewApps.take(4).forEach { app ->
-                dock.addView(buildThemedPreviewApp(app, style, 39, false),
+                dock.addView(buildThemedPreviewApp(app, style, 39, false,
+                    packCategoryOverride = ""),
                     LinearLayout.LayoutParams(0, dp(43), 1f).apply {
                         marginStart = dp(3)
                         marginEnd = dp(3)
                     })
             }
+            if (previewApps.isEmpty()) dock.addView(label("Your Home dock", 9f, Color.WHITE))
         }
         overlay.addView(iconGrid)
         overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
