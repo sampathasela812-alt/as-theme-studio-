@@ -2938,9 +2938,15 @@ class MainActivity : Activity() {
 
         fun render(filter: String) {
             grid.removeAllViews()
+            val normalizedFilter = filter.trim()
             val matchingApps = visibleApps.filter { app ->
-                runCatching { packageManager.getApplicationLabel(app).toString().contains(filter, true) }
-                    .getOrElse { app.packageName.contains(filter, true) }
+                val appLabel = runCatching {
+                    packageManager.getApplicationLabel(app).toString()
+                }.getOrDefault("")
+                // Search both the friendly app name and package ID. This makes
+                // technical package-name searches work even when a label exists.
+                appLabel.contains(normalizedFilter, ignoreCase = true) ||
+                    app.packageName.contains(normalizedFilter, ignoreCase = true)
             }
             if (matchingApps.isEmpty()) {
                 grid.addView(label(
