@@ -3194,7 +3194,10 @@ class MainActivity : Activity() {
             background = rounded(theme.panel)
         }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(50)))
-        root.addView(gap(10))
+        root.addView(gap(5))
+        val appCountLabel = label("${apps.size} installed apps", 10f, Color.LTGRAY)
+        root.addView(appCountLabel)
+        root.addView(gap(8))
         val sortLabel = if (sortDescending) "Sort: Z–A" else "Sort: A–Z"
         root.addView(card(sortLabel, "Tap to change app drawer sorting order") {
             prefs.edit().putBoolean("drawer_sort_descending", !sortDescending).apply()
@@ -3220,6 +3223,11 @@ class MainActivity : Activity() {
                 // technical package-name searches work even when a label exists.
                 appLabel.contains(normalizedFilter, ignoreCase = true) ||
                     app.packageName.contains(normalizedFilter, ignoreCase = true)
+            }
+            appCountLabel.text = if (normalizedFilter.isBlank()) {
+                "${matchingApps.size} installed apps"
+            } else {
+                "${matchingApps.size} of ${visibleApps.size} apps found"
             }
             if (matchingApps.isEmpty()) {
                 grid.addView(label(
