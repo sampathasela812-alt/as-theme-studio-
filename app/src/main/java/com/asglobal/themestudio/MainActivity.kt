@@ -3035,8 +3035,18 @@ class MainActivity : Activity() {
         statusRow.addView(gap(5))
         statusRow.addView(label("◉", 13f, styleAccent, true))
         statusRow.addView(gap(7))
+        val batteryStatus = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val batteryLevel = batteryStatus?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val batteryScale = batteryStatus?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+        val batteryPercent = if (batteryLevel >= 0 && batteryScale > 0) {
+            (batteryLevel * 100 / batteryScale).coerceIn(0, 100)
+        } else null
+        val batteryPlugged = (batteryStatus?.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+            ?: -1) == BatteryManager.BATTERY_STATUS_CHARGING ||
+            (batteryStatus?.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+                ?: -1) == BatteryManager.BATTERY_STATUS_FULL
         val batteryPreview = TextView(this).apply {
-            text = "▰ 100%"
+            text = (if (batteryPlugged) "⚡ " else "▰ ") + (batteryPercent?.let { "$it%" } ?: "--")
             textSize = 10f
             gravity = Gravity.CENTER
             setTextColor(styleAccent)
@@ -3046,7 +3056,7 @@ class MainActivity : Activity() {
                 cornerRadius = dp(12).toFloat()
                 setStroke(dp(1), styleAccent)
             }
-            contentDescription = "Decorative themed battery preview, 100 percent sample"
+            contentDescription = "Themed battery preview showing current device charge level"
         }
         statusRow.addView(batteryPreview)
         statusRow.addView(gap(6))
