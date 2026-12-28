@@ -2016,7 +2016,7 @@ class MainActivity : Activity() {
         val root = pageRoot()
         root.addView(header("Wallpapers"))
         root.addView(gap(6))
-        root.addView(label("Premium wallpapers shown as part of coordinated theme previews.", 13f, Color.LTGRAY))
+        root.addView(label("300 generated designs across 15 collections, with a matching icon motif for every wallpaper.", 13f, Color.LTGRAY))
         root.addView(gap(12))
 
         val search = EditText(this).apply {
@@ -2081,8 +2081,8 @@ class MainActivity : Activity() {
                 (searchText.isNotBlank() ||
                     selectedCategory == "All" ||
                     (selectedCategory == "Favorites" && favorites.contains(item.title)) ||
-                    (selectedCategory == "Boys" && item.category in setOf("Cars", "Bikes", "Gaming", "Sports", "Architecture")) ||
-                    (selectedCategory == "Girls" && item.category in setOf("Flowers", "Cute", "Fashion")) ||
+                    (selectedCategory == "Boys" && item.category in setOf("Cars", "Bikes", "Gaming", "Sports", "Architecture", "Ghost", "Joker", "Weapon", "Army", "Anime")) ||
+                    (selectedCategory == "Girls" && item.category in setOf("Flowers", "Cute", "Fashion", "Mini Icons")) ||
                     item.category == selectedCategory) &&
                     (searchText.isBlank() || item.title.contains(searchText, true) || item.category.contains(searchText, true))
             }
@@ -2122,7 +2122,7 @@ class MainActivity : Activity() {
                     "glass" -> Color.rgb(225, 235, 250)
                     else -> Color.WHITE
                 }
-                listOf("☎", "✉", "◎", "⚙").forEach { symbol ->
+                (listOf(wallpaperPackMotif(item.category, item.title)) + listOf("☎", "✉", "◎")).forEach { symbol ->
                     miniIcons.addView(TextView(this).apply {
                         text = symbol
                         textSize = 14f
