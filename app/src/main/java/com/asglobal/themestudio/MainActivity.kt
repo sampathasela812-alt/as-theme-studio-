@@ -4504,6 +4504,47 @@ class MainActivity : Activity() {
         root.addView(hero)
         root.addView(gap(14))
 
+        // Show the exact wallpaper-linked pack identity saved by the last
+        // applied wallpaper, alongside real installed apps using its palette.
+        val savedPackTitle = prefs.getString("wallpaper_icon_pack_title", "").orEmpty()
+        val savedPackCategory = prefs.getString("wallpaper_icon_pack_category", "").orEmpty()
+        val savedPackId = prefs.getString("wallpaper_icon_pack_id", "").orEmpty()
+        if (savedPackId.isNotBlank()) {
+            val savedFrame = prefs.getInt("wallpaper_icon_frame_color", theme.panel)
+            val savedAccent = prefs.getInt("wallpaper_icon_accent_color", theme.accent)
+            val matchedCard = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(14), dp(14), dp(14), dp(14))
+                background = rounded(theme.panel, 18)
+            }
+            matchedCard.addView(label("CURRENT WALLPAPER MATCHING PACK", 10f, Color.rgb(232, 190, 91), true))
+            matchedCard.addView(gap(5))
+            matchedCard.addView(label(savedPackTitle.ifBlank { "Wallpaper theme" }, 17f, Color.WHITE, true))
+            matchedCard.addView(label("Category: $savedPackCategory", 11f, Color.LTGRAY))
+            matchedCard.addView(gap(10))
+            val matchedApps = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+            }
+            val previewPackages = favouritePackages(currentHomePage).take(4)
+            previewPackages.forEach { packageName ->
+                val app = runCatching { packageManager.getApplicationInfo(packageName, 0) }.getOrNull()
+                if (app != null) {
+                    matchedApps.addView(buildThemedPreviewApp(app, selectedStyle, 43, false, savedFrame, savedAccent),
+                        LinearLayout.LayoutParams(0, dp(48), 1f))
+                }
+            }
+            if (matchedApps.childCount == 0) {
+                matchedCard.addView(label("Pin apps to your Home screen to preview their matching frames here.", 11f, Color.LTGRAY))
+            } else {
+                matchedCard.addView(matchedApps)
+            }
+            matchedCard.addView(gap(7))
+            matchedCard.addView(label("Your installed app artwork stays original; the wallpaper-matched frame and colour are applied here.", 10f, Color.LTGRAY))
+            root.addView(matchedCard)
+            root.addView(gap(12))
+        }
+
         val iconSamples = listOf(
             "☎" to "Phone", "✉" to "Mail", "◎" to "Camera", "♫" to "Music",
             "▶" to "Video", "⌖" to "Maps", "☼" to "Photos", "⚙" to "Settings",
