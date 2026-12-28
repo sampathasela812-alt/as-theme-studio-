@@ -3231,10 +3231,17 @@ class MainActivity : Activity() {
         }.start()
     }
 
-    private fun applyLocalWallpaperToBothScreens(uri: Uri, iconStyle: String? = null) {
-        val flags = WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
+    private fun applyLocalWallpaperToBothScreens(uri: Uri, wallpaperFlags: Int, iconStyle: String? = null) {
+        val appliesToHome = wallpaperFlags and WallpaperManager.FLAG_SYSTEM != 0
+        val appliesToLock = wallpaperFlags and WallpaperManager.FLAG_LOCK != 0
+        val targetDescription = when {
+            appliesToHome && appliesToLock -> "Home සහ Lock Screens දෙකටම"
+            appliesToHome -> "Home Screen එකට"
+            appliesToLock -> "Lock Screen එකට"
+            else -> "Screen එකට"
+        }
         val progress = android.app.ProgressDialog(this).apply {
-            setMessage("Wallpaper එක Home සහ Lock Screens දෙකටම යොදමින්…")
+            setMessage("Wallpaper එක $targetDescription යොදමින්…")
             setCancelable(false)
             setProgressStyle(android.app.ProgressDialog.STYLE_SPINNER)
             show()
@@ -3242,7 +3249,7 @@ class MainActivity : Activity() {
         Thread {
             val applied = runCatching {
                 contentResolver.openInputStream(uri)?.use { input ->
-                    WallpaperManager.getInstance(this).setStream(input, null, true, flags)
+                    WallpaperManager.getInstance(this).setStream(input, null, true, wallpaperFlags)
                 } ?: error("Selected image could not be opened")
             }
             runOnUiThread {
@@ -3252,6 +3259,7 @@ class MainActivity : Activity() {
                 }
                 progress.dismiss()
                 applied.onSuccess {
+                    if (appliesToHome) {
                     iconStyle?.let { style ->
                         // A user-selected photo has no catalogue category. Clear the
                         // previous wallpaper's badge metadata so old motifs are not
@@ -3276,12 +3284,21 @@ class MainActivity : Activity() {
                     }
                     wallpaperUri = uri
                     prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
+                    } else if (uri != wallpaperUri) {
+                        runCatching {
+                            contentResolver.releasePersistableUriPermission(
+                                uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            )
+                        }
+                    }
                     showHome()
-                    Toast.makeText(
-                        this,
-                        "Wallpaper and matching icon style applied to Home and Lock screens",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    val appliedMessage = when {
+                        appliesToHome && appliesToLock -> "Wallpaper applied to Home and Lock screens"
+                        appliesToHome -> "Wallpaper and matching icon style applied to Home screen"
+                        appliesToLock -> "Wallpaper applied to Lock screen"
+                        else -> "Wallpaper target was not selected"
+                    }
+                    Toast.makeText(this, appliedMessage, Toast.LENGTH_LONG).show()
                 }.onFailure { error ->
                     if (uri != wallpaperUri) {
                         runCatching {
@@ -3379,7 +3396,19 @@ class MainActivity : Activity() {
                                 }
                             }
                         ) { selectedStyle ->
-                            applyLocalWallpaperToBothScreens(uri, selectedStyle)
+                            showWallpaperTargetDialog(
+                                onCancelled = {
+                                    if (uri != wallpaperUri) {
+                                        runCatching {
+                                            contentResolver.releasePersistableUriPermission(
+                                                uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                            )
+                                        }
+                                    }
+                                }
+                            ) { wallpaperFlags ->
+                                applyLocalWallpaperToBothScreens(uri, wallpaperFlags, selectedStyle)
+                            }
                         }
                     } else {
                         runCatching { contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
