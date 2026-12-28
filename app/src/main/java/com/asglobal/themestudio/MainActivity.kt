@@ -1929,7 +1929,7 @@ class MainActivity : Activity() {
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val chipScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) }
         root.addView(chipScroll); root.addView(gap(10))
-        val grid = GridLayout(this).apply { columnCount = 1; useDefaultMargins = false }
+        val grid = GridLayout(this).apply { columnCount = 2; useDefaultMargins = false }
         val scroll = ScrollView(this).apply { isFillViewport = false }
         val pendingWallpaperImages = mutableListOf<Triple<View, ImageView, GalleryWallpaper>>()
 
@@ -1993,7 +1993,7 @@ class MainActivity : Activity() {
                     setOnClickListener { previewGalleryWallpaper(item) }
                 }
                 val image = ImageView(this).apply {
-                    layoutParams = LinearLayout.LayoutParams(-1, dp(238))
+                    layoutParams = LinearLayout.LayoutParams(-1, dp(188))
                     scaleType = ImageView.ScaleType.CENTER_CROP
                     background = galleryPlaceholder(item.title, theme.accent, Color.rgb(16, 31, 53))
                     contentDescription = item.title
@@ -2049,8 +2049,9 @@ class MainActivity : Activity() {
                     }
                 }, LinearLayout.LayoutParams(-1, dp(38)))
                 grid.addView(tile, GridLayout.LayoutParams().apply {
-                    width = -1; height = ViewGroup.LayoutParams.WRAP_CONTENT
-                    columnSpec = GridLayout.spec(0, 1)
+                    width = 0
+                    height = ViewGroup.LayoutParams.WRAP_CONTENT
+                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1, 1f)
                     setMargins(dp(4), dp(4), dp(4), dp(8))
                 })
                 pendingWallpaperImages.add(Triple(tile, image, item))
@@ -2077,6 +2078,10 @@ class MainActivity : Activity() {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 searchText = s?.toString()?.trim().orEmpty()
+                if (searchText.isNotBlank() && selectedCategory != "All") {
+                    selectedCategory = "All"
+                    renderChips()
+                }
                 renderGrid()
                 scroll.post { loadVisibleWallpaperImages() }
             }
