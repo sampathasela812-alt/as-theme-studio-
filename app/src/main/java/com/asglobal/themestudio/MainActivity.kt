@@ -2789,24 +2789,23 @@ class MainActivity : Activity() {
         style: String,
         iconSize: Int,
         showLabel: Boolean,
-        category: String = prefs.getString("selected_wallpaper_category", "").orEmpty()
+        category: String = prefs.getString("selected_wallpaper_category", "").orEmpty(),
+        wallpaperTitle: String = prefs.getString("selected_wallpaper_title", "").orEmpty()
     ): View {
-        val normalizedCategory = category.lowercase().trim()
-        val frameColor = when (normalizedCategory) {
-            "joker", "cards", "dark academia", "joker crown: emerald throne", "joker crown: crimson chaos",
-            "royal ace: midnight gold", "royal ace: ruby night", "moonlit gothic garden" -> Color.rgb(35, 23, 38)
-            "cyberpunk", "glitch", "neon rain: skyline", "neon rain: supercar", "pink glitch dream" -> Color.rgb(8, 24, 48)
-            "y2k", "celestial", "cool blue", "chrome circuit", "celestial blue halo" -> Color.rgb(24, 38, 70)
-            "vamp romantic", "dark rose: velvet night" -> Color.rgb(48, 12, 28)
-            "gummy", "gummy galaxy", "kawaii lavender kitty", "dreamy cloud pastel" -> Color.rgb(64, 22, 70)
-            "couple", "couple night", "couple ocean", "couple pink", "couple golden", "couple moon" -> Color.rgb(58, 19, 42)
-            "ocean", "ocean neon pulse", "ocean aurora dream" -> Color.rgb(8, 43, 62)
-            "forest spirit glow", "nature", "animals" -> Color.rgb(13, 48, 36)
-            "ghost", "dark", "shadow phantom", "phantom blue eclipse", "ghost mist", "phantom moon", "dark spirit", "midnight fog" -> Color.rgb(19, 24, 58)
-            "luxury", "luxury black gold", "royal midnight gold" -> Color.rgb(48, 37, 18)
-            "cars", "car", "midnight track racer" -> Color.rgb(22, 32, 48)
-            "flowers", "flower", "cherry blossom night", "moonlit sakura garden", "crystal butterfly", "crystal butterfly glow" -> Color.rgb(57, 24, 67)
-            "anime", "anime starfall", "anime scarlet storm" -> Color.rgb(49, 17, 39)
+        val normalizedCategory = (category + " " + wallpaperTitle).lowercase().trim()
+        val frameColor = when {
+            listOf("joker", "card", "ace", "academia", "gothic").any { normalizedCategory.contains(it) } -> Color.rgb(35, 23, 38)
+            listOf("cyber", "glitch", "neon", "circuit").any { normalizedCategory.contains(it) } -> Color.rgb(8, 24, 48)
+            listOf("y2k", "celestial", "cool blue", "chrome", "space", "galaxy").any { normalizedCategory.contains(it) } -> Color.rgb(24, 38, 70)
+            listOf("vamp", "rose", "crimson", "ruby").any { normalizedCategory.contains(it) } -> Color.rgb(48, 12, 28)
+            listOf("gummy", "kawaii", "pastel", "cute").any { normalizedCategory.contains(it) } -> Color.rgb(64, 22, 70)
+            listOf("couple", "love", "heart", "romantic").any { normalizedCategory.contains(it) } -> Color.rgb(58, 19, 42)
+            listOf("ocean", "sea", "water", "wave").any { normalizedCategory.contains(it) } -> Color.rgb(8, 43, 62)
+            listOf("forest", "nature", "animal", "flower", "garden").any { normalizedCategory.contains(it) } -> Color.rgb(13, 48, 36)
+            listOf("ghost", "dark", "shadow", "phantom", "midnight").any { normalizedCategory.contains(it) } -> Color.rgb(19, 24, 58)
+            listOf("luxury", "royal", "gold").any { normalizedCategory.contains(it) } -> Color.rgb(48, 37, 18)
+            listOf("car", "racing", "bike", "motorcycle").any { normalizedCategory.contains(it) } -> Color.rgb(22, 32, 48)
+            listOf("flower", "sakura", "butterfly", "blossom", "anime").any { normalizedCategory.contains(it) } -> Color.rgb(57, 24, 67)
             else -> when (style) {
                 "soft" -> Color.rgb(104, 43, 75)
                 "neon" -> Color.rgb(10, 47, 76)
@@ -2815,22 +2814,17 @@ class MainActivity : Activity() {
                 else -> Color.rgb(47, 58, 76)
             }
         }
-        val accentColor = when (normalizedCategory) {
-            "joker", "cards", "dark academia", "joker crown: emerald throne", "joker crown: crimson chaos",
-            "royal ace: midnight gold", "royal ace: ruby night", "moonlit gothic garden",
-            "luxury", "luxury black gold", "royal midnight gold" -> Color.rgb(242, 193, 91)
-            "cyberpunk", "glitch", "neon rain: skyline", "neon rain: supercar", "pink glitch dream" -> Color.rgb(50, 225, 255)
-            "y2k", "chrome circuit" -> Color.rgb(110, 245, 235)
-            "vamp romantic", "dark rose: velvet night" -> Color.rgb(220, 75, 115)
-            "celestial", "cool blue", "celestial blue halo", "ghost", "dark", "shadow phantom",
-            "phantom blue eclipse", "ghost mist", "phantom moon", "dark spirit", "midnight fog" -> Color.rgb(170, 205, 255)
-            "gummy", "gummy galaxy", "kawaii lavender kitty", "dreamy cloud pastel",
-            "flowers", "flower", "cherry blossom night", "moonlit sakura garden",
-            "crystal butterfly", "crystal butterfly glow", "anime", "anime starfall", "anime scarlet storm" -> Color.rgb(255, 155, 220)
-            "couple", "couple night", "couple ocean", "couple pink", "couple golden", "couple moon" -> Color.rgb(255, 105, 165)
-            "ocean", "ocean neon pulse", "ocean aurora dream" -> Color.rgb(70, 225, 235)
-            "forest spirit glow", "nature", "animals" -> Color.rgb(130, 230, 155)
-            "cars", "car", "midnight track racer" -> Color.rgb(255, 165, 90)
+        val accentColor = when {
+            listOf("joker", "card", "ace", "academia", "gothic", "luxury", "royal", "gold").any { normalizedCategory.contains(it) } -> Color.rgb(242, 193, 91)
+            listOf("cyber", "glitch", "neon", "circuit", "gaming").any { normalizedCategory.contains(it) } -> Color.rgb(50, 225, 255)
+            listOf("y2k", "chrome", "retro").any { normalizedCategory.contains(it) } -> Color.rgb(110, 245, 235)
+            listOf("vamp", "rose", "crimson", "ruby").any { normalizedCategory.contains(it) } -> Color.rgb(220, 75, 115)
+            listOf("celestial", "cool blue", "ghost", "dark", "shadow", "phantom", "midnight", "space", "galaxy").any { normalizedCategory.contains(it) } -> Color.rgb(170, 205, 255)
+            listOf("gummy", "kawaii", "pastel", "flower", "sakura", "butterfly", "blossom", "anime", "cute").any { normalizedCategory.contains(it) } -> Color.rgb(255, 155, 220)
+            listOf("couple", "love", "heart", "romantic").any { normalizedCategory.contains(it) } -> Color.rgb(255, 105, 165)
+            listOf("ocean", "sea", "water", "wave").any { normalizedCategory.contains(it) } -> Color.rgb(70, 225, 235)
+            listOf("forest", "nature", "animal", "garden").any { normalizedCategory.contains(it) } -> Color.rgb(130, 230, 155)
+            listOf("car", "racing", "bike", "motorcycle").any { normalizedCategory.contains(it) } -> Color.rgb(255, 165, 90)
             else -> when (style) {
                 "soft" -> Color.rgb(255, 169, 207)
                 "neon" -> Color.rgb(75, 210, 250)
@@ -3101,7 +3095,7 @@ class MainActivity : Activity() {
             useDefaultMargins = false
         }
         previewApps.forEach { app ->
-            iconGrid.addView(buildThemedPreviewApp(app, selectedStyle, 45, true, item.category),
+            iconGrid.addView(buildThemedPreviewApp(app, selectedStyle, 45, true, item.category, item.title),
                 GridLayout.LayoutParams().apply {
                     width = 0
                     height = ViewGroup.LayoutParams.WRAP_CONTENT
@@ -3127,7 +3121,7 @@ class MainActivity : Activity() {
             }
         }
         previewApps.take(4).forEach { app ->
-            dock.addView(buildThemedPreviewApp(app, selectedStyle, 39, false, item.category),
+            dock.addView(buildThemedPreviewApp(app, selectedStyle, 39, false, item.category, item.title),
                 LinearLayout.LayoutParams(0, dp(43), 1f).apply {
                     marginStart = dp(3)
                     marginEnd = dp(3)
