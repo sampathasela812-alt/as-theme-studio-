@@ -1852,6 +1852,13 @@ class MainActivity : Activity() {
         val category = parts.getOrNull(0).orEmpty().replace("-", " ")
         val index = parts.getOrNull(1)?.toIntOrNull() ?: 0
         val seed = category.hashCode() * 31L + index * 997L
+        // Stable per-design variation keeps the catalogue reproducible while
+        // changing each wallpaper's composition, not only its displayed number.
+        val variation = java.util.Random(seed)
+        val gradientAngle = variation.nextInt(4)
+        val motifScale = 0.88f + variation.nextFloat() * 0.24f
+        val motifShiftX = (variation.nextFloat() - 0.5f) * width * 0.12f
+        val motifShiftY = (variation.nextFloat() - 0.5f) * height * 0.08f
         val palettes = listOf(
             intArrayOf(Color.rgb(5,16,42),Color.rgb(18,75,115),Color.rgb(235,184,91)),
             intArrayOf(Color.rgb(38,10,48),Color.rgb(135,38,100),Color.rgb(255,174,198)),
@@ -1864,7 +1871,13 @@ class MainActivity : Activity() {
         val bitmap = android.graphics.Bitmap.createBitmap(width,height,android.graphics.Bitmap.Config.ARGB_8888)
         val canvas = android.graphics.Canvas(bitmap)
         val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-        paint.shader = android.graphics.LinearGradient(0f,0f,width.toFloat(),height.toFloat(),p[0],p[1],android.graphics.Shader.TileMode.CLAMP)
+        val gradient = when (gradientAngle) {
+            1 -> android.graphics.LinearGradient(width.toFloat(), 0f, 0f, height.toFloat(), p[0], p[1], android.graphics.Shader.TileMode.CLAMP)
+            2 -> android.graphics.LinearGradient(0f, height.toFloat(), width.toFloat(), 0f, p[0], p[1], android.graphics.Shader.TileMode.CLAMP)
+            3 -> android.graphics.LinearGradient(width.toFloat(), height.toFloat(), 0f, 0f, p[0], p[1], android.graphics.Shader.TileMode.CLAMP)
+            else -> android.graphics.LinearGradient(0f, 0f, width.toFloat(), height.toFloat(), p[0], p[1], android.graphics.Shader.TileMode.CLAMP)
+        }
+        paint.shader = gradient
         canvas.drawRect(0f,0f,width.toFloat(),height.toFloat(),paint)
         paint.shader = null
         paint.color = Color.argb(48,255,255,255)
@@ -1880,8 +1893,10 @@ class MainActivity : Activity() {
 
         // Category-specific vector artwork gives each collection a recognisable
         // visual subject instead of relying on a colour change and a text badge.
-        val cx = width / 2f
-        val cy = height * 0.43f
+        val cx = width / 2f + motifShiftX
+        val cy = height * 0.43f + motifShiftY
+        canvas.save()
+        canvas.scale(motifScale, motifScale, cx, cy)
         paint.style = android.graphics.Paint.Style.FILL
         paint.color = Color.argb(175, p[2])
         when (category) {
@@ -2007,12 +2022,13 @@ class MainActivity : Activity() {
             "ocean" -> "≈"; "nature" -> "❋"; "anime" -> "✧"; "gaming" -> "▣"
             "girls" -> "❀"; "boys" -> "⬡"; "mini icons" -> "✧"; else -> "✦"
         }
-        canvas.drawText(emblem,width/2f,height*0.51f,paint)
+        canvas.drawText(emblem,cx,cy+height*0.08f,paint)
         paint.textSize = width*0.038f
         paint.color = Color.argb(220,255,255,255)
         canvas.drawText(category.uppercase(),width/2f,height*0.72f,paint)
         paint.textSize = width*0.024f
         canvas.drawText("AS THEME STUDIO  /  " + (index+1),width/2f,height*0.77f,paint)
+        canvas.restore()
         return bitmap
     }
 
