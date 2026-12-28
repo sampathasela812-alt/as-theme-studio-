@@ -660,8 +660,16 @@ class MainActivity : Activity() {
                 setStroke(dp(1), Color.argb(130, 255, 255, 255))
             }
         }
-        bottom.addView(label("Tap Search to find all installed apps", 11f, Color.WHITE).apply {
+        bottom.addView(label("▦   OPEN ALL APPS", 11f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
+            contentDescription = "Open all installed apps"
+            isClickable = true
+            isFocusable = true
+            setPadding(dp(18), dp(5), dp(18), dp(5))
+            setOnClickListener {
+                showingLauncherHome = false
+                showApps()
+            }
         })
         content.addView(bottom)
         frame.addView(content, android.widget.FrameLayout.LayoutParams(-1, -1))
