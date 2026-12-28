@@ -578,7 +578,11 @@ class MainActivity : Activity() {
             setOnClickListener { showingLauncherHome = false; showApps() }
         }
         content.addView(search, LinearLayout.LayoutParams(-1, dp(44)))
-        content.addView(View(this), LinearLayout.LayoutParams(1, dp(16)))
+        content.addView(View(this), LinearLayout.LayoutParams(1, dp(10)))
+
+        // Expose the saved Home pages directly in the actual default-launcher UI.
+        addHomePageControls(content)
+        content.addView(View(this), LinearLayout.LayoutParams(1, dp(10)))
 
         val grid = GridLayout(this).apply {
             columnCount = prefs.getInt("drawer_columns", 4).coerceIn(3, 5)
