@@ -756,6 +756,39 @@ class MainActivity : Activity() {
 
         content.addView(label("AS THEME STUDIO  ✦", 12f, Color.rgb(232, 190, 91), true))
         content.addView(gap(7))
+        val launcherSetup = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(24, 48, 83), Color.rgb(8, 20, 42))).apply {
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.rgb(232, 190, 91))
+            }
+        }
+        launcherSetup.addView(label("MAKE AS THEME STUDIO YOUR HOME SCREEN", 11f, Color.rgb(238, 197, 110), true))
+        launcherSetup.addView(gap(4))
+        launcherSetup.addView(label("Use your selected wallpaper and coordinated app icons on the custom AS launcher.", 11f, Color.rgb(220, 228, 242)))
+        launcherSetup.addView(gap(8))
+        launcherSetup.addView(Button(this).apply {
+            text = "Set as default Home app"
+            isAllCaps = false
+            setTextColor(Color.rgb(12, 22, 39))
+            background = rounded(Color.rgb(232, 190, 91), 14)
+            setOnClickListener {
+                val settingsIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    Intent(android.provider.Settings.ACTION_HOME_SETTINGS)
+                } else {
+                    Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                }
+                runCatching { startActivity(settingsIntent) }.onFailure {
+                    val chooser = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                    runCatching { startActivity(Intent.createChooser(chooser, "Choose Home app")) }
+                        .onFailure { Toast.makeText(this@MainActivity, "Open Android Settings and choose AS Theme Studio as your Home app.", Toast.LENGTH_LONG).show() }
+                }
+            }
+        }, LinearLayout.LayoutParams(-1, dp(44)))
+        content.addView(launcherSetup)
+        content.addView(gap(12))
         content.addView(label("Make every screen\nyour signature.", 28f, Color.WHITE, true))
         content.addView(gap(6))
         content.addView(label("Discover premium Smart Themes with coordinated wallpapers, matching icons and widgets.", 13f, Color.rgb(205, 213, 229)))
