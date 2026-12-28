@@ -199,7 +199,6 @@ class MainActivity : Activity() {
         "wallpaper_icon_pack_category",
         "wallpaper_favorites",
         "selected_icon_pack",
-        "wallpaper_uri",
         "current_home_page",
         "home_page_count",
         "drawer_columns",
