@@ -1,93 +1,173 @@
 package com.asglobal.themestudio
 
-import android.service.wallpaper.WallpaperService
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Shader
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.service.wallpaper.WallpaperService
 import android.view.SurfaceHolder
+import kotlin.math.max
+import kotlin.math.sin
 
+/** Live wallpaper using the selected gallery image with a subtle animated accent. */
 class ASLiveWallpaperService : WallpaperService() {
-    override fun onCreateEngine(): Engine = StarfieldEngine()
+    override fun onCreateEngine(): Engine = ThemeEngine()
 
-    private inner class StarfieldEngine : Engine() {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private var backgroundShader: Shader? = null
-        private var shaderWidth = 0f
-        private var shaderHeight = 0f
-        private var surfaceReady = false
+    private inner class ThemeEngine : Engine() {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        private val handler = Handler(Looper.getMainLooper())
+        private var ready = false
+        private var visible = false
+        private var width = 0
+        private var height = 0
+        private var bitmap: Bitmap? = null
+        private var shader: Shader? = null
+        private var accent = Color.rgb(232, 190, 91)
+        private var startedAt = SystemClock.uptimeMillis()
+
         private val stars = listOf(
-            Star(0.08f, 0.12f, 1.5f), Star(0.22f, 0.28f, 2.0f),
-            Star(0.37f, 0.10f, 1.2f), Star(0.51f, 0.34f, 1.8f),
-            Star(0.68f, 0.16f, 1.4f), Star(0.84f, 0.30f, 2.1f),
-            Star(0.93f, 0.08f, 1.3f), Star(0.14f, 0.56f, 1.7f),
-            Star(0.31f, 0.72f, 1.3f), Star(0.48f, 0.61f, 2.0f),
-            Star(0.63f, 0.82f, 1.5f), Star(0.78f, 0.64f, 1.8f),
-            Star(0.91f, 0.88f, 1.4f), Star(0.05f, 0.91f, 1.2f)
+            Star(.08f,.12f,1.5f), Star(.22f,.28f,2f), Star(.37f,.10f,1.2f),
+            Star(.51f,.34f,1.8f), Star(.68f,.16f,1.4f), Star(.84f,.30f,2.1f),
+            Star(.93f,.08f,1.3f), Star(.14f,.56f,1.7f), Star(.31f,.72f,1.3f),
+            Star(.48f,.61f,2f), Star(.63f,.82f,1.5f), Star(.78f,.64f,1.8f),
+            Star(.91f,.88f,1.4f), Star(.05f,.91f,1.2f)
         )
-
-        // Render only when Android creates or changes the surface. No animation or parallax.
-        override fun onVisibilityChanged(isVisible: Boolean) {
-            if (isVisible && surfaceReady) drawWallpaper()
+        private val frame = object : Runnable {
+            override fun run() {
+                if (!visible || !ready) return
+                drawFrame()
+                handler.postDelayed(this, 100L)
+            }
         }
 
-        override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
-            super.onSurfaceChanged(holder, format, width, height)
-            surfaceReady = width > 0 && height > 0
-            backgroundShader = null
-            shaderWidth = 0f
-            shaderHeight = 0f
-            if (surfaceReady) drawWallpaper()
+        override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, w: Int, h: Int) {
+            super.onSurfaceChanged(holder, format, w, h)
+            width = w; height = h; ready = w > 0 && h > 0
+            loadSelectedWallpaper()
+            if (visible && ready) startFrames() else drawFrame()
+        }
+
+        override fun onVisibilityChanged(isVisible: Boolean) {
+            visible = isVisible
+            if (visible && ready) startFrames() else stopFrames()
         }
 
         override fun onSurfaceDestroyed(holder: SurfaceHolder) {
-            surfaceReady = false
-            backgroundShader = null
+            ready = false
+            stopFrames()
+            releaseBitmap()
             super.onSurfaceDestroyed(holder)
         }
 
         override fun onDestroy() {
-            surfaceReady = false
-            backgroundShader = null
+            stopFrames()
+            releaseBitmap()
+            shader = null
             super.onDestroy()
         }
 
-        private fun drawWallpaper() {
+        private fun startFrames() {
+            handler.removeCallbacks(frame)
+            startedAt = SystemClock.uptimeMillis()
+            handler.post(frame)
+        }
+
+        private fun stopFrames() { handler.removeCallbacks(frame) }
+
+        private fun loadSelectedWallpaper() {
+            releaseBitmap()
+            val prefs = getSharedPreferences("theme_studio", MODE_PRIVATE)
+            val title = prefs.getString("selected_wallpaper_title", null)?.trim().orEmpty()
+            val category = prefs.getString("selected_wallpaper_category", "").orEmpty().lowercase()
+            accent = when {
+                listOf("flower","anime","cute","couple").any { category.contains(it) } -> Color.rgb(255,135,198)
+                listOf("car","bike","ocean","cyber").any { category.contains(it) } -> Color.rgb(90,205,245)
+                listOf("nature","animal").any { category.contains(it) } -> Color.rgb(145,220,150)
+                listOf("joker","luxury","card").any { category.contains(it) } -> Color.rgb(235,195,105)
+                else -> Color.rgb(165,155,255)
+            }
+            if (title.isBlank()) return
+            val safe = title.lowercase().replace(Regex("[^a-z0-9]+"), "_")
+            val folder = getExternalFilesDir("wallpapers") ?: filesDir
+            val file = java.io.File(folder, "wallpaper_$safe.jpg")
+            if (!file.isFile || file.length() < 1024L) return
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(file.absolutePath, bounds)
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return
+            val targetW = max(width, 480); val targetH = max(height, 800)
+            var sample = 1
+            while (bounds.outWidth / (sample * 2) >= targetW &&
+                bounds.outHeight / (sample * 2) >= targetH) sample *= 2
+            bitmap = runCatching {
+                BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply {
+                    inSampleSize = sample
+                    inPreferredConfig = Bitmap.Config.RGB_565
+                })
+            }.getOrNull()
+            shader = null
+        }
+
+        private fun releaseBitmap() {
+            bitmap?.let { if (!it.isRecycled) it.recycle() }
+            bitmap = null
+        }
+
+        private fun drawFrame() {
+            if (!ready) return
             val holder = surfaceHolder
             var canvas: Canvas? = null
             try {
                 canvas = holder.lockCanvas()
                 if (canvas != null) {
-                    val width = canvas.width.toFloat()
-                    val height = canvas.height.toFloat()
-                    if (backgroundShader == null || shaderWidth != width || shaderHeight != height) {
-                        backgroundShader = LinearGradient(
-                            0f, 0f, width, height,
-                            intArrayOf(0xFF07152E.toInt(), 0xFF14264A.toInt(), 0xFF080F20.toInt()),
-                            null, Shader.TileMode.CLAMP
+                    val w = canvas.width.toFloat(); val h = canvas.height.toFloat()
+                    val image = bitmap
+                    if (image != null && !image.isRecycled) {
+                        val srcRatio = image.width.toFloat() / image.height
+                        val dstRatio = w / h
+                        val src = if (srcRatio > dstRatio) {
+                            val cropW = image.height * dstRatio
+                            val left = (image.width - cropW) / 2f
+                            RectF(left, 0f, left + cropW, image.height.toFloat())
+                        } else {
+                            val cropH = image.width / dstRatio
+                            val top = (image.height - cropH) / 2f
+                            RectF(0f, top, image.width.toFloat(), top + cropH)
+                        }
+                        paint.shader = null; paint.alpha = 255
+                        canvas.drawBitmap(image, src, RectF(0f, 0f, w, h), paint)
+                        paint.color = accent; paint.alpha = 12
+                        canvas.drawRect(0f, 0f, w, h, paint)
+                    } else {
+                        if (shader == null) shader = LinearGradient(
+                            0f,0f,w,h,
+                            intArrayOf(0xFF07152E.toInt(),0xFF14264A.toInt(),0xFF080F20.toInt()),
+                            null,Shader.TileMode.CLAMP
                         )
-                        shaderWidth = width
-                        shaderHeight = height
+                        paint.shader = shader; paint.alpha = 255
+                        canvas.drawRect(0f,0f,w,h,paint)
+                        paint.shader = null
                     }
-                    paint.shader = backgroundShader
-                    paint.alpha = 255
-                    canvas.drawRect(0f, 0f, width, height, paint)
-                    paint.shader = null
-                    // Fixed star positions: no movement, parallax, pulsing or scrolling.
-                    stars.forEach { star ->
-                        paint.color = 0xFFFFE6A6.toInt()
-                        paint.alpha = 220
-                        canvas.drawCircle(width * star.x, height * star.y, star.radius, paint)
+                    val t = (SystemClock.uptimeMillis() - startedAt) / 1000f
+                    stars.forEachIndexed { index, star ->
+                        val pulse = .48f + .42f * (1f + sin(t * 1.1f + index)) / 2f
+                        val drift = sin(t * .2f + index * .7f) * 3f
+                        paint.color = accent
+                        paint.alpha = (pulse * 150).toInt().coerceIn(45,180)
+                        canvas.drawCircle(w * star.x + drift, h * star.y, star.radius * pulse, paint)
                     }
-                    paint.alpha = 255
+                    paint.alpha = 255; paint.shader = null
                 }
             } catch (_: RuntimeException) {
-                // Android may revoke the wallpaper surface while switching screens.
+                // Android may revoke the surface during wallpaper transitions.
             } finally {
-                val lockedCanvas = canvas
-                if (lockedCanvas != null) {
-                    runCatching { holder.unlockCanvasAndPost(lockedCanvas) }
-                }
+                canvas?.let { runCatching { holder.unlockCanvasAndPost(it) } }
             }
         }
     }
