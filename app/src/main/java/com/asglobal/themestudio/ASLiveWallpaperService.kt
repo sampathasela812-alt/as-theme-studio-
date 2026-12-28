@@ -8,6 +8,7 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
+import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -31,6 +32,25 @@ class ASLiveWallpaperService : WallpaperService() {
         private var shader: Shader? = null
         private var accent = Color.rgb(232, 190, 91)
         private var startedAt = SystemClock.uptimeMillis()
+        private val wallpaperPrefs: SharedPreferences by lazy {
+            getSharedPreferences("theme_studio", MODE_PRIVATE)
+        }
+        private val wallpaperPreferenceListener =
+            SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == "selected_wallpaper_title" || key == "selected_wallpaper_category") {
+                    handler.post {
+                        if (ready) {
+                            loadSelectedWallpaper()
+                            drawFrame()
+                        }
+                    }
+                }
+            }
+
+        override fun onCreate(surfaceHolder: SurfaceHolder) {
+            super.onCreate(surfaceHolder)
+            wallpaperPrefs.registerOnSharedPreferenceChangeListener(wallpaperPreferenceListener)
+        }
 
         private val stars = listOf(
             Star(.08f,.12f,1.5f), Star(.22f,.28f,2f), Star(.37f,.10f,1.2f),
@@ -67,6 +87,7 @@ class ASLiveWallpaperService : WallpaperService() {
         }
 
         override fun onDestroy() {
+            wallpaperPrefs.unregisterOnSharedPreferenceChangeListener(wallpaperPreferenceListener)
             stopFrames()
             releaseBitmap()
             shader = null
@@ -83,9 +104,8 @@ class ASLiveWallpaperService : WallpaperService() {
 
         private fun loadSelectedWallpaper() {
             releaseBitmap()
-            val prefs = getSharedPreferences("theme_studio", MODE_PRIVATE)
-            val title = prefs.getString("selected_wallpaper_title", null)?.trim().orEmpty()
-            val category = prefs.getString("selected_wallpaper_category", "").orEmpty().lowercase()
+            val title = wallpaperPrefs.getString("selected_wallpaper_title", null)?.trim().orEmpty()
+            val category = wallpaperPrefs.getString("selected_wallpaper_category", "").orEmpty().lowercase()
             accent = when {
                 listOf("flower","anime","cute","couple").any { category.contains(it) } -> Color.rgb(255,135,198)
                 listOf("car","bike","ocean","cyber").any { category.contains(it) } -> Color.rgb(90,205,245)
