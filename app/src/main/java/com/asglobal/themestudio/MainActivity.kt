@@ -3229,7 +3229,7 @@ class MainActivity : Activity() {
         val cached = galleryBitmapCache.get("${item.imageUrl}|900|1400")
         if (cached != null) {
             wallpaperPreview.setImageBitmap(cached)
-            lockWallpaperPreview.setImageBitmap(createLockScreenPackBitmap(cached, item.category))
+            lockWallpaperPreview.setImageBitmap(createLockScreenPackBitmap(cached, item.category, item.title))
         } else {
             val phonePreviewLoadKey = item.imageUrl + "|phone-preview|" + System.identityHashCode(wallpaperPreview)
             if (galleryLoadsInFlight.add(phonePreviewLoadKey)) {
@@ -3240,7 +3240,7 @@ class MainActivity : Activity() {
                             if (bitmap != null) runOnUiThread {
                                 if (!isFinishing && !isDestroyed && wallpaperPreview.isAttachedToWindow) {
                                     wallpaperPreview.setImageBitmap(bitmap)
-                                    lockWallpaperPreview.setImageBitmap(createLockScreenPackBitmap(bitmap, item.category))
+                                    lockWallpaperPreview.setImageBitmap(createLockScreenPackBitmap(bitmap, item.category, item.title))
                                 }
                             }
                         } finally {
@@ -3295,7 +3295,7 @@ class MainActivity : Activity() {
         return output
     }
 
-    private fun createLockScreenPackBitmap(source: android.graphics.Bitmap, category: String): android.graphics.Bitmap {
+    private fun createLockScreenPackBitmap(source: android.graphics.Bitmap, category: String, wallpaperTitle: String = ""): android.graphics.Bitmap {
         val result = source.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
             ?: error("Could not prepare lock-screen theme image")
         val canvas = android.graphics.Canvas(result)
@@ -3308,12 +3308,24 @@ class MainActivity : Activity() {
         )
         canvas.drawRect(0f, 0f, result.width.toFloat(), result.height * 0.62f, paint)
         paint.shader = null
-        val accent = when (category.lowercase()) {
-            "joker", "cards", "dark academia" -> Color.rgb(238, 190, 90)
-            "cyberpunk", "glitch", "cool blue" -> Color.rgb(65, 210, 255)
-            "vamp romantic" -> Color.rgb(215, 65, 105)
-            "gummy", "anime", "flowers", "cute" -> Color.rgb(255, 135, 205)
-            "nature", "animals" -> Color.rgb(135, 220, 150)
+        val key = (category + " " + wallpaperTitle).lowercase()
+        val accent = when {
+            listOf("joker", "card", "ace", "academia", "gothic", "luxury", "royal", "gold").any { key.contains(it) } ->
+                Color.rgb(238, 190, 90)
+            listOf("cyber", "glitch", "neon", "circuit", "gaming").any { key.contains(it) } ->
+                Color.rgb(65, 210, 255)
+            listOf("vamp", "rose", "crimson", "ruby").any { key.contains(it) } ->
+                Color.rgb(215, 65, 105)
+            listOf("gummy", "anime", "flower", "sakura", "butterfly", "cute", "kawaii", "couple", "love").any { key.contains(it) } ->
+                Color.rgb(255, 135, 205)
+            listOf("nature", "animal", "forest", "garden", "leaf").any { key.contains(it) } ->
+                Color.rgb(135, 220, 150)
+            listOf("ocean", "sea", "water", "wave").any { key.contains(it) } ->
+                Color.rgb(65, 210, 225)
+            listOf("car", "racing", "bike", "motorcycle", "sport").any { key.contains(it) } ->
+                Color.rgb(255, 165, 90)
+            listOf("ghost", "dark", "space", "fantasy", "celestial", "surreal", "shadow", "phantom", "moon", "galaxy", "dragon").any { key.contains(it) } ->
+                Color.rgb(165, 155, 255)
             else -> Color.rgb(165, 155, 255)
         }
         // Subtle pack emblem near the lower edge makes the lock variant distinct,
@@ -3432,7 +3444,7 @@ class MainActivity : Activity() {
                         (wallpaperFlags and WallpaperManager.FLAG_SYSTEM) == 0
                     var lockScreenUri: Uri? = null
                     val lockScreenBitmap = if (applyingBoth || applyingLockOnly) {
-                        createLockScreenPackBitmap(screenBitmap, item.category)
+                        createLockScreenPackBitmap(screenBitmap, item.category, item.title)
                     } else null
                     try {
                         if (lockScreenBitmap != null) {
