@@ -41,7 +41,7 @@
         </activity>
         <service
             android:name=".ASLiveWallpaperService"
-            android:label="AS Theme Studio Starfield"
+            android:label="AS Theme Studio Live Wallpaper"
             android:permission="android.permission.BIND_WALLPAPER"
             android:exported="true">
             <intent-filter>
