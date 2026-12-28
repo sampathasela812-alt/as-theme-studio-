@@ -2376,33 +2376,40 @@ class MainActivity : Activity() {
     private fun loadGalleryBitmap(imageUrl: String, maxWidth: Int = 900, maxHeight: Int = 1400): android.graphics.Bitmap? {
         val targetWidth = maxWidth.coerceIn(360, 1000)
         val targetHeight = maxHeight.coerceIn(640, 1800)
+        val cacheKey: String
+        val diskFile: java.io.File
+
         if (imageUrl.startsWith("builtin:")) {
             val key = imageUrl.removePrefix("builtin:")
-            val cacheKey = "builtin:$key:$targetWidth:$targetHeight"
-            galleryBitmapCache.get(cacheKey)?.let { return it }
-            return createBuiltinThemeBitmap(key, targetWidth, targetHeight).also { galleryBitmapCache.put(cacheKey, it) }
+            cacheKey = "builtin:$key:$targetWidth:$targetHeight"
+            galleryBitmapCache.get(cacheKey)?.let { cached ->
+                if (!cached.isRecycled) return cached
+            }
+            return createBuiltinThemeBitmap(key, targetWidth, targetHeight).also {
+                galleryBitmapCache.put(cacheKey, it)
+            }
         }
-        // Request a phone-sized image from the CDN instead of downloading the original 4K file.
+
+        // Ask the image CDN for a phone-sized rendition, never the full source file.
         var optimizedUrl = Regex("([?&])w=\\d+").replace(imageUrl) {
             it.groupValues[1] + "w=" + targetWidth
         }
         optimizedUrl = Regex("([?&])q=\\d+").replace(optimizedUrl) {
             it.groupValues[1] + "q=78"
         }
-        val cacheKey = "$optimizedUrl|$targetWidth|$targetHeight"
-        galleryBitmapCache.get(cacheKey)?.let { return it }
+        cacheKey = "$optimizedUrl|$targetWidth|$targetHeight"
+        galleryBitmapCache.get(cacheKey)?.let { cached ->
+            if (!cached.isRecycled) return cached
+        }
 
         val cacheFolder = java.io.File(cacheDir, "wallpaper_gallery_cache").apply { mkdirs() }
         val digest = java.security.MessageDigest.getInstance("SHA-256")
             .digest(cacheKey.toByteArray(Charsets.UTF_8))
         val cacheName = digest.joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
-        val diskFile = java.io.File(cacheFolder, "$cacheName.img")
+        diskFile = java.io.File(cacheFolder, "$cacheName.img")
 
-        // Keep previously loaded wallpapers on the phone so they appear immediately next time.
-        var imageBytes: ByteArray? = if (diskFile.isFile && diskFile.length() in 1024..(20L * 1024 * 1024)) {
-            runCatching { diskFile.readBytes() }.getOrNull()
-        } else null
-        if (imageBytes == null) {
+        // Stream to disk instead of holding a second full image copy in a ByteArray.
+        if (!diskFile.isFile || diskFile.length() !in 1024L..(20L * 1024 * 1024)) {
             runCatching { diskFile.delete() }
             val url = java.net.URL(optimizedUrl)
             if (url.protocol != "https" || url.host != "images.unsplash.com") {
@@ -2416,15 +2423,16 @@ class MainActivity : Activity() {
                 setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
                 setRequestProperty("Cache-Control", "public, max-age=86400")
             }
-            imageBytes = try {
+            val tempFile = java.io.File(cacheFolder, "$cacheName.part")
+            try {
                 connection.connect()
-                if (connection.responseCode !in 200..299) error("Wallpaper server returned HTTP " + connection.responseCode)
+                if (connection.responseCode !in 200..299) {
+                    error("Wallpaper server returned HTTP " + connection.responseCode)
+                }
                 val finalUrl = connection.url
                 if (finalUrl.protocol != "https" ||
                     !(finalUrl.host == "images.unsplash.com" || finalUrl.host.endsWith(".unsplash.com"))
-                ) {
-                    error("Wallpaper redirect destination is not trusted")
-                }
+                ) error("Wallpaper redirect destination is not trusted")
                 val mimeType = connection.contentType?.substringBefore(";")?.trim()?.lowercase()
                 if (mimeType.isNullOrBlank() || !mimeType.startsWith("image/")) {
                     error("Wallpaper server did not confirm an image response")
@@ -2432,36 +2440,36 @@ class MainActivity : Activity() {
                 if (connection.contentLengthLong > 20L * 1024 * 1024) {
                     error("Wallpaper image is too large (maximum 20 MB)")
                 }
+                var total = 0L
                 connection.inputStream.use { input ->
-                    val output = java.io.ByteArrayOutputStream()
-                    val buffer = ByteArray(8192)
-                    var total = 0
-                    while (true) {
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        total += count
-                        if (total > 20 * 1024 * 1024) error("Wallpaper image is too large (maximum 20 MB)")
-                        output.write(buffer, 0, count)
+                    tempFile.outputStream().buffered().use { output ->
+                        val buffer = ByteArray(8192)
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            if (total > 20L * 1024 * 1024) {
+                                error("Wallpaper image is too large (maximum 20 MB)")
+                            }
+                            output.write(buffer, 0, count)
+                        }
                     }
-                    output.toByteArray()
                 }
+                if (total < 1024L) error("Wallpaper image is empty")
+                if (!tempFile.renameTo(diskFile)) {
+                    tempFile.copyTo(diskFile, overwrite = true)
+                    tempFile.delete()
+                }
+            } catch (failure: Exception) {
+                runCatching { tempFile.delete() }
+                throw failure
             } finally {
                 connection.disconnect()
             }
-            // Save the complete original response atomically for the next app launch.
-            runCatching {
-                val tempFile = java.io.File(cacheFolder, "$cacheName.part")
-                tempFile.outputStream().use { it.write(imageBytes!!) }
-                if (!tempFile.renameTo(diskFile)) {
-                    diskFile.outputStream().use { it.write(imageBytes!!) }
-                    tempFile.delete()
-                }
-            }
         }
 
-        val bytes = imageBytes ?: error("Wallpaper image could not be loaded")
         val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        android.graphics.BitmapFactory.decodeFile(diskFile.absolutePath, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0 ||
             bounds.outWidth > 12000 || bounds.outHeight > 12000 ||
             bounds.outMimeType?.startsWith("image/") != true
@@ -2469,13 +2477,18 @@ class MainActivity : Activity() {
             runCatching { diskFile.delete() }
             error("Invalid or unsupported wallpaper image")
         }
+
         var sampleSize = 1
-        while (bounds.outWidth / (sampleSize * 2) >= targetWidth ||
+        while (bounds.outWidth / (sampleSize * 2) >= targetWidth &&
             bounds.outHeight / (sampleSize * 2) >= targetHeight
         ) sampleSize *= 2
-        val options = android.graphics.BitmapFactory.Options().apply { inSampleSize = sampleSize }
-        val bitmap = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-        bitmap?.let { galleryBitmapCache.put(cacheKey, it) }
+        val options = android.graphics.BitmapFactory.Options().apply {
+            inSampleSize = sampleSize
+            inPreferredConfig = android.graphics.Bitmap.Config.RGB_565
+        }
+        val bitmap = android.graphics.BitmapFactory.decodeFile(diskFile.absolutePath, options)
+            ?: error("Wallpaper image could not be decoded")
+        galleryBitmapCache.put(cacheKey, bitmap)
         return bitmap
     }
 
