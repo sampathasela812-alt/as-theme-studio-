@@ -1798,6 +1798,68 @@ class MainActivity : Activity() {
 
     private data class GalleryWallpaper(val title: String, val category: String, val imageUrl: String)
 
+    // 300 locally generated, unique wallpaper compositions across 15 collections.
+    private fun generatedWallpaperCatalog(): List<GalleryWallpaper> {
+        val groups = listOf("Boys","Girls","Couple","Cars","Bikes","Flowers","Nature","Ocean","Anime","Gaming","Ghost","Joker","Weapon","Army","Mini Icons")
+        val names = listOf("Aurora","Midnight","Neon","Velvet","Crystal","Royal","Shadow","Dream","Eclipse","Golden","Electric","Mystic","Silent","Nova","Cosmic","Storm","Blush","Phantom","Prism","Eternal")
+        return groups.flatMap { category ->
+            names.mapIndexed { index, name ->
+                val title = category + " " + name + " " + (index + 1).toString().padStart(2, '0')
+                GalleryWallpaper(title, category, "generated://as-theme/" + category.lowercase().replace(" ", "-") + "/" + index)
+            }
+        }
+    }
+
+    private fun createGeneratedWallpaperBitmap(imageUrl: String, width: Int = 900, height: Int = 1600): android.graphics.Bitmap {
+        val parts = imageUrl.removePrefix("generated://as-theme/").split("/")
+        val category = parts.getOrNull(0).orEmpty().replace("-", " ")
+        val index = parts.getOrNull(1)?.toIntOrNull() ?: 0
+        val seed = category.hashCode() * 31L + index * 997L
+        val palettes = listOf(
+            intArrayOf(Color.rgb(5,16,42),Color.rgb(18,75,115),Color.rgb(235,184,91)),
+            intArrayOf(Color.rgb(38,10,48),Color.rgb(135,38,100),Color.rgb(255,174,198)),
+            intArrayOf(Color.rgb(4,38,48),Color.rgb(10,105,115),Color.rgb(106,225,215)),
+            intArrayOf(Color.rgb(30,12,22),Color.rgb(130,28,48),Color.rgb(255,190,90)),
+            intArrayOf(Color.rgb(18,22,50),Color.rgb(74,53,130),Color.rgb(130,210,255)),
+            intArrayOf(Color.rgb(12,34,25),Color.rgb(43,105,65),Color.rgb(205,220,130))
+        )
+        val p = palettes[kotlin.math.abs(seed % palettes.size).toInt()]
+        val bitmap = android.graphics.Bitmap.createBitmap(width,height,android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        paint.shader = android.graphics.LinearGradient(0f,0f,width.toFloat(),height.toFloat(),p[0],p[1],android.graphics.Shader.TileMode.CLAMP)
+        canvas.drawRect(0f,0f,width.toFloat(),height.toFloat(),paint)
+        paint.shader = null
+        paint.color = Color.argb(48,255,255,255)
+        for (n in 0..11) {
+            val x = ((n*173 + index*47) % width).toFloat()
+            val y = ((n*257 + index*83) % height).toFloat()
+            canvas.drawCircle(x,y,width*(0.055f+(n%4)*0.018f),paint)
+        }
+        paint.style = android.graphics.Paint.Style.STROKE
+        paint.strokeWidth = width*0.008f
+        paint.color = Color.argb(115,p[2])
+        for (n in 1..7) canvas.drawCircle(width/2f,height*0.43f,width*(0.07f+n*0.055f),paint)
+        paint.style = android.graphics.Paint.Style.FILL
+        paint.textAlign = android.graphics.Paint.Align.CENTER
+        paint.typeface = android.graphics.Typeface.create("sans-serif",android.graphics.Typeface.BOLD)
+        paint.color = Color.argb(235,p[2])
+        paint.textSize = width*0.32f
+        val emblem = when(category) {
+            "flowers" -> "✿"; "couple" -> "♡"; "cars" -> "◆"; "bikes" -> "⚡"
+            "ghost" -> "☾"; "joker" -> "♠"; "weapon" -> "✦"; "army" -> "★"
+            "ocean" -> "≈"; "nature" -> "❋"; "anime" -> "✧"; "gaming" -> "▣"
+            "girls" -> "❀"; "boys" -> "⬡"; "mini icons" -> "✧"; else -> "✦"
+        }
+        canvas.drawText(emblem,width/2f,height*0.51f,paint)
+        paint.textSize = width*0.038f
+        paint.color = Color.argb(220,255,255,255)
+        canvas.drawText(category.uppercase(),width/2f,height*0.72f,paint)
+        paint.textSize = width*0.024f
+        canvas.drawText("AS THEME STUDIO  /  " + (index+1),width/2f,height*0.77f,paint)
+        return bitmap
+    }
+
     private val galleryWallpapers = listOf(
         GalleryWallpaper("Mountain Lake", "Nature", "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=3840&auto=format&fit=crop&q=95"),
         GalleryWallpaper("Ocean Horizon", "Nature", "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=3840&auto=format&fit=crop&q=95"),
@@ -1863,7 +1925,7 @@ class MainActivity : Activity() {
         GalleryWallpaper("Dark Spirit", "Ghost", "https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=3840&auto=format&fit=crop&q=95"),
         GalleryWallpaper("Midnight Fog", "Dark", "https://images.unsplash.com/photo-1511497584788-876760111969?w=3840&auto=format&fit=crop&q=95"),
         GalleryWallpaper("Shadow Realm", "Fantasy", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=3840&auto=format&fit=crop&q=95")
-    ).distinctBy { it.imageUrl.substringBefore("?") }
+    ) + generatedWallpaperCatalog().distinctBy { it.imageUrl.substringBefore("?") }
 
     private fun galleryPlaceholder(title: String, accent: Int, base: Int): GradientDrawable {
         val drawable = GradientDrawable(
@@ -1887,6 +1949,7 @@ class MainActivity : Activity() {
     private fun loadGalleryBitmap(imageUrl: String, maxWidth: Int = 900, maxHeight: Int = 1400): android.graphics.Bitmap? {
         val cacheKey = "$imageUrl|$maxWidth|$maxHeight"
         galleryBitmapCache.get(cacheKey)?.let { return it }
+        if (imageUrl.startsWith("generated://as-theme/")) return createGeneratedWallpaperBitmap(imageUrl,maxWidth,maxHeight).also { galleryBitmapCache.put(cacheKey,it) }
         val url = java.net.URL(imageUrl)
         if (url.protocol != "https" || url.host != "images.unsplash.com") {
             error("Wallpaper source is not trusted")
@@ -2620,42 +2683,36 @@ class MainActivity : Activity() {
                 if (!folder.exists()) folder.mkdirs()
                 val file = java.io.File(folder, "wallpaper_" + item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_") + ".jpg")
                 val tempFile = java.io.File(folder, file.name + ".part")
-                val imageUrl = java.net.URL(item.imageUrl)
-                if (imageUrl.protocol != "https" || imageUrl.host != "images.unsplash.com") error("Wallpaper source is not trusted")
-                val connection = (imageUrl.openConnection() as java.net.HttpURLConnection).apply {
-                    connectTimeout = 12000
-                    readTimeout = 18000
-                    instanceFollowRedirects = true
-                    setRequestProperty("User-Agent", "ASThemeStudio/${BuildConfig.VERSION_NAME} (Android)")
-                    setRequestProperty("Accept", "image/*")
-                }
-                try {
-                    connection.connect()
-                    if (connection.responseCode !in 200..299) error("Wallpaper download failed (HTTP " + connection.responseCode + ")")
-                    val finalUrl = connection.url
-                    if (finalUrl.protocol != "https" || !(finalUrl.host == "images.unsplash.com" || finalUrl.host.endsWith(".unsplash.com"))) {
-                        error("Wallpaper redirect destination is not trusted")
+
+                if (item.imageUrl.startsWith("generated://as-theme/")) {
+                    val art = createGeneratedWallpaperBitmap(item.imageUrl,1080,1920)
+                    try { tempFile.outputStream().use { if (!art.compress(android.graphics.Bitmap.CompressFormat.JPEG,94,it)) error("Could not save generated wallpaper") } }
+                    finally { art.recycle() }
+                } else {
+                    val imageUrl = java.net.URL(item.imageUrl)
+                    if (imageUrl.protocol != "https" || imageUrl.host != "images.unsplash.com") error("Wallpaper source is not trusted")
+                    val connection = (imageUrl.openConnection() as java.net.HttpURLConnection).apply {
+                        connectTimeout=12000; readTimeout=18000; instanceFollowRedirects=true
+                        setRequestProperty("User-Agent","ASThemeStudio/" + BuildConfig.VERSION_NAME + " (Android)")
+                        setRequestProperty("Accept","image/*")
                     }
-                    val mimeType = connection.contentType?.substringBefore(";")?.trim()?.lowercase()
-                    if (mimeType.isNullOrBlank() || !mimeType.startsWith("image/")) {
-                        error("Wallpaper server did not confirm an image response")
-                    }
-                    val declaredLength = connection.contentLengthLong
-                    if (declaredLength > 20L * 1024 * 1024) error("Wallpaper image is too large (maximum 20 MB)")
-                    connection.inputStream.use { input ->
-                        tempFile.outputStream().use { output ->
-                            val buffer = ByteArray(8192)
-                            var totalBytes = 0L
-                            while (true) {
-                                val count = input.read(buffer)
-                                if (count < 0) break
-                                totalBytes += count
-                                if (totalBytes > 20L * 1024 * 1024) error("Wallpaper image is too large (maximum 20 MB)")
-                                output.write(buffer, 0, count)
+                    try {
+                        connection.connect()
+                        if (connection.responseCode !in 200..299) error("Wallpaper download failed")
+                        val finalUrl=connection.url
+                        if (finalUrl.protocol!="https" || !(finalUrl.host=="images.unsplash.com" || finalUrl.host.endsWith(".unsplash.com"))) error("Wallpaper redirect destination is not trusted")
+                        val mime=connection.contentType?.substringBefore(";")?.trim()?.lowercase()
+                        if (mime.isNullOrBlank() || !mime.startsWith("image/")) error("Wallpaper server did not confirm an image")
+                        if (connection.contentLengthLong > 20L*1024*1024) error("Wallpaper image is too large")
+                        connection.inputStream.use { input -> tempFile.outputStream().use { output ->
+                            val buffer=ByteArray(8192); var total=0L
+                            while(true) { val count=input.read(buffer); if(count<0) break; total+=count
+                                if(total>20L*1024*1024) error("Wallpaper image is too large")
+                                output.write(buffer,0,count)
                             }
-                        }
-                    }
-                } finally { connection.disconnect() }
+                        } }
+                    } finally { connection.disconnect() }
+                }
                 if (tempFile.length() < 1024) error("Downloaded image is empty")
                 val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 tempFile.inputStream().use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
