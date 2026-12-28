@@ -2191,6 +2191,22 @@ class MainActivity : Activity() {
         return Color.HSVToColor(frameHsv) to Color.HSVToColor(accentHsv)
     }
 
+    private fun wallpaperPackMark(category: String): String = when (category.lowercase()) {
+        "flower", "flowers" -> "✿"
+        "couple" -> "♡"
+        "car", "cars" -> "◆"
+        "bike", "bikes" -> "⚡"
+        "ghost", "dark" -> "☾"
+        "anime" -> "✦"
+        "gaming" -> "▣"
+        "ocean" -> "≈"
+        "nature", "animals" -> "❀"
+        "space" -> "✧"
+        "sports" -> "★"
+        "cute" -> "♡"
+        else -> "✦"
+    }
+
     private fun buildThemedPreviewApp(
         app: ApplicationInfo,
         style: String,
@@ -2235,7 +2251,28 @@ class MainActivity : Activity() {
                 packageManager.getApplicationLabel(app).toString()
             }.getOrDefault("App")
         }
-        container.addView(icon, LinearLayout.LayoutParams(dp(iconSize), dp(iconSize)))
+        val iconLayer = android.widget.FrameLayout(this)
+        iconLayer.addView(icon, android.widget.FrameLayout.LayoutParams(-1, -1))
+        val packCategory = prefs.getString("wallpaper_icon_pack_category", "").orEmpty()
+        if (packCategory.isNotBlank()) {
+            val packMark = TextView(this).apply {
+                text = wallpaperPackMark(packCategory)
+                textSize = if (iconSize >= 43) 10f else 8f
+                gravity = Gravity.CENTER
+                setTextColor(appColors.second)
+                background = GradientDrawable().apply {
+                    setColor(Color.argb(235, Color.red(appColors.first), Color.green(appColors.first), Color.blue(appColors.first)))
+                    shape = GradientDrawable.OVAL
+                    setStroke(dp(1), appColors.second)
+                }
+                contentDescription = "$packCategory theme emblem"
+            }
+            val badgeSize = dp(if (iconSize >= 43) 17 else 14)
+            iconLayer.addView(packMark, android.widget.FrameLayout.LayoutParams(
+                badgeSize, badgeSize, Gravity.TOP or Gravity.END
+            ))
+        }
+        container.addView(iconLayer, LinearLayout.LayoutParams(dp(iconSize), dp(iconSize)))
         if (showLabel) {
             container.addView(gap(3))
             container.addView(label(
