@@ -3089,7 +3089,11 @@ class MainActivity : Activity() {
             previewCapabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
             else -> "Online"
         }
-        status.addView(label("♥  $previewNetwork  ▮▮▮  ▰  ${previewPercent?.let { "$it%" } ?: "—"}", 10f, Color.WHITE, true))
+        status.addView(label("♥  $previewNetwork", 10f, Color.WHITE, true))
+        // Use the same explicitly decorative connectivity bars as the real launcher;
+        // do not imply that this preview measures cellular signal strength.
+        status.addView(buildSignalBars(previewCapabilities != null))
+        status.addView(label("  ▰  ${previewPercent?.let { "$it%" } ?: "—"}", 10f, Color.WHITE, true))
         overlay.addView(status)
         overlay.addView(gap(24))
         overlay.addView(TextClock(this).apply {
