@@ -317,9 +317,24 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         runCatching { appWidgetHost.startListening() }
-        // Run after the decor view is attached again so the Home panel can be refreshed safely.
+        // Rebuild the custom launcher only when launchable packages changed while away.
+        if (showingLauncherHome && launcherPackageSnapshot.isNotEmpty()) {
+            val currentPackages = currentLaunchablePackageSnapshot()
+            if (currentPackages != launcherPackageSnapshot) {
+                window.decorView.post {
+                    if (!isFinishing && !isDestroyed && showingLauncherHome) showLauncherHome()
+                }
+            }
+        }
         window.decorView.post { refreshDeviceStatusPanel() }
     }
+
+    private fun currentLaunchablePackageSnapshot(): Set<String> =
+        packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
+            .asSequence()
+            .filter { packageManager.getLaunchIntentForPackage(it.packageName) != null }
+            .map { it.packageName }
+            .toSet()
 
     // Refresh only when the Home screen is still the visible content. Returning from
     // Android Settings or a picker must not unexpectedly navigate away from that page.
@@ -456,6 +471,7 @@ class MainActivity : Activity() {
     private fun section(text: String) = label(text.uppercase(), 12f, theme.accent, true)
 
     private var showingLauncherHome = false
+    private var launcherPackageSnapshot: Set<String> = emptySet()
 
     private fun showHome() {
         if (openedAsHome) showLauncherHome() else showWallpaperGallery()
@@ -469,6 +485,7 @@ class MainActivity : Activity() {
                 runCatching { packageManager.getApplicationLabel(app).toString().lowercase() }
                     .getOrDefault(app.packageName.lowercase())
             }
+        launcherPackageSnapshot = apps.map { it.packageName }.toSet()
         val frame = android.widget.FrameLayout(this)
         val wallpaper = ImageView(this).apply {
             // Prefer the exact image saved by AS Theme Studio. Android can return a
@@ -2503,6 +2520,7 @@ class MainActivity : Activity() {
     }
 
     private fun showWallpaperGallery(initialCategory: String? = null) {
+        showingLauncherHome = false
         val root = pageRoot()
         root.addView(header("AS Wallpapers"))
         root.addView(gap(6))
@@ -3909,6 +3927,7 @@ class MainActivity : Activity() {
     }
 
     private fun showApps() {
+        showingLauncherHome = false
         val sortDescending = prefs.getBoolean("drawer_sort_descending", false)
         val apps = packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
             .filter { packageManager.getLaunchIntentForPackage(it.packageName) != null }
