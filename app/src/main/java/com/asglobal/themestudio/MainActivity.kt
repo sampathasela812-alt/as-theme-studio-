@@ -1141,7 +1141,7 @@ class MainActivity : Activity() {
             batteryFace.contentDescription = "Battery character"
             batteryGroup.addView(batteryFace)
             if (selectedWallpaperCategory.isNotBlank()) {
-                startThemeCharacterAnimation(batteryFace, selectedWallpaperCategory)
+                startThemeCharacterAnimation(batteryFace, selectedWallpaperCategory + " " + prefs.getString("selected_wallpaper_title", "").orEmpty())
             }
             val batteryText = label(if (percent >= 0) "$percent%" else "Battery", 13f,
                 if (percent in 0..20) Color.rgb(255, 125, 125) else wallpaperAccent, true)
