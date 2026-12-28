@@ -2850,39 +2850,53 @@ class MainActivity : Activity() {
         return container
     }
 
-    private fun themeCharacterFor(category: String): String = when (category.lowercase()) {
-        "anime", "anime starfall", "anime scarlet storm" -> "🌸"
-        "flowers", "flower", "aesthetic", "cherry blossom night", "moonlit sakura garden",
-        "crystal butterfly", "crystal butterfly glow" -> "🦋"
-        "cute", "kawaii lavender kitty", "dreamy cloud pastel" -> "🐱"
-        "couple", "couple night", "couple ocean", "couple pink", "couple golden", "couple moon" -> "💕"
-        "cars", "car", "midnight track racer", "neon rain supercar" -> "🏎️"
-        "bikes", "bike" -> "🏍️"
-        "gaming" -> "🎮"
-        "ghost", "dark", "shadow phantom", "phantom blue eclipse", "ghost mist", "phantom moon", "dark spirit", "midnight fog" -> "👻"
-        "fantasy", "forest spirit glow", "shadow realm", "crimson dragon anime" -> "🐉"
-        "nature", "solo path", "sunset paradise", "purple night nature" -> "🦋"
-        "animals" -> "🐾"
-        "ocean", "ocean neon pulse", "ocean aurora dream" -> "🐬"
-        "space", "celestial", "celestial blue halo" -> "🪐"
-        "luxury", "luxury black gold", "royal midnight gold" -> "✧"
-        "sports" -> "⚡"
-        "architecture", "city" -> "🌆"
-        "fashion" -> "💎"
-        "minimal" -> "✦"
-        "alone", "solo road", "solo dunes" -> "🌙"
-        "joker", "cards", "joker crown: emerald throne", "joker crown: crimson chaos",
-        "royal ace: midnight gold", "royal ace: ruby night" -> "🃏"
-        "cyberpunk", "glitch", "neon rain: skyline", "neon rain: supercar", "pink glitch dream" -> "⚡"
-        "y2k", "chrome circuit" -> "💿"
-        "dark academia", "moonlit gothic garden" -> "📚"
-        "vamp romantic", "dark rose: velvet night" -> "🥀"
-        "gummy", "gummy galaxy" -> "🍬"
-        "cool blue" -> "❄️"
-        "surreal" -> "🔮"
-        "neon" -> "💫"
-        "3d" -> "🔮"
-        else -> "✦"
+    private fun themeCharacterFor(category: String): String {
+        val normalized = category.lowercase().trim()
+        return when {
+            normalized.contains("anime") || normalized.contains("sakura") -> "🌸"
+            normalized.contains("flower") || normalized.contains("blossom") ||
+                normalized.contains("butterfly") || normalized.contains("aesthetic") -> "🦋"
+            normalized.contains("cute") || normalized.contains("kawaii") ||
+                normalized.contains("gummy") -> "🐱"
+            normalized.contains("couple") || normalized.contains("love") ||
+                normalized.contains("heart") -> "💕"
+            normalized.contains("car") || normalized.contains("racer") ||
+                normalized.contains("supercar") -> "🏎️"
+            normalized.contains("bike") || normalized.contains("rider") ||
+                normalized.contains("motorcycle") -> "🏍️"
+            normalized.contains("game") || normalized.contains("gaming") -> "🎮"
+            normalized.contains("ghost") || normalized.contains("phantom") ||
+                normalized.contains("shadow") || normalized.contains("dark") -> "👻"
+            normalized.contains("dragon") || normalized.contains("fantasy") ||
+                normalized.contains("myth") -> "🐉"
+            normalized.contains("nature") || normalized.contains("forest") ||
+                normalized.contains("meadow") || normalized.contains("garden") -> "🦋"
+            normalized.contains("animal") || normalized.contains("pet") -> "🐾"
+            normalized.contains("ocean") || normalized.contains("sea") ||
+                normalized.contains("water") -> "🐬"
+            normalized.contains("space") || normalized.contains("celestial") ||
+                normalized.contains("galaxy") || normalized.contains("cosmic") -> "🪐"
+            normalized.contains("luxury") || normalized.contains("royal") ||
+                normalized.contains("gold") -> "✧"
+            normalized.contains("sport") -> "⚡"
+            normalized.contains("architecture") || normalized.contains("city") ||
+                normalized.contains("urban") -> "🌆"
+            normalized.contains("fashion") || normalized.contains("diamond") -> "💎"
+            normalized.contains("minimal") -> "✦"
+            normalized.contains("alone") || normalized.contains("solo") ||
+                normalized.contains("night") || normalized.contains("moon") -> "🌙"
+            normalized.contains("joker") || normalized.contains("card") ||
+                normalized.contains("ace") -> "🃏"
+            normalized.contains("cyber") || normalized.contains("neon") ||
+                normalized.contains("glitch") || normalized.contains("circuit") -> "⚡"
+            normalized.contains("y2k") || normalized.contains("chrome") -> "💿"
+            normalized.contains("academia") || normalized.contains("gothic") -> "📚"
+            normalized.contains("vamp") || normalized.contains("rose") -> "🥀"
+            normalized.contains("cool blue") || normalized.contains("arctic") ||
+                normalized.contains("glacier") -> "❄️"
+            normalized.contains("surreal") || normalized.contains("dream") -> "🔮"
+            else -> "✦"
+        }
     }
 
     private fun previewGalleryWallpaper(item: GalleryWallpaper) {
