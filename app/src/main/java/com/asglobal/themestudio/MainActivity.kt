@@ -3181,6 +3181,27 @@ class MainActivity : Activity() {
             java.text.SimpleDateFormat("EEE, d MMM", java.util.Locale.getDefault()).format(java.util.Date()),
             12f, Color.WHITE, true
         ))
+        lockOverlay.addView(gap(18))
+        // Illustrative theme-matched notification cards for the lock-screen pack preview.
+        listOf(
+            "AS Theme Studio" to "Your ${item.category.lowercase()} theme is ready",
+            "Theme Pack" to "${item.title}  ·  Matching icons enabled"
+        ).forEachIndexed { index, notice ->
+            val notification = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(11), dp(8), dp(11), dp(8))
+                background = GradientDrawable().apply {
+                    setColor(Color.argb(178, Color.red(styleColor), Color.green(styleColor), Color.blue(styleColor)))
+                    cornerRadius = dp(13).toFloat()
+                    setStroke(dp(1), Color.argb(145, Color.red(styleAccent), Color.green(styleAccent), Color.blue(styleAccent)))
+                }
+            }
+            notification.addView(label(notice.first, 10f, styleAccent, true))
+            notification.addView(label(notice.second, 11f, Color.WHITE))
+            lockOverlay.addView(notification, LinearLayout.LayoutParams(-1, -2).apply {
+                topMargin = if (index == 0) 0 else dp(7)
+            })
+        }
         val lockSpace = View(this)
         lockOverlay.addView(lockSpace, LinearLayout.LayoutParams(1, 0, 1f))
         lockOverlay.addView(label("♜     Swipe up to unlock     ♜", 11f, Color.WHITE, true))
