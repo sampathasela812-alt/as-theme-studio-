@@ -1198,6 +1198,12 @@ class MainActivity : Activity() {
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.BOTTOM or Gravity.CENTER_VERTICAL
+            contentDescription = if (connected) {
+                "Network connection indicator; bars are decorative"
+            } else {
+                "No network connection; bars are decorative"
+            }
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             val heights = when (design) {
                 "dots" -> listOf(5, 5, 5, 5)
                 "wave" -> listOf(5, 10, 15, 20)
