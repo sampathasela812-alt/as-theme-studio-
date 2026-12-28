@@ -2315,25 +2315,38 @@ class MainActivity : Activity() {
         overlay.addView(searchPill, LinearLayout.LayoutParams(-1, dp(36)))
         overlay.addView(gap(17))
 
-        val previewApps = packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
-            .filter { it.packageName != packageName && packageManager.getLaunchIntentForPackage(it.packageName) != null }
-            .sortedBy { app ->
-                runCatching { packageManager.getApplicationLabel(app).toString().lowercase() }
-                    .getOrDefault(app.packageName.lowercase())
-            }
-            .take(8)
+        // Preview the apps actually pinned to the current Home page, not an
+        // unrelated alphabetical sample of installed apps.
+        val previewApps = favouritePackages(currentHomePage).mapNotNull { appPackage ->
+            runCatching { packageManager.getApplicationInfo(appPackage, 0) }.getOrNull()
+                ?.takeIf { packageManager.getLaunchIntentForPackage(it.packageName) != null }
+        }.take(8)
         val iconGrid = GridLayout(this).apply {
             columnCount = 4
             useDefaultMargins = false
         }
-        previewApps.forEach { app ->
-            iconGrid.addView(buildThemedPreviewApp(app, selectedStyle, 45, true),
-                GridLayout.LayoutParams().apply {
-                    width = 0
-                    height = ViewGroup.LayoutParams.WRAP_CONTENT
-                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-                    setMargins(dp(2), dp(2), dp(2), dp(2))
-                })
+        if (previewApps.isEmpty()) {
+            iconGrid.addView(label(
+                "Your pinned Home screen apps will appear here after you add them from All apps.",
+                10f, Color.WHITE
+            ).apply {
+                gravity = Gravity.CENTER
+                setPadding(dp(10), dp(18), dp(10), dp(18))
+            }, GridLayout.LayoutParams().apply {
+                width = ViewGroup.LayoutParams.MATCH_PARENT
+                height = ViewGroup.LayoutParams.WRAP_CONTENT
+                columnSpec = GridLayout.spec(0, 4)
+            })
+        } else {
+            previewApps.forEach { app ->
+                iconGrid.addView(buildThemedPreviewApp(app, selectedStyle, 45, true),
+                    GridLayout.LayoutParams().apply {
+                        width = 0
+                        height = ViewGroup.LayoutParams.WRAP_CONTENT
+                        columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                        setMargins(dp(2), dp(2), dp(2), dp(2))
+                    })
+            }
         }
 
         val spacer = View(this)
@@ -2354,6 +2367,9 @@ class MainActivity : Activity() {
                     marginStart = dp(3)
                     marginEnd = dp(3)
                 })
+        }
+        if (previewApps.isEmpty()) {
+            dock.addView(label("Add apps to create your dock", 9f, Color.WHITE))
         }
         overlay.addView(dock)
         phoneFrame.addView(overlay, android.widget.FrameLayout.LayoutParams(-1, -1))
