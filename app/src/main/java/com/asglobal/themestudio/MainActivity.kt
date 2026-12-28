@@ -3301,7 +3301,7 @@ class MainActivity : Activity() {
                         }
                         wallpaperUri = uri
                         prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
-                    }                    } else if (uri != wallpaperUri) {
+                    } else if (uri != wallpaperUri) {
                         runCatching {
                             contentResolver.releasePersistableUriPermission(
                                 uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
