@@ -2422,6 +2422,65 @@ class MainActivity : Activity() {
         overlay.addView(dock)
         phoneFrame.addView(overlay, android.widget.FrameLayout.LayoutParams(-1, -1))
         previewRoot.addView(phoneFrame)
+        previewRoot.addView(gap(12))
+        previewRoot.addView(label("LOCK SCREEN PREVIEW", 11f, theme.accent, true))
+        previewRoot.addView(gap(6))
+
+        // A separate lock-screen mockup uses the same selected wallpaper but
+        // intentionally omits launcher app icons.
+        val lockPhoneFrame = android.widget.FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(-1, dp(270))
+            background = rounded(Color.rgb(7, 12, 24), 28)
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            clipToOutline = true
+        }
+        val lockWallpaperPreview = ImageView(this).apply {
+            layoutParams = android.widget.FrameLayout.LayoutParams(-1, -1)
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = galleryPlaceholder(item.title, theme.accent, Color.rgb(16, 31, 53))
+            contentDescription = item.title + " lock screen wallpaper preview"
+        }
+        lockPhoneFrame.addView(lockWallpaperPreview)
+        val lockOverlay = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            setPadding(dp(14), dp(13), dp(14), dp(10))
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.argb(65, 5, 10, 22), Color.TRANSPARENT, Color.argb(70, 5, 10, 22)))
+        }
+        val lockStatus = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        lockStatus.addView(TextClock(this).apply {
+            format12Hour = "h:mm"
+            format24Hour = "HH:mm"
+            textSize = 10f
+            setTextColor(Color.WHITE)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        lockStatus.addView(label("♥   ▮▮▮   ▰ ${previewPercent?.let { "$it%" } ?: "—"}", 9f, Color.WHITE, true))
+        lockOverlay.addView(lockStatus)
+        lockOverlay.addView(gap(43))
+        lockOverlay.addView(TextClock(this).apply {
+            format12Hour = "hh:mm"
+            format24Hour = "HH:mm"
+            textSize = 39f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+            setShadowLayer(dp(3).toFloat(), 0f, dp(2).toFloat(), Color.BLACK)
+        })
+        lockOverlay.addView(label(
+            java.text.SimpleDateFormat("EEEE  •  d MMMM", java.util.Locale.getDefault()).format(java.util.Date()),
+            9f, Color.WHITE, true
+        ))
+        val lockSpacer = View(this)
+        lockOverlay.addView(lockSpacer, LinearLayout.LayoutParams(1, 0, 1f))
+        lockOverlay.addView(label("◉     Swipe up to unlock", 10f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+        })
+        lockPhoneFrame.addView(lockOverlay, android.widget.FrameLayout.LayoutParams(-1, -1))
+        previewRoot.addView(lockPhoneFrame)
         previewRoot.addView(gap(10))
         previewRoot.addView(label(
             "Wallpaper: ${item.title}     •     Matching icons: ${selectedStyle.replaceFirstChar { it.uppercase() }}",
@@ -2458,6 +2517,7 @@ class MainActivity : Activity() {
         val cached = galleryBitmapCache.get("${item.imageUrl}|900|1400")
         if (cached != null) {
             wallpaperPreview.setImageBitmap(cached)
+            lockWallpaperPreview.setImageBitmap(cached)
         } else {
             val phonePreviewLoadKey = item.imageUrl + "|phone-preview|" + System.identityHashCode(wallpaperPreview)
             if (galleryLoadsInFlight.add(phonePreviewLoadKey)) {
@@ -2468,6 +2528,7 @@ class MainActivity : Activity() {
                             if (bitmap != null) runOnUiThread {
                                 if (!isFinishing && !isDestroyed && wallpaperPreview.isAttachedToWindow) {
                                     wallpaperPreview.setImageBitmap(bitmap)
+                                    lockWallpaperPreview.setImageBitmap(bitmap)
                                 }
                             }
                         } finally {
