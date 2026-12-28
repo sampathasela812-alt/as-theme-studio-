@@ -3043,7 +3043,27 @@ class MainActivity : Activity() {
             textSize = 11f
             setTextColor(Color.WHITE)
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        status.addView(label("♥  4G  ▮▮▮  ▰  61%", 10f, Color.WHITE, true))
+        // Reflect this device real battery and network state in the preview;
+        // avoid presenting fixed sample values as live phone information.
+        val previewBattery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val previewLevel = previewBattery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val previewScale = previewBattery?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+        val previewPercent = if (previewLevel >= 0 && previewScale > 0)
+            (previewLevel * 100 / previewScale).coerceIn(0, 100) else null
+        val previewConnectivity = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+        val previewCapabilities = previewConnectivity.getNetworkCapabilities(previewConnectivity.activeNetwork)
+            ?.takeIf {
+                it.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                    it.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            }
+        val previewNetwork = when {
+            previewCapabilities == null -> "Offline"
+            previewCapabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
+            previewCapabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobile"
+            previewCapabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
+            else -> "Online"
+        }
+        status.addView(label("♥  $previewNetwork  ▮▮▮  ▰  ${previewPercent?.let { "$it%" } ?: "—"}", 10f, Color.WHITE, true))
         overlay.addView(status)
         overlay.addView(gap(24))
         overlay.addView(TextClock(this).apply {
