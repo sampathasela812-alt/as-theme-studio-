@@ -585,6 +585,16 @@ class MainActivity : Activity() {
             useDefaultMargins = false
         }
         val visibleApps = apps.take(20)
+        if (visibleApps.isEmpty()) {
+            content.addView(label(
+                "No apps pinned to this Home page yet. Open All apps and long-press an app to add it here.",
+                13f, Color.WHITE
+            ).apply {
+                gravity = Gravity.CENTER
+                setPadding(dp(24), dp(24), dp(24), dp(24))
+                background = rounded(Color.argb(115, 12, 22, 40), 18)
+            }, LinearLayout.LayoutParams(-1, -2))
+        }
         visibleApps.forEach { app ->
             val iconDrawable = runCatching { iconForPackage(app.packageName) }.getOrNull()
                 ?: return@forEach
