@@ -2167,8 +2167,8 @@ class MainActivity : Activity() {
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)))
         root.addView(gap(10))
         // Build category filters from the actual catalogue so empty categories are never advertised.
-        val categories = listOf("All", "Favorites", "Boys", "Girls") +
-            galleryWallpapers.map { it.category }.distinct().sorted()
+        val categories = (listOf("All", "Favorites", "Boys", "Girls") +
+            galleryWallpapers.map { it.category }.distinct().sorted()).distinct()
         var selectedCategory = initialCategory?.takeIf { it in categories } ?: "All"
         var searchText = ""
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
