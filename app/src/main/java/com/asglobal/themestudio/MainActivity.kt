@@ -2256,7 +2256,7 @@ class MainActivity : Activity() {
                     "glass" -> Color.rgb(225, 235, 250)
                     else -> Color.WHITE
                 }
-                (listOf(wallpaperPackMotif(item.category, item.title)) + listOf("☎", "✉", "◎")).forEach { symbol ->
+                wallpaperPackPreviewMotifs(item.category, item.title).forEach { symbol ->
                     miniIcons.addView(TextView(this).apply {
                         text = symbol
                         textSize = 14f
@@ -2418,6 +2418,27 @@ class MainActivity : Activity() {
             else -> listOf("✦", "◈", "✧", "❖", "★")
         }
         return motifs[(title.hashCode().ushr(1) % motifs.size)]
+    }
+
+    private fun wallpaperPackPreviewMotifs(category: String, title: String): List<String> {
+        val motifs = when (category.lowercase()) {
+            "flowers", "girls" -> listOf("✿", "❀", "❁", "❋", "✾", "❃")
+            "couple" -> listOf("♡", "♥", "❣", "ღ", "∞", "❥")
+            "cars" -> listOf("◆", "◈", "▰", "◉", "➤", "▱")
+            "bikes", "boys" -> listOf("⚡", "⬡", "➤", "◈", "✦", "⌁")
+            "ghost" -> listOf("☾", "☽", "◐", "✧", "◌", "☁")
+            "joker" -> listOf("♠", "♦", "♣", "♥", "☠", "✦")
+            "weapon" -> listOf("⚔", "✦", "◆", "⬡", "◈", "➤")
+            "army" -> listOf("★", "✪", "⬟", "◆", "⚑", "✦")
+            "anime" -> listOf("✧", "✦", "☄", "❖", "✺", "☆")
+            "gaming" -> listOf("▣", "◉", "⌘", "▤", "✦", "◈")
+            "ocean" -> listOf("≈", "◉", "❋", "◌", "✧", "☼")
+            "nature" -> listOf("❋", "❀", "✿", "♧", "❖", "♤")
+            "mini icons" -> listOf("♡", "✧", "☀", "☁", "✿", "♫")
+            else -> listOf("✦", "◈", "✧", "❖", "★", "◇")
+        }
+        val start = title.hashCode().ushr(1) % motifs.size
+        return (0 until 4).map { motifs[(start + it) % motifs.size] }
     }
 
     private fun buildThemedPreviewApp(
