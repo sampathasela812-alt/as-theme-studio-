@@ -2918,6 +2918,18 @@ class MainActivity : Activity() {
                     if (homeWallpaperApplied) {
                         if (themePreset != null) {
                             saveThemePreset(themePreset)
+                            // Keep the preset's matching icon pack metadata alongside its wallpaper.
+                            // This makes the selected wallpaper/icon pairing survive Activity recreation
+                            // and Android Auto Backup preference restoration.
+                            val packCategory = themePackCategory(themePreset)
+                            val packId = "theme_" + themePreset.name.lowercase().replace(Regex("[^a-z0-9]+"), "_")
+                            prefs.edit()
+                                .putInt("wallpaper_icon_frame_color", themePreset.panel)
+                                .putInt("wallpaper_icon_accent_color", themePreset.accent)
+                                .putString("wallpaper_icon_pack_id", packId)
+                                .putString("wallpaper_icon_pack_title", themePreset.name)
+                                .putString("wallpaper_icon_pack_category", packCategory)
+                                .apply()
                         } else if (iconStyle != null) {
                             prefs.edit().putString("icon_style", iconStyle)
                                 .putString("icon_shape", "rounded")
