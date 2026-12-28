@@ -2509,6 +2509,9 @@ class MainActivity : Activity() {
     private fun themeIconSamplesFor(category: String): List<String> {
         val key = category.lowercase().trim()
         return when {
+            listOf("monarch", "butterfly").any { key.contains(it) } -> listOf("🦋", "🌼", "✨", "🌿")
+            listOf("nebula", "galaxy").any { key.contains(it) } -> listOf("🌌", "🪐", "☄️", "⭐")
+            listOf("supercar", "super car").any { key.contains(it) } -> listOf("🏎️", "💨", "🏁", "⚙️")
             listOf("anime", "sakura", "manga").any { key.contains(it) } -> listOf("🎀", "🌸", "🦋", "✨")
             listOf("flower", "blossom", "garden", "butterfly", "aesthetic").any { key.contains(it) } -> listOf("🌺", "🌷", "🦋", "🌿")
             listOf("cute", "kawaii", "kitty", "cat", "gummy", "pastel").any { key.contains(it) } -> listOf("🐱", "💗", "🍓", "⭐")
@@ -2538,9 +2541,9 @@ class MainActivity : Activity() {
     private fun recommendedIconStyle(item: GalleryWallpaper): String {
         val key = (item.category + " " + item.title).lowercase()
         return when {
-            listOf("flower", "blossom", "cute", "kawaii", "couple", "love", "aesthetic", "fashion", "gummy", "vamp", "romantic", "pastel").any { key.contains(it) } -> "soft"
-            listOf("car", "racing", "bike", "motorcycle", "architecture", "luxury", "city", "joker", "card", "academia", "royal", "gold").any { key.contains(it) } -> "gold"
-            listOf("ghost", "dark", "fantasy", "space", "gaming", "anime", "animal", "sport", "neon", "cyber", "glitch", "dragon", "phantom").any { key.contains(it) } -> "neon"
+            listOf("monarch", "butterfly", "wildflower", "blossom", "flower", "cute", "kawaii", "couple", "love", "aesthetic", "fashion", "gummy", "vamp", "romantic", "pastel").any { key.contains(it) } -> "soft"
+            listOf("supercar", "super car", "car", "racing", "bike", "motorcycle", "architecture", "luxury", "city", "joker", "card", "academia", "royal", "gold").any { key.contains(it) } -> "gold"
+            listOf("nebula", "galaxy", "ghost", "dark", "fantasy", "space", "gaming", "anime", "animal", "sport", "neon", "cyber", "glitch", "dragon", "phantom").any { key.contains(it) } -> "neon"
             listOf("ocean", "alone", "nature", "forest", "minimal", "abstract", "3d", "y2k", "celestial", "cool blue", "surreal", "chrome", "ice").any { key.contains(it) } -> "glass"
             else -> "classic"
         }
