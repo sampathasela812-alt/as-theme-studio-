@@ -1,19 +1,19 @@
 # AS Theme Studio
 
-A premium Android personalization discovery app by AS GLOBAL. Explore curated themes, wallpapers, widgets and compatible icon packs in one place. AS Theme Studio is a companion customization catalogue, not a replacement Android Home launcher.
+A premium Android personalization app by AS GLOBAL. It includes an optional Android Home launcher, coordinated themes, wallpapers, widget hosting/discovery and compatible icon-pack support. Users can continue using their existing launcher if they prefer; Android controls which launcher is the default.
 
 ## Current app experience
 - Premium discovery home with a featured wallpaper, theme and wallpaper collections, widget discovery and icon-pack catalogue.
 - Bottom navigation for Home, Themes, Wallpapers, Widgets and Icons.
-- Theme catalogue with 90 coordinated presets, category filters, search and paired wallpaper previews.
-- Wallpaper gallery with visual two-column cards, category filters, search, favourites, full-image preview and wallpaper apply flow.
+- Theme catalogue with coordinated presets, category filters, search and paired wallpaper previews.
+- Wallpaper gallery with visual two-column cards, category filters, search, favourites, full-image preview and wallpaper apply flow. It includes 300 locally generated vector-style designs across 15 collections plus a curated set of remotely loaded photo wallpapers; generated designs are illustrations, not AI-generated photographs.
 - Widget catalogue discovers providers installed on the device and explains that adding widgets requires a compatible phone launcher.
 - Icon-pack catalogue discovers supported Nova / ADW format packs and explains launcher compatibility; original icons remain available.
 
 ## Additional implemented capabilities
 - In-app update checker queries the latest GitHub Release, compares its tag with the installed version, and downloads an attached APK through Android Download Manager. Repeated taps while a check is already running are ignored with a clear message, preventing duplicate concurrent release requests. Before downloading, Android 8+ devices are guided to enable the per-app install permission if it is not already granted. Users open the completed-download notification to continue Android's normal update/install confirmation. Updating the same application ID with the same signing certificate preserves app data and settings.
 - Updates are distributed through GitHub Releases. The Android workflow now builds automatically after relevant changes are pushed to main, reads the versionName from Gradle, and publishes a matching version tag for the in-app checker.
-- Wallpaper discovery gallery with curated Nature, Ocean, Space, Abstract, City, Cars, Bikes, Animals, Architecture, Anime, Cute, Fashion, Gaming, Sports, Flowers and Minimal categories, searchable titles/categories, full-image previews, saved favourites and download/apply flow. Gallery images are fetched over the internet; a device photo picker remains available as an offline alternative.
+- The photo-wallpaper collection includes curated Nature, Ocean, Space, Abstract, City, Cars, Bikes, Animals, Architecture, Anime, Cute, Fashion, Gaming, Sports, Flowers and Minimal categories, searchable titles/categories, full-image previews, saved favourites and download/apply flow. Remote photos are fetched over the internet; a device photo picker remains available as an offline alternative.
 - Wallpaper gallery preview bitmaps are kept in a bounded 12 MB in-memory cache to reduce repeated downloads and decoding when users change categories, search, or revisit previews. Gallery thumbnail downloads use a bounded two-worker queue, deduplicate simultaneous requests for the same image, and shut down when the Activity is destroyed. If the queue is full, rejected requests can be retried on a later gallery render rather than leaving stale in-flight request entries. Gallery category/search results now show an empty-state message when no wallpapers match, and failed preview loads display a clear connection/error message. Downloaded files are checked for valid image dimensions before applying; Android wallpaper application is attempted from the temporary download before replacing the previously saved image. Failed downloads clean up their incomplete temporary files.
 - 119 coordinated preset themes including Boys, Girls, Gaming, Space, Alone / Single, Couple, Car, Bike, Flower and Minimal collections. The wallpaper gallery also includes Boys and Girls discovery filters over relevant existing wallpaper categories. Each preset applies matching launcher colors and an app-icon frame, then opens its paired wallpaper preview; users can apply the wallpaper to the Home screen, Lock screen or both. Original installed app icons remain visible inside the coordinated frames. Theme choices are grouped by category.
 - Custom AS Theme Studio navy-and-gold launcher icon, including an Android adaptive icon for Android 8.0 and newer and a legacy fallback icon for older supported devices.
@@ -106,7 +106,7 @@ A premium Android personalization discovery app by AS GLOBAL. Explore curated th
 - Improve drag-and-drop placement beyond the favourites grid.
 - Add free-position widget placement; verify widget width/height controls, page deletion and backup/restore on physical devices. Weather information needs a suitable data provider and permission-aware implementation.
 - Complete device-specific launcher, accessibility, lifecycle and permission testing.
-- The animated Starfield Live Wallpaper caches its background gradient shader and releases it with the wallpaper surface/engine to avoid recreating the gradient on every animation frame. Verify rendering and battery use on physical devices.
+- The static Starfield Live Wallpaper caches its background gradient shader and releases it with the wallpaper surface/engine. It renders fixed golden stars without animation or parallax; verify rendering and battery use on physical devices.
 - Verify battery/network status refresh behavior after returning to the launcher and add live updates if needed.
 - Verify widget provider binding/configuration and drag-and-drop ordering on physical devices.
 
@@ -135,7 +135,7 @@ Application ID: `com.asglobal.themestudio`
 - Backup files are JSON and are saved/selected through Android's document picker.
 - Wallpaper restore depends on Android continuing to grant access to the saved image URI. Widget IDs are device/app-install specific and may need widgets to be added again after restoring on another installation.
 - Widget IDs and per-widget layout settings are excluded from portable JSON backups because Android assigns widget host IDs locally. Restoring a backup keeps widgets already configured on the current installation.
-- Android platform auto-backup is disabled to prevent device-local launcher widget IDs from being silently copied by Android; use the in-app Backup & Restore feature for portable settings backups.
+- Android Auto Backup remains enabled with explicit include rules for the dedicated backup-preferences file and wallpaper files. Device-local widget IDs and the main unfiltered preferences file are excluded; the app's in-app JSON Backup & Restore remains available for portable settings backups.
 
 
 ## Release readiness checklist
