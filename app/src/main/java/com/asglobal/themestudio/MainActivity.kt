@@ -3252,7 +3252,7 @@ class MainActivity : Activity() {
         }.start()
     }
 
-    private fun applyLocalWallpaperToBothScreens(uri: Uri, wallpaperFlags: Int, iconStyle: String? = null) {
+    private fun applyLocalWallpaper(uri: Uri, wallpaperFlags: Int, iconStyle: String? = null) {
         val appliesToHome = wallpaperFlags and WallpaperManager.FLAG_SYSTEM != 0
         val appliesToLock = wallpaperFlags and WallpaperManager.FLAG_LOCK != 0
         val targetDescription = when {
@@ -3428,7 +3428,7 @@ class MainActivity : Activity() {
                                     }
                                 }
                             ) { wallpaperFlags ->
-                                applyLocalWallpaperToBothScreens(uri, wallpaperFlags, selectedStyle)
+                                applyLocalWallpaper(uri, wallpaperFlags, selectedStyle)
                             }
                         }
                     } else {
