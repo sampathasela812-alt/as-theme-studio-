@@ -194,6 +194,9 @@ class MainActivity : Activity() {
         "icon_shape",
         "wallpaper_icon_frame_color",
         "wallpaper_icon_accent_color",
+        "wallpaper_icon_pack_id",
+        "wallpaper_icon_pack_title",
+        "wallpaper_icon_pack_category",
         "wallpaper_favorites",
         "selected_icon_pack",
         "wallpaper_uri",
@@ -2548,6 +2551,9 @@ class MainActivity : Activity() {
             .putBoolean("has_custom_accent", false)
             .remove("wallpaper_icon_frame_color")
             .remove("wallpaper_icon_accent_color")
+            .remove("wallpaper_icon_pack_id")
+            .remove("wallpaper_icon_pack_title")
+            .remove("wallpaper_icon_pack_category")
             .putString("icon_style", item.iconStyle)
             .putString("icon_shape", "rounded")
             .apply()
@@ -2647,6 +2653,9 @@ class MainActivity : Activity() {
                                 .putString("icon_shape", "rounded")
                                 .putInt("wallpaper_icon_frame_color", iconFrameColor ?: theme.panel)
                                 .putInt("wallpaper_icon_accent_color", iconAccentColor ?: theme.accent)
+                                .putString("wallpaper_icon_pack_id", "wallpaper_${item.category.lowercase().replace(Regex("[^a-z0-9]+"), "_")}_${item.title.lowercase().replace(Regex("[^a-z0-9]+"), "_")}")
+                                .putString("wallpaper_icon_pack_title", item.title)
+                                .putString("wallpaper_icon_pack_category", item.category)
                                 .apply()
                             loadedIconPackPackage = null
                             iconPackMap = emptyMap()
