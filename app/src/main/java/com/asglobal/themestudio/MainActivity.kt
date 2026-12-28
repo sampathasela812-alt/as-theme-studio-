@@ -3277,30 +3277,30 @@ class MainActivity : Activity() {
                 progress.dismiss()
                 applied.onSuccess {
                     if (appliesToHome) {
-                    iconStyle?.let { style ->
-                            // A user-selected photo has no catalogue category. Clear the
-                            // previous wallpaper's badge metadata so old motifs are not
-                            // incorrectly carried onto this new photo theme.
-                            prefs.edit().putString("icon_style", style)
-                                .putString("icon_shape", "rounded")
-                                .remove("wallpaper_icon_frame_color")
-                                .remove("wallpaper_icon_accent_color")
-                                .remove("wallpaper_icon_pack_id")
-                                .remove("wallpaper_icon_pack_title")
-                                .remove("wallpaper_icon_pack_category")
-                                .apply()
-                            loadedIconPackPackage = null
-                            iconPackMap = emptyMap()
+                iconStyle?.let { style ->
+                        // A user-selected photo has no catalogue category. Clear the
+                        // previous wallpaper's badge metadata so old motifs are not
+                        // incorrectly carried onto this new photo theme.
+                        prefs.edit().putString("icon_style", style)
+                            .putString("icon_shape", "rounded")
+                            .remove("wallpaper_icon_frame_color")
+                            .remove("wallpaper_icon_accent_color")
+                            .remove("wallpaper_icon_pack_id")
+                            .remove("wallpaper_icon_pack_title")
+                            .remove("wallpaper_icon_pack_category")
+                            .apply()
+                        loadedIconPackPackage = null
+                        iconPackMap = emptyMap()
+                    }
+                    wallpaperUri?.takeIf { it != uri }?.let { previousUri ->
+                        runCatching {
+                            contentResolver.releasePersistableUriPermission(
+                                previousUri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            )
                         }
-                        wallpaperUri?.takeIf { it != uri }?.let { previousUri ->
-                            runCatching {
-                                contentResolver.releasePersistableUriPermission(
-                                    previousUri, Intent.FLAG_GRANT_READ_URI_PERMISSION
-                                )
-                            }
-                        }
-                        wallpaperUri = uri
-                        prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
+                    }
+                    wallpaperUri = uri
+                    prefs.edit().putString("wallpaper_uri", uri.toString()).apply()
                         } else if (uri != wallpaperUri) {
                         runCatching {
                             contentResolver.releasePersistableUriPermission(
