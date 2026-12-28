@@ -4812,11 +4812,28 @@ class MainActivity : Activity() {
                 packCard.addView(gap(6))
                 packCard.addView(label(category, 11f, Color.WHITE, true))
                 packCard.addView(label(if (selectedPack) "✓ Selected" else "Select pack", 9f, if (selectedPack) Color.rgb(232,190,91) else Color.LTGRAY))
-                packRow.addView(packCard, LinearLayout.LayoutParams(0, dp(112), 1f).apply {
+                val realAppPreview = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER
+                }
+                favouritePackages(currentHomePage).take(3).forEach { packageName ->
+                    val app = runCatching { packageManager.getApplicationInfo(packageName, 0) }.getOrNull()
+                    if (app != null) {
+                        realAppPreview.addView(
+                            buildThemedPreviewApp(app, selectedStyle, 25, false, frame, accent, category),
+                            LinearLayout.LayoutParams(0, dp(30), 1f)
+                        )
+                    }
+                }
+                if (realAppPreview.childCount > 0) {
+                    packCard.addView(gap(5))
+                    packCard.addView(realAppPreview, LinearLayout.LayoutParams(-1, dp(30)))
+                }
+                packRow.addView(packCard, LinearLayout.LayoutParams(0, dp(150), 1f).apply {
                     marginEnd = dp(4); marginStart = dp(4)
                 })
             }
-            if (pair.size == 1) packRow.addView(View(this), LinearLayout.LayoutParams(0, dp(112), 1f))
+            if (pair.size == 1) packRow.addView(View(this), LinearLayout.LayoutParams(0, dp(150), 1f))
             root.addView(packRow)
             root.addView(gap(7))
         }
