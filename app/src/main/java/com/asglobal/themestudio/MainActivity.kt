@@ -4763,6 +4763,81 @@ class MainActivity : Activity() {
             root.addView(gap(10))
         }
 
+
+        root.addView(section("MATCHING CATEGORY ICON PACKS"))
+        root.addView(gap(6))
+        root.addView(label("Choose a coordinated emblem family. Your installed app icons keep their original artwork, with the selected pack frame and category emblem applied in AS Theme Studio.", 11f, Color.LTGRAY))
+        root.addView(gap(8))
+        val categoryPacks = listOf(
+            "Boys" to "⚡", "Girls" to "✿", "Couple" to "♡", "Cars" to "◆", "Bikes" to "⚡",
+            "Flowers" to "❀", "Nature" to "❋", "Ocean" to "≈", "Anime" to "✧", "Gaming" to "▣",
+            "Ghost" to "☾", "Joker" to "♠", "Weapon" to "✦", "Army" to "★", "Mini Icons" to "♡"
+        )
+        val currentPackCategory = prefs.getString("wallpaper_icon_pack_category", "").orEmpty()
+        categoryPacks.chunked(2).forEach { pair ->
+            val packRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            pair.forEach { (category, symbol) ->
+                val hue = when (category) {
+                    "Girls", "Flowers" -> 330f
+                    "Couple" -> 345f
+                    "Cars", "Weapon" -> 28f
+                    "Bikes", "Boys", "Ghost", "Army" -> 215f
+                    "Anime", "Joker" -> 350f
+                    "Gaming", "Ocean", "Mini Icons" -> 190f
+                    "Nature" -> 145f
+                    else -> 45f
+                }
+                val accent = Color.HSVToColor(floatArrayOf(hue, 0.48f, 1f))
+                val frame = Color.HSVToColor(210, floatArrayOf(hue, 0.62f, 0.22f))
+                val selectedPack = currentPackCategory.equals(category, ignoreCase = true)
+                val packCard = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    setPadding(dp(8), dp(10), dp(8), dp(10))
+                    background = GradientDrawable().apply {
+                        setColor(if (selectedPack) Color.rgb(26, 48, 75) else theme.panel)
+                        cornerRadius = dp(15).toFloat()
+                        setStroke(dp(if (selectedPack) 2 else 1), if (selectedPack) Color.rgb(232,190,91) else Color.rgb(55,75,102))
+                    }
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
+                        prefs.edit()
+                            .putString("wallpaper_icon_pack_id", "category_pack_" + category.lowercase().replace(" ", "_"))
+                            .putString("wallpaper_icon_pack_title", category + " Icon Pack")
+                            .putString("wallpaper_icon_pack_category", category)
+                            .putInt("wallpaper_icon_frame_color", frame)
+                            .putInt("wallpaper_icon_accent_color", accent)
+                            .apply()
+                        loadedIconPackPackage = null
+                        iconPackMap = emptyMap()
+                        Toast.makeText(this@MainActivity, category + " matching icon pack selected", Toast.LENGTH_SHORT).show()
+                        showIconDesignGallery()
+                    }
+                }
+                packCard.addView(TextView(this).apply {
+                    text = symbol
+                    textSize = 29f
+                    gravity = Gravity.CENTER
+                    setTextColor(accent)
+                    background = GradientDrawable().apply {
+                        setColor(frame)
+                        cornerRadius = dp(15).toFloat()
+                        setStroke(dp(1), accent)
+                    }
+                }, LinearLayout.LayoutParams(dp(58), dp(58)))
+                packCard.addView(gap(6))
+                packCard.addView(label(category, 11f, Color.WHITE, true))
+                packCard.addView(label(if (selectedPack) "✓ Selected" else "Select pack", 9f, if (selectedPack) Color.rgb(232,190,91) else Color.LTGRAY))
+                packRow.addView(packCard, LinearLayout.LayoutParams(0, dp(112), 1f).apply {
+                    marginEnd = dp(4); marginStart = dp(4)
+                })
+            }
+            if (pair.size == 1) packRow.addView(View(this), LinearLayout.LayoutParams(0, dp(112), 1f))
+            root.addView(packRow)
+            root.addView(gap(7))
+        }
+
         root.addView(section("ICON SHAPE"))
         root.addView(gap(8))
         val shapeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
