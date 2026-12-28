@@ -187,8 +187,37 @@ class MainActivity : Activity() {
     private val backupPrefs by lazy { getSharedPreferences("as_theme_studio_backup", MODE_PRIVATE) }
     private var backupPreferenceListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
     private val backupablePreferenceKeys = setOf(
-        "theme", "has_custom_accent", "custom_accent",
-        "icon_style", "icon_shape", "wallpaper_favorites", "selected_icon_pack", "wallpaper_uri"
+        "theme",
+        "has_custom_accent",
+        "custom_accent",
+        "icon_style",
+        "icon_shape",
+        "wallpaper_favorites",
+        "selected_icon_pack",
+        "wallpaper_uri",
+        "current_home_page",
+        "home_page_count",
+        "drawer_columns",
+        "drawer_sort_descending",
+        "show_drawer_app_labels",
+        "favourites",
+        "favourites_order",
+        "home_page_name_0",
+        "home_page_apps_0",
+        "home_page_name_1",
+        "home_page_apps_1",
+        "home_page_name_2",
+        "home_page_apps_2",
+        "home_page_name_3",
+        "home_page_apps_3",
+        "home_page_name_4",
+        "home_page_apps_4",
+        "home_page_name_5",
+        "home_page_apps_5",
+        "home_page_name_6",
+        "home_page_apps_6",
+        "home_page_name_7",
+        "home_page_apps_7"
     )
     private val widgetHostId = 8246
     private lateinit var appWidgetHost: AppWidgetHost
