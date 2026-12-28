@@ -3602,7 +3602,7 @@ class MainActivity : Activity() {
                     }
                 }
                 val iconSize = prefs.getInt("drawer_icon_size", 46).coerceIn(40, 64)
-                val icon = buildLauncherIconView(info, appIcon, iconSize, 5)
+                val icon = buildLauncherIconView(app, appIcon, iconSize, 5)
                 item.addView(icon)
                 if (prefs.getBoolean("show_drawer_app_labels", true)) {
                     val appName = label(
