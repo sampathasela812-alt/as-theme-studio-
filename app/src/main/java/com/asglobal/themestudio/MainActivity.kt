@@ -5577,23 +5577,34 @@ class MainActivity : Activity() {
     private fun iconShapeBackground(): GradientDrawable {
         val shape = GradientDrawable()
         val style = prefs.getString("icon_style", "classic")
-        // Keep the icon frame coordinated with the active wallpaper/theme palette.
-        val category = prefs.getString("selected_wallpaper_category", "").orEmpty().lowercase()
+        // Match the icon frame to both the selected wallpaper category and its title.
+        val key = (prefs.getString("selected_wallpaper_category", "").orEmpty() + " " +
+            prefs.getString("selected_wallpaper_title", "").orEmpty()).lowercase()
         val accent = activeWallpaperAccent()
-        val categoryBase = when (category) {
-            "joker", "cards", "dark academia" -> Color.rgb(37, 22, 42)
-            "cyberpunk", "glitch" -> Color.rgb(7, 25, 48)
-            "y2k" -> Color.rgb(25, 48, 72)
-            "vamp romantic" -> Color.rgb(49, 13, 30)
-            "celestial", "cool blue" -> Color.rgb(22, 35, 67)
-            "gummy" -> Color.rgb(65, 23, 70)
-            "nature", "animals", "forest" -> Color.rgb(20, 52, 40)
-            "couple" -> Color.rgb(55, 17, 42)
-            "ocean" -> Color.rgb(8, 38, 62)
-            "alone" -> Color.rgb(20, 30, 55)
+        val categoryBase = when {
+            listOf("joker", "card", "ace", "dark academia", "gothic", "luxury", "royal").any { key.contains(it) } ->
+                Color.rgb(37, 22, 42)
+            listOf("cyber", "glitch", "neon", "circuit", "gaming").any { key.contains(it) } ->
+                Color.rgb(7, 25, 48)
+            listOf("y2k", "chrome", "retro").any { key.contains(it) } ->
+                Color.rgb(25, 48, 72)
+            listOf("vamp", "rose", "romantic").any { key.contains(it) } ->
+                Color.rgb(49, 13, 30)
+            listOf("celestial", "space", "galaxy", "cool blue", "arctic", "ice").any { key.contains(it) } ->
+                Color.rgb(22, 35, 67)
+            listOf("gummy", "cute", "kawaii", "pastel").any { key.contains(it) } ->
+                Color.rgb(65, 23, 70)
+            listOf("nature", "animal", "forest", "flower", "garden").any { key.contains(it) } ->
+                Color.rgb(20, 52, 40)
+            listOf("couple", "love", "heart", "butterfly").any { key.contains(it) } ->
+                Color.rgb(55, 17, 42)
+            listOf("ocean", "sea", "water", "wave").any { key.contains(it) } ->
+                Color.rgb(8, 38, 62)
+            listOf("alone", "solo", "night", "moon").any { key.contains(it) } ->
+                Color.rgb(20, 30, 55)
             else -> theme.panel
         }
-        shape.setColor(if (category.isNotBlank()) categoryBase else when (style) {
+        shape.setColor(if (key.isNotBlank()) categoryBase else when (style) {
             "gold" -> blendThemeColor(Color.rgb(45, 39, 27), 0.28f)
             "neon" -> blendThemeColor(Color.rgb(20, 34, 52), 0.24f)
             "soft" -> blendThemeColor(Color.rgb(42, 49, 66), 0.22f)
@@ -5601,37 +5612,40 @@ class MainActivity : Activity() {
             else -> theme.panel
         })
         shape.cornerRadius = when {
-            category == "y2k" || category == "celestial" -> dp(50).toFloat()
-            category == "joker" || category == "cards" || category == "cyberpunk" -> dp(9).toFloat()
-            category == "gummy" || category == "cute" || category == "flowers" -> dp(22).toFloat()
+            listOf("y2k", "celestial", "space", "galaxy").any { key.contains(it) } -> dp(50).toFloat()
+            listOf("joker", "card", "cyberpunk", "glitch", "circuit").any { key.contains(it) } -> dp(9).toFloat()
+            listOf("gummy", "cute", "flower", "couple", "kawaii").any { key.contains(it) } -> dp(22).toFloat()
             prefs.getString("icon_shape", "rounded") == "circle" -> dp(50).toFloat()
             prefs.getString("icon_shape", "rounded") == "square" -> dp(8).toFloat()
             else -> dp(17).toFloat()
         }
-        val strokeColor = if (style == "glass" && category.isBlank()) Color.argb(210, 255, 255, 255)
+        val strokeColor = if (style == "glass" && key.isBlank()) Color.argb(210, 255, 255, 255)
             else accent
-        shape.setStroke(dp(if (style == "neon" || style == "gold" || category.isNotBlank()) 2 else 1), strokeColor)
+        shape.setStroke(dp(if (style == "neon" || style == "gold" || key.isNotBlank()) 2 else 1), strokeColor)
         return shape
     }
 
-    private fun activeWallpaperAccent(): Int = when (
-        prefs.getString("selected_wallpaper_category", "").orEmpty().lowercase()
-    ) {
-        "anime", "flowers", "flower", "cute", "aesthetic", "couple", "gummy",
-        "cherry blossom night", "moonlit sakura garden", "kawaii lavender kitty",
-        "dreamy cloud pastel", "crystal butterfly", "crystal butterfly glow" -> Color.rgb(255, 125, 195)
-        "cars", "car", "bikes", "bike", "gaming", "ocean", "cyberpunk", "cool blue",
-        "neon rain: skyline", "neon rain: supercar", "ocean neon pulse", "ocean aurora dream" -> Color.rgb(80, 205, 245)
-        "nature", "animals", "forest spirit glow", "solo path", "sunset paradise" -> Color.rgb(132, 214, 140)
-        "ghost", "dark", "space", "fantasy", "celestial", "surreal", "shadow phantom",
-        "phantom blue eclipse", "ghost mist", "phantom moon", "dark spirit", "midnight fog" -> Color.rgb(160, 145, 255)
-        "architecture", "city", "luxury", "fashion", "joker", "cards", "dark academia",
-        "joker crown: emerald throne", "joker crown: crimson chaos", "royal ace: midnight gold",
-        "royal ace: ruby night", "luxury black gold" -> Color.rgb(232, 190, 91)
-        "vamp romantic", "dark rose: velvet night" -> Color.rgb(190, 55, 95)
-        "y2k", "glitch", "chrome circuit", "pink glitch dream" -> Color.rgb(90, 235, 230)
-        "sports" -> Color.rgb(255, 152, 92)
-        else -> theme.accent
+    private fun activeWallpaperAccent(): Int {
+        val key = (prefs.getString("selected_wallpaper_category", "").orEmpty() + " " +
+            prefs.getString("selected_wallpaper_title", "").orEmpty()).lowercase()
+        return when {
+            listOf("vamp", "rose", "crimson", "ruby", "romantic").any { key.contains(it) } ->
+                Color.rgb(210, 75, 125)
+            listOf("flower", "blossom", "sakura", "butterfly", "cute", "kawaii", "couple", "love", "heart", "gummy", "pastel").any { key.contains(it) } ->
+                Color.rgb(255, 125, 195)
+            listOf("car", "racing", "supercar", "bike", "motorcycle", "gaming", "ocean", "cyberpunk", "neon", "cool blue", "glitch", "circuit").any { key.contains(it) } ->
+                Color.rgb(80, 205, 245)
+            listOf("nature", "animal", "forest", "meadow", "garden", "leaf", "plant", "sunset").any { key.contains(it) } ->
+                Color.rgb(132, 214, 140)
+            listOf("ghost", "dark", "space", "fantasy", "celestial", "surreal", "shadow", "phantom", "moon", "galaxy", "dragon").any { key.contains(it) } ->
+                Color.rgb(160, 145, 255)
+            listOf("architecture", "city", "luxury", "fashion", "joker", "card", "ace", "academia", "royal", "gold").any { key.contains(it) } ->
+                Color.rgb(232, 190, 91)
+            listOf("y2k", "chrome", "retro").any { key.contains(it) } ->
+                Color.rgb(90, 235, 230)
+            key.contains("sport") || key.contains("football") -> Color.rgb(255, 152, 92)
+            else -> theme.accent
+        }
     }
 
     private fun buildLauncherThemedIcon(
