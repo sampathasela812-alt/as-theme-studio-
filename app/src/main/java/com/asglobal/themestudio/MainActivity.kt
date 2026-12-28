@@ -343,15 +343,25 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         backupPreferenceListener?.let { prefs.unregisterOnSharedPreferenceChangeListener(it) }
         backupPreferenceListener = null
+        chargingAnimator?.cancel()
+        chargingAnimator = null
+        networkAnimator?.cancel()
+        networkAnimator = null
+        mascotAnimators.forEach { it.cancel() }
+        mascotAnimators.clear()
         galleryExecutor.shutdownNow()
         super.onDestroy()
     }
 
     override fun onPause() {
+        // Stop every repeating UI animation while this Activity is not visible.
+        // onResume refreshes the live status panel and starts the selected mascot again.
         chargingAnimator?.cancel()
         chargingAnimator = null
         networkAnimator?.cancel()
         networkAnimator = null
+        mascotAnimators.forEach { it.cancel() }
+        mascotAnimators.clear()
         runCatching { appWidgetHost.stopListening() }
         super.onPause()
     }
