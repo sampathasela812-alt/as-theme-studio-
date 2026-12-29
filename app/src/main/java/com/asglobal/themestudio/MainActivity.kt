@@ -238,10 +238,17 @@ class MainActivity : Activity() {
         root.addView(txt("Theme Preview",23f,Color.WHITE,true));root.addView(gap(12))
         val screen=col().apply{gravity=Gravity.CENTER;background=grad(pack.colors,24)}
         screen.addView(txt("10:08",43f,Color.WHITE,true));screen.addView(txt("MONDAY • 29 DEC",10f,Color.WHITE));screen.addView(gap(30));screen.addView(txt("☎     ✉     ◎     ♫",25f,gold,true))
-        root.addView(screen,LinearLayout.LayoutParams(-1,0,1f));root.addView(gap(12));root.addView(txt(pack.name,19f,gold,true));root.addView(txt(pack.group+" • "+pack.note,12f,pale));root.addView(gap(12))
+        root.addView(screen,LinearLayout.LayoutParams(-1,0,1f));root.addView(gap(12));root.addView(txt(pack.name,19f,gold,true));root.addView(txt(pack.group+" • "+pack.note,12f,pale))
+        root.addView(txt("Matching icon style: "+(prefs.getString("icon_style","Not selected")?: "Not selected"),11f,pale));root.addView(gap(12))
         root.addView(btn("Apply to Home screen"){apply(pack,WallpaperManager.FLAG_SYSTEM)},LinearLayout.LayoutParams(-1,d(45)));root.addView(gap(7))
         root.addView(btn("Apply to Lock screen"){apply(pack,WallpaperManager.FLAG_LOCK)},LinearLayout.LayoutParams(-1,d(45)));root.addView(gap(7))
-        root.addView(btn("Save favourite ♡"){prefs.edit().putStringSet("favourites",(prefs.getStringSet("favourites",emptySet())?:emptySet())+pack.name).apply();Toast.makeText(this,"Saved favourite",Toast.LENGTH_SHORT).show()},LinearLayout.LayoutParams(-1,d(45)));root.addView(gap(7));root.addView(btn("Back"){render()},LinearLayout.LayoutParams(-1,d(45)));setContentView(root)
+        root.addView(btn("Apply to Both screens"){apply(pack,WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)},LinearLayout.LayoutParams(-1,d(45)));root.addView(gap(7))
+        root.addView(btn(if((prefs.getStringSet("favourites",emptySet())?:emptySet()).contains(pack.name))"♥ Remove favourite" else "♡ Save favourite"){
+            val saved=(prefs.getStringSet("favourites",emptySet())?:emptySet()).toMutableSet()
+            if(!saved.add(pack.name))saved.remove(pack.name)
+            prefs.edit().putStringSet("favourites",saved).apply()
+            Toast.makeText(this,if(saved.contains(pack.name))"Saved favourite" else "Removed favourite",Toast.LENGTH_SHORT).show()
+        },LinearLayout.LayoutParams(-1,d(45)));root.addView(gap(7));root.addView(btn("Back"){tab="Wallpapers";render()},LinearLayout.LayoutParams(-1,d(45)));setContentView(root)
     }
     private fun apply(pack:Pack,flag:Int){
         try{
