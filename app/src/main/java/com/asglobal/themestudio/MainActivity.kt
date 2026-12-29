@@ -291,6 +291,7 @@ class MainActivity : Activity() {
     }
     private fun apply(pack:Pack,flag:Int){
         try{
+            selectCompletePack(pack)
             val bitmap=Bitmap.createBitmap(720,1280,Bitmap.Config.ARGB_8888);val c=Canvas(bitmap);val paint=Paint(Paint.ANTI_ALIAS_FLAG)
             paint.shader=LinearGradient(0f,0f,720f,1280f,pack.colors,null,Shader.TileMode.CLAMP);c.drawRect(0f,0f,720f,1280f,paint);paint.shader=null;paint.color=0x55FFFFFF
             for(i in 0..36)c.drawCircle(((i*137)%700+10).toFloat(),((i*239)%1260+10).toFloat(),if(i%4==0)3f else 1.5f,paint)
