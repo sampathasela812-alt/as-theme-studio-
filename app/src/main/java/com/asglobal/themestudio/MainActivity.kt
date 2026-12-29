@@ -216,8 +216,10 @@ class MainActivity : Activity() {
             val cardView=col().apply{setPadding(d(10),d(10),d(10),d(10));background=shape(card,17)}
             val previewBox=col().apply{gravity=Gravity.CENTER;background=grad(pack.colors,13)}
             previewBox.addView(txt("10:08",31f,Color.WHITE,true));previewBox.addView(txt("MONDAY • 29 DEC",9f,Color.WHITE));previewBox.addView(gap(15));previewBox.addView(txt("☎     ✉     ◎     ♫",22f,gold,true))
-            cardView.addView(previewBox,LinearLayout.LayoutParams(-1,d(145)));cardView.addView(gap(7))
-            cardView.addView(LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;addView(col().apply{addView(txt(pack.name,14f,Color.WHITE,true));addView(txt(pack.group+" • Coordinated theme",10f,pale))},LinearLayout.LayoutParams(0,-2,1f));addView(btn("View pack"){preview(pack)})})
+            cardView.addView(previewBox,LinearLayout.LayoutParams(-1,d(145)));cardView.addView(gap(8))
+            cardView.addView(txt(pack.name,14f,Color.WHITE,true));cardView.addView(txt(pack.group+" • Wallpaper + matching icons",10f,pale));cardView.addView(gap(6))
+            cardView.addView(iconSampleRow(pack));cardView.addView(gap(7))
+            cardView.addView(LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;addView(btn("Select full pack"){selectCompletePack(pack);preview(pack)},LinearLayout.LayoutParams(0,d(40),1f));addView(btn("Preview"){preview(pack)},LinearLayout.LayoutParams(0,d(40),1f).apply{marginStart=d(7)})})
             p.addView(cardView);p.addView(gap(10))
         }
     }
@@ -225,6 +227,39 @@ class MainActivity : Activity() {
         val hs=HorizontalScrollView(this);val line=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
         items.forEach{pack->val v=col().apply{setPadding(d(6),d(6),d(6),d(7));background=shape(card,14);addView(View(this@MainActivity).apply{background=grad(pack.colors,12)},LinearLayout.LayoutParams(d(130),d(145)));addView(gap(5));addView(txt(pack.name,11f,Color.WHITE,true));setOnClickListener{preview(pack)}};line.addView(v,LinearLayout.LayoutParams(-2,-2).apply{marginEnd=d(8)})}
         hs.addView(line);p.addView(hs)
+    }
+    private fun matchingIconStyle(pack:Pack):Pair<String,Int>{
+        return when(pack.group){
+            "Girls","Flowers","Butterflies","Cute" -> "Soft Pastel" to 0xFFFFB8D9.toInt()
+            "Boys","Gaming","Cars","Luxury Cars","Bikes","Super Bikes" -> "Neon Blue" to 0xFF5BD9F2.toInt()
+            "Couple" -> "Rose Gold" to 0xFFFFC6A5.toInt()
+            "Anime","Joker" -> "Anime Neon" to 0xFFFF4FCB.toInt()
+            "Nature","Forest" -> "Nature Green" to 0xFFB0D69A.toInt()
+            "Ocean" -> "Ocean Glass" to 0xFF9BE7F1.toInt()
+            "Space","Fantasy" -> "Cosmic Violet" to 0xFFD2A7FF.toInt()
+            "Ghost" -> "Frost Glass" to 0xFFB6E5F2.toInt()
+            "Army","Weapon" -> "Metallic Steel" to 0xFFC4CCD4.toInt()
+            else -> "Midnight Gold" to gold
+        }
+    }
+    private fun iconSampleRow(pack:Pack):View{
+        val accent=matchingIconStyle(pack).second
+        return LinearLayout(this).apply{
+            orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL
+            listOf("☎","✉","◎","♫","▣").forEach{glyph->
+                addView(TextView(this@MainActivity).apply{
+                    text=glyph;textSize=19f;gravity=Gravity.CENTER;setTextColor(accent)
+                    background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(0xFF263D62.toInt(),0xFF101D39.toInt())).apply{
+                        cornerRadius=d(12).toFloat();setStroke(d(1),accent)
+                    }
+                },LinearLayout.LayoutParams(d(42),d(42)).apply{marginEnd=d(7)})
+            }
+        }
+    }
+    private fun selectCompletePack(pack:Pack){
+        val style=matchingIconStyle(pack).first
+        prefs.edit().putString("selected_theme_pack",pack.name).putString("icon_style",style).putString("widget_style",pack.name+" Clock").apply()
+        Toast.makeText(this,pack.name+" theme and matching "+style+" icon style selected",Toast.LENGTH_LONG).show()
     }
     private fun nav():View{
         val bar=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;setPadding(d(4),d(7),d(4),d(7));setBackgroundColor(card)}
@@ -239,7 +274,11 @@ class MainActivity : Activity() {
         val screen=col().apply{gravity=Gravity.CENTER;background=grad(pack.colors,24)}
         screen.addView(txt("10:08",43f,Color.WHITE,true));screen.addView(txt("MONDAY • 29 DEC",10f,Color.WHITE));screen.addView(gap(30));screen.addView(txt("☎     ✉     ◎     ♫",25f,gold,true))
         root.addView(screen,LinearLayout.LayoutParams(-1,0,1f));root.addView(gap(12));root.addView(txt(pack.name,19f,gold,true));root.addView(txt(pack.group+" • "+pack.note,12f,pale))
-        root.addView(txt("Matching icon style: "+(prefs.getString("icon_style","Not selected")?: "Not selected"),11f,pale));root.addView(gap(12))
+        val iconStyle=matchingIconStyle(pack)
+        root.addView(gap(9));root.addView(txt("MATCHING ICON PACK",11f,gold,true))
+        root.addView(txt(iconStyle.first,15f,Color.WHITE,true));root.addView(gap(6));root.addView(iconSampleRow(pack));root.addView(gap(10))
+        root.addView(btn("Select wallpaper + icon pack"){selectCompletePack(pack)},LinearLayout.LayoutParams(-1,d(45)));root.addView(gap(7))
+        root.addView(txt("Icon pack selection is saved in AS Theme Studio. Applying icons across other apps needs launcher compatibility.",10f,pale));root.addView(gap(10))
         root.addView(btn("Apply to Home screen"){apply(pack,WallpaperManager.FLAG_SYSTEM)},LinearLayout.LayoutParams(-1,d(45)));root.addView(gap(7))
         root.addView(btn("Apply to Lock screen"){apply(pack,WallpaperManager.FLAG_LOCK)},LinearLayout.LayoutParams(-1,d(45)));root.addView(gap(7))
         root.addView(btn("Apply to Both screens"){apply(pack,WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)},LinearLayout.LayoutParams(-1,d(45)));root.addView(gap(7))
