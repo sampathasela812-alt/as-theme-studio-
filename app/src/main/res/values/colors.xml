@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="launcher_background">#FF170A2D</color>
-    <color name="brand_pink">#FFFF4FCB</color>
-    <color name="brand_purple">#FF7A25C9</color>
-    <color name="brand_gold">#FFFFD56F</color>
+    <color name="launcher_background">#FF071127</color>
+    <color name="brand_pink">#FFFFB8D9</color>
+    <color name="brand_purple">#FF7654A8</color>
+    <color name="brand_gold">#FFEFC66F</color>
 </resources>
