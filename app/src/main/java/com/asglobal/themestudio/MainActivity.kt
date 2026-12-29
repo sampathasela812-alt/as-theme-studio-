@@ -16,6 +16,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.HorizontalScrollView
@@ -147,7 +148,7 @@ class MainActivity : Activity() {
         val grid=GridLayout(this).apply{columnCount=2}
         val favourites=prefs.getStringSet("favourites",emptySet())?:emptySet()
         val results=wallpaperLibrary.filter { pack ->
-            (category=="All"||pack.group==category) &&
+            (category=="All"||pack.group==category||(category=="Luxury Cars"&&pack.group=="Cars")||(category=="Super Bikes"&&pack.group=="Bikes")) &&
             (wallpaperQuery.isBlank()||pack.name.contains(wallpaperQuery,true)||pack.group.contains(wallpaperQuery,true)) &&
             (!favouritesOnly||favourites.contains(pack.name))
         }
