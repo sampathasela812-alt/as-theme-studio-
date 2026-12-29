@@ -310,13 +310,34 @@ class MainActivity : Activity() {
     private fun apply(pack:Pack,flag:Int){
         try{
             selectCompletePack(pack)
-            val bitmap=if(pack.group=="Joker") BitmapFactory.decodeResource(resources,R.drawable.joker_wallpaper) else {
-                val generated=Bitmap.createBitmap(720,1280,Bitmap.Config.ARGB_8888);val c=Canvas(generated);val paint=Paint(Paint.ANTI_ALIAS_FLAG)
-                paint.shader=LinearGradient(0f,0f,720f,1280f,pack.colors,null,Shader.TileMode.CLAMP);c.drawRect(0f,0f,720f,1280f,paint);paint.shader=null;paint.color=0x55FFFFFF
-                for(i in 0..36)c.drawCircle(((i*137)%700+10).toFloat(),((i*239)%1260+10).toFloat(),if(i%4==0)3f else 1.5f,paint)
+            val source=if(pack.group=="Joker") BitmapFactory.decodeResource(resources,R.drawable.joker_wallpaper) else {
+                val generated=Bitmap.createBitmap(1080,1920,Bitmap.Config.ARGB_8888);val c=Canvas(generated);val paint=Paint(Paint.ANTI_ALIAS_FLAG)
+                paint.shader=LinearGradient(0f,0f,1080f,1920f,pack.colors,null,Shader.TileMode.CLAMP);c.drawRect(0f,0f,1080f,1920f,paint);paint.shader=null;paint.color=0x55FFFFFF
+                for(i in 0..56)c.drawCircle(((i*137)%1060+10).toFloat(),((i*239)%1900+10).toFloat(),if(i%4==0)4f else 2f,paint)
                 generated
             }
-            WallpaperManager.getInstance(this).setBitmap(bitmap,null,true,flag);bitmap.recycle();Toast.makeText(this,"Wallpaper applied",Toast.LENGTH_SHORT).show()
+            val manager=WallpaperManager.getInstance(this)
+            val screenW=resources.displayMetrics.widthPixels.coerceAtLeast(720)
+            val screenH=resources.displayMetrics.heightPixels.coerceAtLeast(1280)
+            val targetW=maxOf(screenW,manager.desiredMinimumWidth.coerceAtLeast(screenW))
+            val targetH=maxOf(screenH,manager.desiredMinimumHeight.coerceAtLeast(screenH))
+            val targetRatio=targetW.toFloat()/targetH.toFloat()
+            val sourceRatio=source.width.toFloat()/source.height.toFloat()
+            val scaledW:Float
+            val scaledH:Float
+            if(sourceRatio>targetRatio){scaledH=targetH.toFloat();scaledW=scaledH*sourceRatio}
+            else{scaledW=targetW.toFloat();scaledH=scaledW/sourceRatio}
+            val scaled=Bitmap.createScaledBitmap(source,scaledW.toInt().coerceAtLeast(1),scaledH.toInt().coerceAtLeast(1),true)
+            val output=Bitmap.createBitmap(targetW,targetH,Bitmap.Config.ARGB_8888)
+            val canvas=Canvas(output)
+            val left=(targetW-scaled.width)/2f
+            val top=(targetH-scaled.height)/2f
+            canvas.drawBitmap(scaled,left,top,Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG))
+            manager.setBitmap(output,null,true,flag)
+            if(scaled!==source)scaled.recycle()
+            source.recycle()
+            output.recycle()
+            Toast.makeText(this,"Wallpaper fitted to your screen",Toast.LENGTH_SHORT).show()
         }catch(e:Exception){Toast.makeText(this,"Could not apply wallpaper: "+(e.localizedMessage?:"permission unavailable"),Toast.LENGTH_LONG).show()}
     }
     private fun pickPhoto(){startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{type="image/*";addCategory(Intent.CATEGORY_OPENABLE)},410)}
