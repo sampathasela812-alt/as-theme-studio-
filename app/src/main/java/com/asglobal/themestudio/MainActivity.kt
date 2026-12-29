@@ -115,9 +115,9 @@ class MainActivity : Activity() {
         p.addView(txt("Complete Theme Packs",24f,Color.WHITE,true));p.addView(txt("Wallpaper + widget style + matching icon look.",12f,pale));p.addView(gap(13))
         packs.forEach{pack->
             val cardView=col().apply{setPadding(d(10),d(10),d(10),d(10));background=shape(card,17)}
-            val preview=col().apply{gravity=Gravity.CENTER;background=grad(pack.colors,13)}
-            preview.addView(txt("10:08",31f,Color.WHITE,true));preview.addView(txt("MONDAY • 29 DEC",9f,Color.WHITE));preview.addView(gap(15));preview.addView(txt("☎     ✉     ◎     ♫",22f,gold,true))
-            cardView.addView(preview,LinearLayout.LayoutParams(-1,d(145)));cardView.addView(gap(7))
+            val previewBox=col().apply{gravity=Gravity.CENTER;background=grad(pack.colors,13)}
+            previewBox.addView(txt("10:08",31f,Color.WHITE,true));previewBox.addView(txt("MONDAY • 29 DEC",9f,Color.WHITE));previewBox.addView(gap(15));previewBox.addView(txt("☎     ✉     ◎     ♫",22f,gold,true))
+            cardView.addView(previewBox,LinearLayout.LayoutParams(-1,d(145)));cardView.addView(gap(7))
             cardView.addView(LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;addView(col().apply{addView(txt(pack.name,14f,Color.WHITE,true));addView(txt(pack.group+" • Coordinated theme",10f,pale))},LinearLayout.LayoutParams(0,-2,1f));addView(btn("View pack"){preview(pack)})})
             p.addView(cardView);p.addView(gap(10))
         }
