@@ -4,12 +4,14 @@ import android.app.Activity
 import android.app.WallpaperManager
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
@@ -155,7 +157,7 @@ class MainActivity : Activity() {
         results.forEach { pack ->
             val item=col().apply{setPadding(d(6),d(6),d(6),d(9));background=shape(card,15)}
             item.addView(FrameLayout(this).apply{
-                background=grad(pack.colors,13)
+                background=if(pack.group=="Joker") BitmapDrawable(resources,BitmapFactory.decodeResource(resources,R.drawable.joker_wallpaper)) else grad(pack.colors,13)
                 addView(txt("✦",24f,Color.WHITE,true).apply{gravity=Gravity.TOP or Gravity.END;setPadding(d(9),d(7),d(9),d(7))})
             },LinearLayout.LayoutParams(-1,d(185)))
             item.addView(gap(6));item.addView(txt(pack.name,12f,Color.WHITE,true));item.addView(txt(pack.group,10f,pale));item.addView(gap(5))
@@ -272,7 +274,7 @@ class MainActivity : Activity() {
     private fun preview(pack:Pack){
         val root=col().apply{setPadding(d(16),d(16),d(16),d(16));setBackgroundColor(bg)}
         root.addView(txt("Complete Theme Preview",23f,Color.WHITE,true));root.addView(gap(8))
-        val screen=col().apply{gravity=Gravity.CENTER;background=grad(pack.colors,24);setPadding(d(14),d(12),d(14),d(12))}
+        val screen=col().apply{gravity=Gravity.CENTER;background=if(pack.group=="Joker") BitmapDrawable(resources,BitmapFactory.decodeResource(resources,R.drawable.joker_wallpaper)) else grad(pack.colors,24);setPadding(d(14),d(12),d(14),d(12))}
         val status=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
         status.addView(txt("11:36",11f,Color.WHITE,true),LinearLayout.LayoutParams(0,-2,1f))
         status.addView(txt("◆  ▮▮  4G  ▰ 88%",10f,Color.WHITE,true))
@@ -308,9 +310,12 @@ class MainActivity : Activity() {
     private fun apply(pack:Pack,flag:Int){
         try{
             selectCompletePack(pack)
-            val bitmap=Bitmap.createBitmap(720,1280,Bitmap.Config.ARGB_8888);val c=Canvas(bitmap);val paint=Paint(Paint.ANTI_ALIAS_FLAG)
-            paint.shader=LinearGradient(0f,0f,720f,1280f,pack.colors,null,Shader.TileMode.CLAMP);c.drawRect(0f,0f,720f,1280f,paint);paint.shader=null;paint.color=0x55FFFFFF
-            for(i in 0..36)c.drawCircle(((i*137)%700+10).toFloat(),((i*239)%1260+10).toFloat(),if(i%4==0)3f else 1.5f,paint)
+            val bitmap=if(pack.group=="Joker") BitmapFactory.decodeResource(resources,R.drawable.joker_wallpaper) else {
+                val generated=Bitmap.createBitmap(720,1280,Bitmap.Config.ARGB_8888);val c=Canvas(generated);val paint=Paint(Paint.ANTI_ALIAS_FLAG)
+                paint.shader=LinearGradient(0f,0f,720f,1280f,pack.colors,null,Shader.TileMode.CLAMP);c.drawRect(0f,0f,720f,1280f,paint);paint.shader=null;paint.color=0x55FFFFFF
+                for(i in 0..36)c.drawCircle(((i*137)%700+10).toFloat(),((i*239)%1260+10).toFloat(),if(i%4==0)3f else 1.5f,paint)
+                generated
+            }
             WallpaperManager.getInstance(this).setBitmap(bitmap,null,true,flag);bitmap.recycle();Toast.makeText(this,"Wallpaper applied",Toast.LENGTH_SHORT).show()
         }catch(e:Exception){Toast.makeText(this,"Could not apply wallpaper: "+(e.localizedMessage?:"permission unavailable"),Toast.LENGTH_LONG).show()}
     }
