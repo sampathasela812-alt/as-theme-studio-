@@ -271,18 +271,33 @@ class MainActivity : Activity() {
     }
     private fun preview(pack:Pack){
         val root=col().apply{setPadding(d(16),d(16),d(16),d(16));setBackgroundColor(bg)}
-        root.addView(txt("Theme Preview",23f,Color.WHITE,true));root.addView(gap(12))
-        val screen=col().apply{gravity=Gravity.CENTER;background=grad(pack.colors,24)}
-        screen.addView(txt("10:08",43f,Color.WHITE,true));screen.addView(txt("MONDAY • 29 DEC",10f,Color.WHITE));screen.addView(gap(30));screen.addView(txt("☎     ✉     ◎     ♫",25f,gold,true))
-        root.addView(screen,LinearLayout.LayoutParams(-1,0,1f));root.addView(gap(12));root.addView(txt(pack.name,19f,gold,true));root.addView(txt(pack.group+" • "+pack.note,12f,pale))
+        root.addView(txt("Complete Theme Preview",23f,Color.WHITE,true));root.addView(gap(8))
+        val screen=col().apply{gravity=Gravity.CENTER;background=grad(pack.colors,24);setPadding(d(14),d(12),d(14),d(12))}
+        val status=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
+        status.addView(txt("11:36",11f,Color.WHITE,true),LinearLayout.LayoutParams(0,-2,1f))
+        status.addView(txt("◆  ▮▮  4G  ▰ 88%",10f,Color.WHITE,true))
+        screen.addView(status,LinearLayout.LayoutParams(-1,-2))
+        val center=col().apply{gravity=Gravity.CENTER}
+        center.addView(txt("10:08",43f,Color.WHITE,true));center.addView(txt("MONDAY • 29 DEC",10f,Color.WHITE));center.addView(gap(28))
+        center.addView(txt(pack.name.uppercase(),17f,Color.WHITE,true));center.addView(gap(18))
+        center.addView(iconSampleRow(pack));center.addView(gap(12))
+        center.addView(txt("Phone  •  Messages  •  Camera  •  Gallery",9f,Color.WHITE,true))
+        screen.addView(center,LinearLayout.LayoutParams(-1,0,1f))
+        val bottom=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER}
+        bottom.addView(txt("●  ●  ●  ●",11f,Color.WHITE))
+        screen.addView(bottom)
+        root.addView(screen,LinearLayout.LayoutParams(-1,0,1f));root.addView(gap(10))
+        root.addView(txt(pack.name,19f,gold,true));root.addView(txt(pack.group+" • "+pack.note,12f,pale))
         val iconStyle=matchingIconStyle(pack)
-        root.addView(gap(9));root.addView(txt("MATCHING ICON PACK",11f,gold,true))
+        root.addView(gap(9));root.addView(txt("MATCHING APP ICON STYLE",11f,gold,true))
         root.addView(txt(iconStyle.first,15f,Color.WHITE,true));root.addView(gap(6));root.addView(iconSampleRow(pack));root.addView(gap(10))
-        root.addView(btn("Select wallpaper + icon pack"){selectCompletePack(pack)},LinearLayout.LayoutParams(-1,d(45)));root.addView(gap(7))
-        root.addView(txt("Icon pack selection is saved in AS Theme Studio. Applying icons across other apps needs launcher compatibility.",10f,pale));root.addView(gap(10))
-        root.addView(btn("Apply to Home screen"){apply(pack,WallpaperManager.FLAG_SYSTEM)},LinearLayout.LayoutParams(-1,d(45)));root.addView(gap(7))
-        root.addView(btn("Apply to Lock screen"){apply(pack,WallpaperManager.FLAG_LOCK)},LinearLayout.LayoutParams(-1,d(45)));root.addView(gap(7))
-        root.addView(btn("Apply to Both screens"){apply(pack,WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)},LinearLayout.LayoutParams(-1,d(45)));root.addView(gap(7))
+        root.addView(txt("SYSTEM-STYLE PREVIEW",11f,gold,true))
+        root.addView(txt("Status bar • Battery • Signal • Wi-Fi • Clock • Date",10f,pale))
+        root.addView(txt("These are visual previews. Android controls the real status bar icons and system UI; availability to theme them depends on your phone brand and launcher.",10f,pale));root.addView(gap(10))
+        root.addView(btn("Select complete theme pack"){selectCompletePack(pack);Toast.makeText(this,"Theme, icon style and widget style saved",Toast.LENGTH_SHORT).show()},LinearLayout.LayoutParams(-1,d(45)));root.addView(gap(7))
+        root.addView(btn("Apply wallpaper to Home screen"){apply(pack,WallpaperManager.FLAG_SYSTEM)},LinearLayout.LayoutParams(-1,d(45)));root.addView(gap(7))
+        root.addView(btn("Apply wallpaper to Lock screen"){apply(pack,WallpaperManager.FLAG_LOCK)},LinearLayout.LayoutParams(-1,d(45)));root.addView(gap(7))
+        root.addView(btn("Apply wallpaper to Both screens"){apply(pack,WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)},LinearLayout.LayoutParams(-1,d(45)));root.addView(gap(7))
         root.addView(btn(if((prefs.getStringSet("favourites",emptySet())?:emptySet()).contains(pack.name))"♥ Remove favourite" else "♡ Save favourite"){
             val saved=(prefs.getStringSet("favourites",emptySet())?:emptySet()).toMutableSet()
             if(!saved.add(pack.name))saved.remove(pack.name)
