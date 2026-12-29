@@ -2,6 +2,9 @@ name: Android APK Build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - fresh-theme-studio-rebuild
 
 permissions:
   contents: read
