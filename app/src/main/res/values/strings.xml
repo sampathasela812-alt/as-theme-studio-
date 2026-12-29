@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">AS Theme Studio</string>
     <string name="live_wallpaper_description">A calm midnight-blue wallpaper with softly glowing golden stars.</string>
+    <string name="theme_clock_widget_description">A midnight blue and gold clock, date and battery widget.</string>
 </resources>
