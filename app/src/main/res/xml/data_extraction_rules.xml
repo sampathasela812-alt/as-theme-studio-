@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
     <cloud-backup>
-        <include domain="sharedpref" path="as_theme_studio_backup.xml" />
+        <include domain="sharedpref" path="as_theme_studio_fresh.xml" />
         <include domain="external" path="wallpapers/" />
     </cloud-backup>
     <device-transfer>
