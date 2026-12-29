@@ -178,14 +178,37 @@ class MainActivity : Activity() {
         p.addView(txt("To add a widget: long-press an empty area on your phone Home screen, choose Widgets, then find AS Theme Studio.",11f,pale))
     }
     private fun icons(p:LinearLayout){
-        p.addView(txt("Icon Studio",24f,Color.WHITE,true));p.addView(txt("Choose a matching icon-frame style.",12f,pale));p.addView(gap(14))
-        listOf("Midnight Gold" to gold,"Neon Glow" to 0xFF5BD9F2.toInt(),"Glass Blue" to 0xFFD7EEFF.toInt(),"Soft Pastel" to 0xFFFFB8D9.toInt(),"Clean Minimal" to 0xFFB9CBE4.toInt()).forEach{(name,accent)->
+        p.addView(txt("Icon Studio",24f,Color.WHITE,true))
+        p.addView(txt("Choose icon styles that match your wallpaper.",12f,pale))
+        p.addView(gap(13))
+        val styles=listOf(
+            "Midnight Gold" to gold,"Neon Purple" to 0xFFFF4FCB.toInt(),
+            "Blue Shadow" to 0xFF7DCBFF.toInt(),"Metallic Steel" to 0xFFC4CCD4.toInt(),
+            "Tactical Green" to 0xFFC5D49A.toInt(),"Soft Pastel" to 0xFFFFB8D9.toInt(),
+            "Glass Blue" to 0xFFD7EEFF.toInt(),"Rose Blossom" to 0xFFFFC6DA.toInt(),
+            "Ocean Glow" to 0xFF9BE7F1.toInt(),"Forest Nature" to 0xFFB0D69A.toInt(),
+            "Anime Pulse" to 0xFFFF8AC8.toInt(),"Gaming RGB" to 0xFF38D5D0.toInt(),
+            "Luxury Gold" to 0xFFFFD875.toInt(),"Ghost Frost" to 0xFFB6E5F2.toInt(),
+            "Joker Neon" to 0xFFFF4FCB.toInt(),"Clean Minimal" to 0xFFB9CBE4.toInt()
+        )
+        styles.forEach{(name,accent)->
             val r=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(d(12),d(12),d(12),d(12));background=shape(card,16)}
-            listOf("☎","✉","◎").forEach{g->r.addView(TextView(this).apply{text=g;textSize=21f;gravity=Gravity.CENTER;setTextColor(accent);background=shape(0xFF263D62.toInt(),12)},LinearLayout.LayoutParams(d(43),d(43)).apply{marginEnd=d(5)})}
-            r.addView(col().apply{setPadding(d(9),0,0,0);addView(txt(name,13f,Color.WHITE,true));addView(btn(if(prefs.getString("icon_style","")==name)"Selected" else "Choose"){prefs.edit().putString("icon_style",name).apply();Toast.makeText(this@MainActivity,"Style saved for preview",Toast.LENGTH_SHORT).show();render()},LinearLayout.LayoutParams(-1,d(36)))},LinearLayout.LayoutParams(0,-2,1f))
-            p.addView(r);p.addView(gap(9))
+            listOf("☎","✉","◎","♫").forEach{glyph->
+                r.addView(TextView(this).apply{text=glyph;textSize=19f;gravity=Gravity.CENTER;setTextColor(accent);background=shape(0xFF263D62.toInt(),12)},LinearLayout.LayoutParams(d(39),d(42)).apply{marginEnd=d(4)})
+            }
+            r.addView(col().apply{
+                setPadding(d(8),0,0,0)
+                addView(txt(name,12f,Color.WHITE,true))
+                addView(txt("Matching wallpaper icon look",9f,pale))
+                addView(btn(if(prefs.getString("icon_style","")==name)"Selected" else "Choose"){
+                    prefs.edit().putString("icon_style",name).apply()
+                    Toast.makeText(this@MainActivity,"$name selected",Toast.LENGTH_SHORT).show()
+                    render()
+                },LinearLayout.LayoutParams(-1,d(35)))
+            },LinearLayout.LayoutParams(0,-2,1f))
+            p.addView(r);p.addView(gap(8))
         }
-        p.addView(txt("Note: system-wide icon replacement depends on launcher support. This version saves and previews your chosen style inside the app.",11f,pale))
+        p.addView(txt("Note: these styles are currently in-app previews. Applying replacement icons to every installed app requires compatible launcher/icon-pack support and is a separate integration step.",11f,pale))
     }
     private fun themePacks(p:LinearLayout){
         p.addView(txt("Complete Theme Packs",24f,Color.WHITE,true));p.addView(txt("Wallpaper + widget style + matching icon look.",12f,pale));p.addView(gap(13))
