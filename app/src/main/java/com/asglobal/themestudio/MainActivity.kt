@@ -62,7 +62,7 @@ class MainActivity : Activity() {
         val scroll=ScrollView(this).apply{isFillViewport=true}
         val body=col().apply{setPadding(d(18),d(16),d(18),d(18))}
         body.addView(LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL
-            addView(col().apply{addView(txt("AS THEME STUDIO",20f,gold,true));addView(txt("Make your phone feel like yours",11f,pale)},LinearLayout.LayoutParams(0,-2,1f))
+            addView(col().apply{addView(txt("AS THEME STUDIO",20f,gold,true));addView(txt("Make your phone feel like yours",11f,pale))},LinearLayout.LayoutParams(0,-2,1f))
             addView(txt("✦",30f,gold,true))})
         body.addView(gap(16))
         when(tab){"Home"->home(body);"Wallpapers"->wallpapers(body);"Widgets"->widgets(body);"Icons"->icons(body);else->themePacks(body)}
@@ -95,7 +95,7 @@ class MainActivity : Activity() {
         p.addView(txt("Widgets",24f,Color.WHITE,true));p.addView(txt("Preview styles for your home screen.",12f,pale));p.addView(gap(13))
         listOf(Triple("Digital Clock","10:08","MON • DEC 29"),Triple("Battery","77%","POWER REMAINING"),Triple("Calendar","29","MONDAY"),Triple("Weather","28°","PARTLY CLOUDY"),Triple("Photo Frame","♡","YOUR PHOTO")).forEach{w->
             val r=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(d(12),d(12),d(12),d(12));background=shape(card,17)}
-            r.addView(col().apply{gravity=Gravity.CENTER;setPadding(d(14),d(10),d(14),d(10));background=grad(intArrayOf(0xFF203C68.toInt(),0xFF101D39.toInt()),13);addView(txt(w.second,24f,gold,true));addView(txt(w.third,8f,Color.WHITE)},LinearLayout.LayoutParams(d(120),d(75)))
+            r.addView(col().apply{gravity=Gravity.CENTER;setPadding(d(14),d(10),d(14),d(10));background=grad(intArrayOf(0xFF203C68.toInt(),0xFF101D39.toInt()),13);addView(txt(w.second,24f,gold,true));addView(txt(w.third,8f,Color.WHITE))},LinearLayout.LayoutParams(d(120),d(75)))
             r.addView(col().apply{setPadding(d(10),0,0,0);addView(txt(w.first,14f,Color.WHITE,true));addView(txt("Widget preview",10f,pale));addView(btn("Select"){prefs.edit().putString("widget_style",w.first).apply();Toast.makeText(this@MainActivity,"Saved widget preview style",Toast.LENGTH_SHORT).show()},LinearLayout.LayoutParams(-1,d(37)))},LinearLayout.LayoutParams(0,-2,1f))
             p.addView(r);p.addView(gap(9))
         }
@@ -118,7 +118,7 @@ class MainActivity : Activity() {
             val preview=col().apply{gravity=Gravity.CENTER;background=grad(pack.colors,13)}
             preview.addView(txt("10:08",31f,Color.WHITE,true));preview.addView(txt("MONDAY • 29 DEC",9f,Color.WHITE));preview.addView(gap(15));preview.addView(txt("☎     ✉     ◎     ♫",22f,gold,true))
             cardView.addView(preview,LinearLayout.LayoutParams(-1,d(145)));cardView.addView(gap(7))
-            cardView.addView(LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;addView(col().apply{addView(txt(pack.name,14f,Color.WHITE,true));addView(txt(pack.group+" • Coordinated theme",10f,pale)},LinearLayout.LayoutParams(0,-2,1f));addView(btn("View pack"){preview(pack)})})
+            cardView.addView(LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;addView(col().apply{addView(txt(pack.name,14f,Color.WHITE,true));addView(txt(pack.group+" • Coordinated theme",10f,pale))},LinearLayout.LayoutParams(0,-2,1f));addView(btn("View pack"){preview(pack)})})
             p.addView(cardView);p.addView(gap(10))
         }
     }
