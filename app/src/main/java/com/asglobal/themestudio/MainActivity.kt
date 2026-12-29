@@ -33,7 +33,9 @@ class MainActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("as_theme_studio_fresh", MODE_PRIVATE) }
     private var tab = "Home"
     private var category = "All"
-    private val categories = listOf("All","Girls","Boys","Couple","Cars","Bikes","Flowers","Anime","Nature","Cute","Minimal")
+    private var wallpaperQuery = ""
+    private var favouritesOnly = false
+    private val categories = listOf("All","Girls","Boys","Couple","Luxury Cars","Super Bikes","Flowers","Butterflies","Anime","Gaming","Nature","Ocean","Mountains","Space","Fantasy","Cute","Mini Icons","Joker","Ghost","Weapon","Army")
     private data class Pack(val name:String,val group:String,val colors:IntArray,val note:String)
     private val packs = listOf(
         Pack("Aurora Dreams","Nature",intArrayOf(0xFF07152E.toInt(),0xFF147B91.toInt(),0xFF8BD8C7.toInt()),"Northern lights"),
@@ -49,6 +51,44 @@ class MainActivity : Activity() {
         Pack("Crimson Speed","Boys",intArrayOf(0xFF1D0A17.toInt(),0xFF8F1838.toInt(),0xFFFF6B6B.toInt()),"Bold red energy"),
         Pack("Ocean Blue","Boys",intArrayOf(0xFF061C35.toInt(),0xFF087E9B.toInt(),0xFF9BE7F1.toInt()),"Deep ocean glow")
     )
+    private val wallpaperLibrary: List<Pack> by lazy {
+        val groups = listOf(
+            "Girls" to intArrayOf(0xFF40152F.toInt(),0xFFB94E83.toInt(),0xFFFFC6DA.toInt()),
+            "Boys" to intArrayOf(0xFF07152E.toInt(),0xFF174B85.toInt(),0xFF4BA3D9.toInt()),
+            "Couple" to intArrayOf(0xFF321B26.toInt(),0xFFB66D43.toInt(),0xFFFFD18A.toInt()),
+            "Luxury Cars" to intArrayOf(0xFF080D19.toInt(),0xFF173B67.toInt(),0xFF27A4C8.toInt()),
+            "Super Bikes" to intArrayOf(0xFF111827.toInt(),0xFF394B62.toInt(),0xFFE0A45D.toInt()),
+            "Flowers" to intArrayOf(0xFF3B1736.toInt(),0xFFB84F85.toInt(),0xFFFFD2E6.toInt()),
+            "Butterflies" to intArrayOf(0xFF172B56.toInt(),0xFF5B62B8.toInt(),0xFFFFB7D5.toInt()),
+            "Anime" to intArrayOf(0xFF170D30.toInt(),0xFF6C1D83.toInt(),0xFFFF4B85.toInt()),
+            "Gaming" to intArrayOf(0xFF10152F.toInt(),0xFF2854A1.toInt(),0xFF38D5D0.toInt()),
+            "Nature" to intArrayOf(0xFF0C2827.toInt(),0xFF28664D.toInt(),0xFFB0D69A.toInt()),
+            "Ocean" to intArrayOf(0xFF061C35.toInt(),0xFF087E9B.toInt(),0xFF9BE7F1.toInt()),
+            "Mountains" to intArrayOf(0xFF182A43.toInt(),0xFF617D9D.toInt(),0xFFE0D9C8.toInt()),
+            "Space" to intArrayOf(0xFF090B28.toInt(),0xFF342A83.toInt(),0xFF9A72E8.toInt()),
+            "Fantasy" to intArrayOf(0xFF24143C.toInt(),0xFF68438E.toInt(),0xFFE5B6FF.toInt()),
+            "Cute" to intArrayOf(0xFF4B2B66.toInt(),0xFFB27DCB.toInt(),0xFFFFD8EE.toInt()),
+            "Mini Icons" to intArrayOf(0xFF12233E.toInt(),0xFF42658E.toInt(),0xFFD5E8FF.toInt()),
+            "Joker" to intArrayOf(0xFF210B35.toInt(),0xFF7527A8.toInt(),0xFFFF4FCB.toInt()),
+            "Ghost" to intArrayOf(0xFF071A32.toInt(),0xFF245B83.toInt(),0xFFB6E5F2.toInt()),
+            "Weapon" to intArrayOf(0xFF1B202B.toInt(),0xFF59616C.toInt(),0xFFC4CCD4.toInt()),
+            "Army" to intArrayOf(0xFF18251B.toInt(),0xFF526A3B.toInt(),0xFFC5B77A.toInt())
+        )
+        groups.flatMap { (group, base) ->
+            (1..50).map { n ->
+                val hueShift = (n * 7) % 28 - 14
+                val colors = base.map { color ->
+                    val hsv = FloatArray(3)
+                    Color.colorToHSV(color, hsv)
+                    hsv[0] = (hsv[0] + hueShift + 360f) % 360f
+                    hsv[1] = (hsv[1] * (0.82f + (n % 5) * 0.045f)).coerceIn(0.35f, 1f)
+                    hsv[2] = (hsv[2] * (0.88f + (n % 4) * 0.04f)).coerceIn(0.35f, 1f)
+                    Color.HSVToColor(hsv)
+                }.toIntArray()
+                Pack("$group • Design %02d".format(n), group, colors, "Unique $group wallpaper design")
+            }
+        }
+    }
     private fun d(n:Int)=(n*resources.displayMetrics.density).toInt()
     private fun col()=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
     private fun txt(s:String,z:Float,c:Int=Color.WHITE,b:Boolean=false)=TextView(this).apply{text=s;textSize=z;setTextColor(c);if(b)setTypeface(null,android.graphics.Typeface.BOLD)}
@@ -80,16 +120,52 @@ class MainActivity : Activity() {
         };p.addView(shortcuts);p.addView(gap(18));heading(p,"Featured wallpapers");strip(p,packs.take(5))
     }
     private fun wallpapers(p:LinearLayout){
-        p.addView(txt("Wallpapers",24f,Color.WHITE,true));p.addView(txt("Find a background that fits your mood.",12f,pale));p.addView(gap(12))
-        val hs=HorizontalScrollView(this).apply{isHorizontalScrollBarEnabled=false};val chips=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
-        categories.forEach{c->chips.addView(txt(c,11f,if(c==category)bg else Color.WHITE,true).apply{setPadding(d(13),d(9),d(13),d(9));background=shape(if(c==category)gold else card,20);setOnClickListener{category=c;render()}},LinearLayout.LayoutParams(-2,-2).apply{marginEnd=d(7)})};hs.addView(chips);p.addView(hs);p.addView(gap(12))
+        p.addView(txt("Wallpapers",24f,Color.WHITE,true))
+        p.addView(txt("One gallery • Search • Categories • Favourites",12f,pale))
+        p.addView(gap(12))
+        val search=EditText(this).apply {
+            hint="Search wallpapers or categories"
+            setHintTextColor(pale);setTextColor(Color.WHITE);textSize=14f
+            setSingleLine(true);setPadding(d(14),d(11),d(14),d(11))
+            background=shape(card,14);setText(wallpaperQuery)
+            setOnEditorActionListener { _, _, _ -> wallpaperQuery=text.toString();render();true }
+        }
+        p.addView(search,LinearLayout.LayoutParams(-1,d(48)))
+        p.addView(gap(10))
+        val filters=HorizontalScrollView(this).apply{isHorizontalScrollBarEnabled=false}
+        val chipRow=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
+        categories.forEach { c ->
+            val chip=txt(c,11f,if(c==category)bg else Color.WHITE,true).apply{
+                setPadding(d(13),d(9),d(13),d(9));background=shape(if(c==category)gold else card,20)
+                setOnClickListener{category=c;render()}
+            }
+            chipRow.addView(chip,LinearLayout.LayoutParams(-2,-2).apply{marginEnd=d(7)})
+        }
+        filters.addView(chipRow);p.addView(filters);p.addView(gap(8))
+        p.addView(btn(if(favouritesOnly)"♥ Showing favourites" else "♡ Show favourites"){favouritesOnly=!favouritesOnly;render()},LinearLayout.LayoutParams(-1,d(40)))
+        p.addView(gap(10))
         val grid=GridLayout(this).apply{columnCount=2}
-        packs.filter{category=="All"||it.group==category}.forEach{pack->
+        val favourites=prefs.getStringSet("favourites",emptySet())?:emptySet()
+        val results=wallpaperLibrary.filter { pack ->
+            (category=="All"||pack.group==category) &&
+            (wallpaperQuery.isBlank()||pack.name.contains(wallpaperQuery,true)||pack.group.contains(wallpaperQuery,true)) &&
+            (!favouritesOnly||favourites.contains(pack.name))
+        }
+        results.forEach { pack ->
             val item=col().apply{setPadding(d(6),d(6),d(6),d(9));background=shape(card,15)}
-            item.addView(FrameLayout(this).apply{background=grad(pack.colors,13);addView(txt("✦",24f,Color.WHITE,true).apply{gravity=Gravity.TOP or Gravity.END;setPadding(d(9),d(7),d(9),d(7))})},LinearLayout.LayoutParams(-1,d(185)))
-            item.addView(gap(6));item.addView(txt(pack.name,13f,Color.WHITE,true));item.addView(txt(pack.group,10f,pale));item.addView(gap(5));item.addView(btn("Preview"){preview(pack)},LinearLayout.LayoutParams(-1,d(39)))
+            item.addView(FrameLayout(this).apply{
+                background=grad(pack.colors,13)
+                addView(txt("✦",24f,Color.WHITE,true).apply{gravity=Gravity.TOP or Gravity.END;setPadding(d(9),d(7),d(9),d(7))})
+            },LinearLayout.LayoutParams(-1,d(185)))
+            item.addView(gap(6));item.addView(txt(pack.name,12f,Color.WHITE,true));item.addView(txt(pack.group,10f,pale));item.addView(gap(5))
+            item.addView(btn("Preview"){preview(pack)},LinearLayout.LayoutParams(-1,d(39)))
             grid.addView(item,GridLayout.LayoutParams().apply{width=0;height=ViewGroup.LayoutParams.WRAP_CONTENT;columnSpec=GridLayout.spec(GridLayout.UNDEFINED,1f);setMargins(d(4),d(4),d(4),d(8))})
-        };p.addView(grid);p.addView(btn("Choose photo from phone"){pickPhoto()},LinearLayout.LayoutParams(-1,d(46)))
+        }
+        p.addView(txt(results.size.toString()+" wallpapers",10f,pale))
+        if(results.isEmpty())p.addView(txt("No wallpapers found. Try another search or category.",12f,pale))
+        p.addView(grid)
+        p.addView(gap(10))
+        p.addView(btn("Choose photo from phone"){pickPhoto()},LinearLayout.LayoutParams(-1,d(46)))
     }
     private fun widgets(p:LinearLayout){
         p.addView(txt("Widgets",24f,Color.WHITE,true));p.addView(txt("Preview styles for your home screen.",12f,pale));p.addView(gap(13))
